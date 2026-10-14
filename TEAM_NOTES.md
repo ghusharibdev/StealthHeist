@@ -139,6 +139,147 @@ If Something Goes Wrong
 
 ---
 
+## 3.5 URP Setup and Exact Version Information (For AI and Members)
+
+This project uses **Universal Render Pipeline (URP)** in **Unity 6.6 LTS**, not the Built-in Render Pipeline. All manual Unity steps must follow URP workflows. All AI-generated code and instructions must use Unity 6.6 APIs only. Below are the differences that matter and the exact versions to assume.
+
+---
+
+### Exact Version Information
+
+#### Unity Editor
+- **Unity 6.6 LTS** (6000.6.x)
+- Target platform: Android (mobile)
+- Default project template: **Universal 3D** (URP)
+
+#### Render Pipeline
+- **Universal Render Pipeline (URP)** — bundled with Unity 6.6
+- Renderer: `Universal Renderer`
+- Shaders: `Universal Render Pipeline/Lit`, `Universal Render Pipeline/Unlit`, `Universal Render Pipeline/Simple Lit`
+- Color Space: **Linear**
+
+#### Key Packages (from `Packages/manifest.json`)
+- `com.unity.render-pipelines.universal` — URP core
+- `com.unity.inputsystem` — Input System (Active Input Handling set to **Both**)
+- `com.unity.cinemachine` — Cinemachine 3.x
+- `com.unity.textmeshpro` — bundled as `com.unity.ugui` in Unity 6
+- `com.unity.ui` — UI Toolkit runtime
+- `com.unity.ai.navigation` — NavMesh (if used later)
+- `com.unity.probuilder` — ProBuilder for level geometry
+
+#### Input System
+- Legacy Input Manager is available (`Input.GetAxis`, `Input.GetKey`)
+- New Input System package is installed
+- **Active Input Handling = Both** (set during Phase 0)
+- Scripts should use **legacy `Input.GetAxis`** unless the task specifies the new system
+
+#### Cinemachine
+- Version: **Cinemachine 3.x** (bundled with Unity 6.6)
+- Component name: `CinemachineCamera` (renamed from `CinemachineVirtualCamera` in Cinemachine 2)
+- Use `CinemachineBrain` on the Main Camera
+
+#### UI Toolkit
+- Runtime UI uses **UI Toolkit** with `UIDocument` component
+- UXML files in `Assets/UI/` (created by Ghusharib)
+- USS files for styling
+- Do not use legacy UGUI Canvas for new UI, except where a task explicitly requires it
+
+#### TextMeshPro
+- Bundled into Unity 6 UGUI
+- Namespace: `TMPro`
+- UI component: `TextMeshProUGUI` (for Canvas)
+- Runtime world text: `TextMeshPro`
+
+#### Android Build
+- Minimum API Level: **Android 8.0 (API 26)**
+- Target API Level: **Automatic (highest installed)**
+- Scripting Backend: **IL2CPP**
+- Target Architectures: **ARM64** (required by Google Play)
+- Default Orientation: **Landscape Left**
+
+#### Other Project Settings
+- **Active Input Handling:** Both
+- **Color Space:** Linear
+- **Api Compatibility Level:** .NET Standard 2.1
+- **Scripting Backend:** IL2CPP for Android builds
+- **Managed Stripping Level:** Low (for safety, then optimize later)
+
+---
+
+### URP-Specific Setup Notes
+
+#### Creating Materials
+Do **not** use the Standard shader. In URP:
+1. Right-click in Project window → **Create > Material**
+2. In the Inspector, change the **Shader** dropdown to **Universal Render Pipeline/Lit**
+3. Adjust **Base Map** (color) and **Smoothness** / **Metallic**
+4. Save the material into `Assets/Materials/` (Ghusharib's folder)
+
+#### Adding Lights
+1. Right-click in Hierarchy → **Light > Spot Light** (or Point Light)
+2. Set **Mode** to **Baked** for static lights, **Realtime** for moving lights
+3. Adjust **Intensity**, **Range**, **Spot Angle** in the Inspector
+4. Set **Color Temperature** for warm/cool look
+5. For dark museum feel: set ambient light to near-black via **Window > Rendering > Lighting > Environment > Environment Lighting > Source = Color**, then pick a dark grey
+
+#### Post-Processing (URP Volume System)
+Do **not** add the old Post-Processing Stack component. URP uses **Volumes**:
+1. In Hierarchy, right-click → **Volume > Global Volume**
+2. In the Inspector, click **New** next to Profile → creates a Volume Profile asset
+3. Save the profile into `Assets/Settings/` (do not edit other URP assets there)
+4. Click **Add Override** → choose effects:
+   - **Bloom** — for glowing lights and alarm sparks
+   - **Vignette** — darkens screen edges, intensify on detection
+   - **Color Adjustments** — for contrast and saturation
+   - **Depth of Field** — for cinematic focus
+5. Adjust intensity values in the Inspector
+
+#### Lightmap Baking (URP)
+Do **not** use the legacy Lightmapping window. In URP:
+1. Make sure all static objects (level walls, floors) have **Contribute GI** checked in their Mesh Renderer
+2. Lights to be baked must have Mode = **Baked**
+3. Open **Window > Rendering > Lighting**
+4. Click **Generate Lighting** at the bottom
+5. Baking takes 1–5 minutes. Do not close Unity during this.
+6. Baked lightmaps are saved next to the scene file in `Assets/Scenes/`
+
+#### URP Cameras
+Your Main Camera uses **Universal Additional Camera Data** (auto-added). Do not remove it.
+For Cinemachine virtual cameras: they use **CinemachineCamera** component in Cinemachine 3.x, which works with URP cameras automatically.
+
+#### Materials Showing Pink
+If any material appears bright pink/magenta, the shader isn't URP-compatible. Fix:
+1. Select the material
+2. Change Shader dropdown → **Universal Render Pipeline/Lit**
+3. Reassign the Base Map texture if needed
+
+#### Color Space
+URP projects default to **Linear** color space. Do not change this in Project Settings. It affects how lights and materials look.
+
+#### Layers and Culling Masks
+When setting up GuardVision, PlayerInteraction, and other raycasts:
+- Assign the correct **LayerMask** field in the Inspector (Player, Guard, Interactable, Environment)
+- URP respects layer masks the same way as Built-in, but always double-check the masks in the Inspector — AI-generated code often sets a default that doesn't match your layers
+
+#### Setting Up a Test Scene in URP
+When you first open `PlayerTest.unity` or `AITest.unity`:
+1. The scene should already have a Main Camera and Directional Light (auto-saved during Phase 0)
+2. The Main Camera should already have the Universal Additional Camera Data component
+3. Add your own spot lights and Volume for testing as needed
+4. Do not modify the `Settings/` folder or the URP asset in it
+
+---
+
+### AI Assistant Rule
+
+When generating instructions or code for this project:
+- Use **Unity 6.6 APIs only**. Do not suggest APIs removed in 6.x or that only exist in 2023 or earlier.
+- For URP features, use the **Volume system**, not the deprecated Post-Processing Stack v2.
+- For Cinemachine, use the **Cinemachine 3.x API** (`CinemachineCamera`, not `CinemachineVirtualCamera`).
+- For input, default to **legacy `Input.GetAxis` / `Input.GetKey`** unless the task specifies the new Input System.
+- For UI, default to **UI Toolkit** for runtime UI, unless a specific task says otherwise.
+- If unsure about an API, say so and ask the member to check in Unity rather than guessing.
+
 4. Repository Structure
 
 ```
