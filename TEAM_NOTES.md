@@ -1,29 +1,575 @@
+```markdown
 # Stealth Heist — Team Notes
 
-## Tags (create in Project Settings > Tags and Layers)
-Player, Guard, Objective, Key, Door, Exit, Interactable
+**Repository:** https://github.com/ghusharibdev/StealthHeist
+**Engine:** Unity 6 (URP — Universal Render Pipeline)
+**Target Platform:** Android (mobile)
+**Team Size:** 3 members
+**Duration:** 2 weeks (prototype, 25%) → 8 weeks (full game) → 2 weeks (polish + viva prep)
 
-## Layers (create in Project Settings > Tags and Layers)
-Player, Guard, Environment, Interactable
+---
 
-## Shared Systems
-- GameManager.Instance — singleton, manages win/lose/pause/restart
-- DetectionManager.AddSuspicion(float amount) — call from GuardVision
-- PlayerInteraction raycasts on Interactable layer, calls IInteractable.Interact()
-- Pickup calls ObjectiveManager.Collect(string id) when collected
+## Table of Contents
 
-## Folder Ownership
-- Person A: Assets/Scripts/Player/, Assets/Prefabs/Player/, Assets/Animations/Player/
-- Person B: Assets/Scripts/AI/, Assets/Prefabs/Guards/, Assets/Animations/Guards/
-- Person C: Assets/Scripts/World/, Assets/Scripts/UI/, Assets/Scenes/, Assets/Materials/, Assets/Audio/
-- Integration (you): Main.unity, Prefabs/ root
+1. Project Overview
+2. First-Time Setup (Members 2 & 3)
+3. Technical Stack
+4. Repository Structure
+5. Team Structure
+6. Daily Workflow
+7. Ground Rules
+8. Tags and Layers
+9. Shared Contracts
+10. Integration Wiring
+11. Initialization Order in Main.unity
+12. Test Scene Rules
+13. Solo Work Rules
+14. Weekly Integration Process
+15. Communication Model
+16. Free Assets Per Member
+17. Scripts to Generate with AI Per Member
+18. Week 1 — Day-by-Day Plan
+19. Week 2 — Day-by-Day Plan
+20. Month 1 — Weeks 3 to 8
+21. Month 2 — Weeks 9 to 12
+22. Viva Preparation
+23. Troubleshooting
 
-## Rules
-1. Never edit another person's folder.
-2. Never open Main.unity unless you're integrating.
-3. Pull before starting work. Push before sleeping.
-4. Test scenes: PlayerTest.unity, AITest.unity, WorldTest.unity
-5. Ask in group chat if you need a file from another folder.
+---
 
-## Weekly Integration
-Every Sunday, integration owner pulls all, merges into Main.unity, tests, pushes.
+## 1. Project Overview
+
+**Stealth Heist** is a third-person 3D mobile stealth game. The player is a thief who must infiltrate a museum at night, avoid patrolling guards, collect three target objectives, unlock the exit, and escape without being caught.
+
+**Core mechanic:** Guards patrol fixed routes. If a guard sees the player through its vision cone and line-of-sight raycast, a global suspicion meter rises. If suspicion reaches 100, the mission fails. The player crouches to move slower and quieter, hides behind obstacles, and uses timing to slip past guards.
+
+**Win condition:** Collect all objectives and reach the exit.
+**Lose condition:** Suspicion reaches 100 (caught) or player health reaches 0.
+
+**Why this genre:** Stealth is a natural showcase for finite state machine (FSM) AI — Patrol → Suspicious → Chase → Search → Return — which is a core topic in the course outline (Unit 5). It also demonstrates URP lighting, post-processing, UI Toolkit, Animator, particles, audio, and mobile controls — the entire course syllabus in one project.
+
+---
+
+## 2. First-Time Setup (Members 2 & 3 — Do This Before Day 1)
+
+You have been added as a collaborator to the repo. You do not yet have the project on your laptop. Follow these steps once.
+
+### Step 1 — Accept the GitHub Invite
+Check your email for a GitHub invitation to `ghusharibdev/StealthHeist`. Click **Accept invitation**.
+
+### Step 2 — Install Git and Git LFS
+- Download Git from git-scm.com and install it.
+- Download Git LFS from git-lfs.com and install it.
+- Open terminal and run:
+  ```bash
+  git lfs install
+```
+
+· You should see: Git LFS initialized.
+
+Step 3 — Clone the Repository
+
+In terminal:
+
+```bash
+cd path/to/where/you/want/the/project
+git clone https://github.com/ghusharibdev/StealthHeist.git
+cd StealthHeist
+git lfs pull
+```
+
+The git lfs pull command downloads the large binary files (FBX, PNG, etc.). This takes a few minutes.
+
+Step 4 — Open in Unity Hub
+
+1. Open Unity Hub.
+2. Click Add → Add project from disk.
+3. Navigate to the cloned StealthHeist folder and select it.
+4. Click Open.
+5. Unity will generate the Library/ folder — this takes 3–5 minutes on first launch. Do not close Unity during this.
+
+Step 5 — Verify the Project
+
+Once Unity opens, check the Project window:
+
+· Assets/Scenes/ should contain: Main.unity, PlayerTest.unity, AITest.unity, WorldTest.unity.
+· Assets/Scripts/ should contain Core/, World/, UI/, Player/, AI/.
+· Assets/Animations/ should contain Player/ and Guards/.
+· Assets/Prefabs/ should contain Player/, Guards/, Props/, Lights/.
+· The Console should have no red errors.
+
+If any scene or folder is missing, run git pull from the terminal and let Unity reimport.
+
+Step 6 — Open Your Test Scene
+
+· Member 2 → open PlayerTest.unity
+· Member 3 → open AITest.unity
+· Do not open Main.unity.
+
+Step 7 — Confirm You're Ready
+
+Post in the group chat:
+
+"[Your name] ready. Test scene open. Starting Day 1."
+
+Then begin your Day 1 tasks from Section 18.
+
+If Something Goes Wrong
+
+· "Repository not found" → your GitHub invite was not accepted. Check email.
+· "git: command not found" → Git is not installed. Install from git-scm.com.
+· "git-lfs: command not found" → install Git LFS from git-lfs.com.
+· Unity shows missing scenes → git pull and let Unity reimport.
+· Unity shows pink materials → URP assets not imported. Wait for Unity to finish compiling (bottom-right spinner).
+· Console shows TMP Essentials not imported → Go to Window > TextMeshPro > Import TMP Essential Resources → Import.
+
+---
+
+3. Technical Stack
+
+· Unity 6 with Universal Render Pipeline (URP) — mobile-optimized rendering, post-processing, baked lighting
+· C# scripts — generated by AI agents, tested in individual scenes
+· UI Toolkit (UXML + USS) — detection bar, objective counter, mission screens
+· Cinemachine 3 — third-person camera and detection cutscene
+· CharacterController — player movement (not Rigidbody; gives precise control)
+· Physics.Raycast / OverlapSphere — guard vision detection
+· Animator + Mixamo — free humanoid characters and animations
+· Git + GitHub — version control with LFS for large assets
+· Android build — final deliverable APK
+
+---
+
+4. Repository Structure
+
+```
+StealthHeist/
+├── Assets/
+│   ├── Scripts/
+│   │   ├── Core/          ← Ghusharib
+│   │   ├── World/         ← Ghusharib
+│   │   ├── UI/            ← Ghusharib
+│   │   ├── Player/        ← Member 2
+│   │   └── AI/            ← Member 3
+│   ├── Prefabs/
+│   │   ├── Player/        ← Member 2
+│   │   ├── Guards/        ← Member 3
+│   │   ├── Props/         ← Member 2
+│   │   └── Lights/        ← Member 3
+│   ├── Animations/
+│   │   ├── Player/        ← Member 2
+│   │   └── Guards/        ← Member 3
+│   ├── Scenes/
+│   │   ├── Main.unity         ← Ghusharib (integrator only)
+│   │   ├── WorldTest.unity    ← Ghusharib
+│   │   ├── PlayerTest.unity   ← Member 2
+│   │   └── AITest.unity       ← Member 3
+│   ├── Materials/         ← Ghusharib
+│   ├── Audio/             ← Ghusharib
+│   ├── Models/            ← shared (import only, do not rename)
+│   └── Settings/          ← URP assets (do not edit)
+├── Packages/
+├── ProjectSettings/
+├── TEAM_NOTES.md
+├── .gitignore
+└── .gitattributes
+```
+
+---
+
+5. Team Structure
+
+Member Role Folders Owned Test Scene
+Ghusharib Core Systems + Level Geometry + UI + Integration Scripts/Core/, Scripts/World/, Scripts/UI/, Scenes/, Materials/, Audio/ WorldTest.unity + owns Main.unity
+Member 2 Player Systems + Props + Particles Scripts/Player/, Prefabs/Player/, Animations/Player/, Prefabs/Props/ PlayerTest.unity
+Member 3 Guard AI + Doors + Lighting Scripts/AI/, Prefabs/Guards/, Animations/Guards/, Prefabs/Lights/ AITest.unity
+
+---
+
+6. Daily Workflow
+
+Morning:
+
+```bash
+cd path/to/StealthHeist
+git pull
+```
+
+During session:
+
+· Open Unity → open only your own test scene
+· Work on your assigned day's tasks
+· Test in Play mode before committing
+
+Evening:
+
+```bash
+git add .
+git commit -m "Day N: short description of work"
+git push
+```
+
+Commit message format:
+
+· Player: add crouch movement with Shift key
+· GuardAI: fix vision cone raycast ignoring walls
+· Core: add ObjectiveManager.Collect method
+
+Never use generic messages like update, fix, changes.
+
+Every Sunday: Ghusharib integrates into Main.unity. Push your work before Sunday night.
+
+---
+
+7. Ground Rules
+
+1. Work only in your assigned folder and test scene.
+2. Do not open or edit Main.unity unless you are the integrator.
+3. Do not modify another member's folder.
+4. Do not modify .gitignore, .gitattributes, TEAM_NOTES.md, or ProjectSettings/.
+5. All AI-generated code must be tested in your own scene before pushing.
+6. Cross-member calls are wired at integration via UnityEvents.
+7. Each member imports Mixamo FBX files into their own folder.
+8. All scene placement (props, lights, particles) happens at integration by Ghusharib.
+9. If a script has a bug, fix it yourself in your own test scene.
+10. Member 2 and Member 3 may talk directly if needed, but the contracts in Section 9 are fixed.
+
+---
+
+8. Tags and Layers
+
+Tags (Edit > Project Settings > Tags and Layers):
+Player, Guard, Interactable, Objective, Exit
+
+Layers (User Layer 6–9):
+
+· Layer 6: Player
+· Layer 7: Guard
+· Layer 8: Environment
+· Layer 9: Interactable
+
+---
+
+9. Shared Contracts — Do Not Change Without Notice
+
+These method signatures are fixed. Member code references them only at integration through UnityEvents:
+
+```
+GameManager.Instance.OnPlayerCaught()
+GameManager.Instance.OnMissionComplete()
+
+DetectionManager.Instance.AddSuspicion(float amount)
+DetectionManager.Instance.ReduceSuspicion(float amount)
+
+ObjectiveManager.Instance.Collect(string id)
+
+UIManager.Instance.UpdateDetectionBar(float value)
+UIManager.Instance.UpdateObjectiveText(int collected, int total)
+UIManager.Instance.ShowMissionComplete()
+UIManager.Instance.ShowMissionFailed()
+
+DoorController.Interact()
+```
+
+---
+
+10. Integration Wiring (Ghusharib, every Sunday)
+
+Source Event Target Method
+Player OnPlayerCaught GameManager OnPlayerCaught
+Player OnInteracted DoorController Interact
+Guard OnPlayerDetected DetectionManager AddSuspicion
+Pickup OnCollected ObjectiveManager Collect
+DetectionManager OnSuspicionChanged UIManager UpdateDetectionBar
+ObjectiveManager OnAllCollected GameManager OnMissionComplete
+
+---
+
+11. Initialization Order in Main.unity
+
+Place GameObjects top to bottom in this exact order:
+
+1. DetectionManager
+2. GameManager
+3. ObjectiveManager
+4. UIManager (with UIDocument)
+5. Player prefab
+6. Guard prefab(s)
+7. Patrol waypoints
+8. Level geometry
+9. Props
+10. Lights
+11. Particles
+12. Audio sources
+
+Why: Singletons initialize in Awake(). DetectionManager must exist before any guard tries to call it.
+
+---
+
+12. Test Scene Rules
+
+· WorldTest.unity — Ghusharib only. Core managers + level shell.
+· PlayerTest.unity — Member 2 only. Player prefab + dummy corridor from primitives.
+· AITest.unity — Member 3 only. Guard prefab + 3–4 PatrolWaypoints.
+
+Members may temporarily place each other's prefabs for solo checks, but must remove them before pushing.
+
+---
+
+13. Solo Work Rules
+
+Do not reference another member's script directly in code.
+
+· Member 2's PlayerInteraction uses IInteractable interface + UnityEvents. Does not import DoorController.
+· Member 3's GuardVision finds player by tag Player and raises OnPlayerDetected. Does not import PlayerHealth.
+· Ghusharib's GameManager exposes public methods, receives calls via UnityEvents.
+
+Null-check singletons:
+
+```csharp
+if (GameManager.Instance != null)
+    GameManager.Instance.OnPlayerCaught();
+```
+
+---
+
+14. Weekly Integration Process (Ghusharib Only)
+
+Every Sunday:
+
+1. git pull to fetch everyone's work.
+2. Open Main.unity.
+3. Drag updated Player prefab from Assets/Prefabs/Player/.
+4. Drag updated Guard prefab from Assets/Prefabs/Guards/.
+5. Place new props from Assets/Prefabs/Props/.
+6. Place new lights from Assets/Prefabs/Lights/.
+7. Wire UnityEvents (Section 10).
+8. Bake lightmaps (Window > Rendering > Lighting > Generate Lighting).
+9. Test full loop: sneak → pick objective → open door → reach exit → win, or get caught → fail.
+10. Fix integration bugs.
+11. Commit: git commit -m "Integration: Week N into Main" → push.
+12. Notify team in group chat.
+
+---
+
+15. Communication Model
+
+Channel When Frequency
+Member 2 ↔ Ghusharib Core questions, integration help 1–2 messages/week
+Member 3 ↔ Ghusharib Core questions, integration help 1–2 messages/week
+Member 2 ↔ Member 3 Only if contract signature changes Rare
+Group chat Sunday "Main updated" + Monday pulls Weekly
+
+Ghusharib is the hub. All cross-member dependencies resolved at integration.
+
+---
+
+16. Free Assets Per Member
+
+Ghusharib
+
+Asset Source Purpose
+Museum Gallery Interior aiprintgen.com Level reference geometry
+POLYGON Starter Pack Unity Asset Store Placeholder props
+Cartoon FX Remaster Free Unity Asset Store Alarm sparks
+Freesound.org freesound.org Ambient, alarm, footsteps
+
+Member 2
+
+Asset Source Purpose
+Mixamo — Thief/Assassin character mixamo.com Player model
+Mixamo — Idle, Walking, Sneaking, Running, Picking Up mixamo.com Player animations
+Office Pack - Free Unity Asset Store Furniture
+DOLLHOUSE - FREE Unity Asset Store Modular interiors
+Cartoon FX Remaster Free Unity Asset Store Dust, footstep FX
+Particle Pack Unity Asset Store Atmospheric particles
+
+Member 3
+
+Asset Source Purpose
+Mixamo — Guard character mixamo.com Guard model
+Mixamo — Idle, Walking, Running, Searching, Alert mixamo.com Guard animations
+Surveillance Camera (free) Unity Asset Store Camera props
+POLYGON Starter Pack Unity Asset Store Security props
+
+Download instructions: Sign in to mixamo.com with a free Adobe account. Download FBX for Unity. Enable "In Place" for all animations.
+
+---
+
+17. Scripts to Generate with AI Per Member
+
+Ghusharib (4 scripts)
+
+GameManager.cs
+
+"Write a Unity 6 URP C# MonoBehaviour singleton called GameManager with public static GameManager Instance. Include methods OnPlayerCaught(), OnMissionComplete(), RestartLevel(), PauseGame(), ResumeGame(). Include public bools isGamePaused and isMissionOver. Use SceneManager for reload."
+
+UIManager.cs (UI Toolkit)
+
+"Write a Unity C# MonoBehaviour called UIManager using UI Toolkit (UIDocument). Include VisualElement references for detection bar, objective counter, and mission status. Query them by name in Start. Include public methods UpdateDetectionBar(float value), UpdateObjectiveText(int collected, int total), ShowMissionComplete(), ShowMissionFailed()."
+
+ObjectiveManager.cs
+
+"Write a Unity C# MonoBehaviour called ObjectiveManager with public List<string> collectedObjectives, public int totalObjectives = 3, and a Collect(string id) method that adds to the list, logs, and calls a public UnityEvent OnAllCollected."
+
+DetectionManager.cs
+
+"Write a Unity C# singleton MonoBehaviour called DetectionManager with public static DetectionManager Instance. Include public float suspicion (0-100), AddSuspicion(float amount), ReduceSuspicion(float amount) with clamping, and public UnityEvent<float> OnSuspicionChanged."
+
+Member 2 (5 scripts)
+
+PlayerController.cs
+
+"Write a Unity 6 C# MonoBehaviour called PlayerController for a third-person player. Use Input.GetAxis("Horizontal") and Input.GetAxis("Vertical"). Include crouch toggle with Left Shift. Use CharacterController. Apply gravity. Public speed variables."
+
+CameraFollow.cs
+
+"Write a Unity C# MonoBehaviour called CameraFollow that smoothly follows a target. Include public Vector3 offset, public float smoothSpeed, public float rotationSpeed. Use Vector3.Lerp in LateUpdate."
+
+PlayerInteraction.cs
+
+"Write a Unity C# MonoBehaviour called PlayerInteraction. Raycast forward using Physics.Raycast with public float distance and public LayerMask interactableLayer. On E key press, if hit object implements IInteractable, call Interact(). Include public UnityEvent OnInteracted."
+
+PlayerAnimation.cs
+
+"Write a Unity C# MonoBehaviour called PlayerAnimation that reads CharacterController velocity and sets Animator 'Speed' float and 'IsCrouching' bool."
+
+PlayerHealth.cs
+
+"Write a Unity C# MonoBehaviour called PlayerHealth with public float health = 100f. Include TakeDamage(float amount) and OnCaught(). Include public UnityEvent OnPlayerCaught."
+
+Member 3 (5 scripts)
+
+GuardFSM.cs
+
+"Write a Unity C# MonoBehaviour called GuardFSM implementing an FSM for a stealth guard. States: Patrol, Suspicious, Chase, Search, Return. Each has Enter, Update, Exit. Transitions on public float suspicionLevel and public bool canSeePlayer. Include public UnityEvent OnPlayerSpotted."
+
+GuardVision.cs
+
+"Write a Unity C# MonoBehaviour called GuardVision. Use Physics.OverlapSphere with public float viewRadius. For each target, calculate angle with Vector3.Angle. If within public float viewAngle / 2, raycast for line of sight. If player visible, set public bool canSeePlayer = true and raise public UnityEvent OnPlayerDetected."
+
+GuardPatrol.cs
+
+"Write a Unity C# MonoBehaviour called GuardPatrol with public Transform[] waypoints. Move with Vector3.MoveTowards at public float patrolSpeed. Wait public float waitTime at each. Rotate with Quaternion.Slerp."
+
+GuardAnimation.cs
+
+"Write a Unity C# MonoBehaviour called GuardAnimation that reads GuardFSM state and drives Animator 'Speed' float and 'IsAlert' bool."
+
+DoorController.cs
+
+"Write a Unity C# MonoBehaviour called DoorController with public bool isLocked = true, public Transform doorPivot, public float openAngle = 90f. Include Interact() that rotates doorPivot. Include Unlock()."
+
+---
+
+18. Week 1 — Day-by-Day Plan
+
+Day 1
+
+Member Task
+Ghusharib Download Museum Gallery Interior. Build entry corridor + main hall in ProBuilder in WorldTest.unity.
+Member 2 Sign up at mixamo.com. Download thief character + Idle, Walk, Sneak animations. Import into Animations/Player/.
+Member 3 Sign up at mixamo.com. Download guard character + Idle, Walk, Run animations. Import into Animations/Guards/.
+
+Day 2
+
+Member Task
+Ghusharib Set up URP lighting in WorldTest. Create Post-Processing Volume (Bloom, Vignette).
+Member 2 Set up Animator Controller (Idle/Walk/Sneak). Attach to character.
+Member 3 Set up Animator Controller (Idle/Walk/Run). Attach to guard.
+
+Day 3
+
+Member Task
+Ghusharib Create UI Toolkit document (UXML + USS) for detection bar.
+Member 2 Generate PlayerController.cs + CameraFollow.cs. Test movement in PlayerTest.
+Member 3 Generate GuardFSM.cs + GuardPatrol.cs. Test patrol in AITest.
+
+Day 4
+
+Member Task
+Ghusharib Generate GameManager.cs + UIManager.cs. Test in WorldTest.
+Member 2 Generate PlayerAnimation.cs + PlayerInteraction.cs. Test.
+Member 3 Generate GuardVision.cs. Test raycast detection.
+
+Day 5
+
+Member Task
+Ghusharib Generate ObjectiveManager.cs + DetectionManager.cs.
+Member 2 Generate PlayerHealth.cs. Assemble Player prefab → Prefabs/Player/.
+Member 3 Generate GuardAnimation.cs + DoorController.cs. Assemble Guard prefab → Prefabs/Guards/.
+
+Day 6
+
+Member Task
+Ghusharib Test all Core scripts. Verify UI Toolkit loads in WorldTest.
+Member 2 Create placeholder InteractableTest.cs cube in PlayerTest. Test interaction.
+Member 3 Create PatrolWaypoint prefab. Place 3–4 waypoints in AITest. Test guard loop.
+
+Day 7 — Pre-Integration
+
+Member Task
+All Final test in own scene. Push. Post status in group chat: "Done: X. Blocked: Y. Ready for integration."
+
+---
+
+19. Week 2 — Day-by-Day Plan
+
+Day 8
+
+Member Task
+Ghusharib Bug fixes on Core scripts. Fix UI Toolkit issues.
+Member 2 Bug fixes on Player scripts.
+Member 3 Bug fixes on Guard scripts.
+
+Day 9
+
+Member Task
+Ghusharib Assemble Main.unity skeleton (geometry + materials + Core managers).
+Member 2 Create particle prefabs: DustMotes.prefab, FootstepFX.prefab, AlarmSparks.prefab → Prefabs/Props/.
+Member 3 Create light prefabs: SpotLight_Short.prefab, SpotLight_Wide.prefab, AlarmLight.prefab → Prefabs/Lights/.
+
+Day 10 — Integration Day
+
+Member Task
+Ghusharib Drag Player + Guard prefabs into Main. Place waypoints. Wire UnityEvents. Test.
+Member 2 Support integration. Test Player in Main. Fix bugs.
+Member 3 Support integration. Test Guard in Main. Fix bugs.
+
+Day 11
+
+Member Task
+Ghusharib Fix reference bugs. Re-bake if needed.
+Member 2 Fix Player bugs in Main. Test interaction with doors.
+Member 3 Fix Guard bugs in Main. Test detection and chase.
+
+Day 12
+
+Member Task
+Ghusharib Add mission complete / fail UI screens.
+Member 2 Add Cinemachine camera on detection.
+Member 3 Add second guard with different patrol route.
+
+Day 13
+
+Member Task
+Ghusharib Audio integration (ambient, footsteps, alarm). Place particle prefabs.
+Member 2 Polish prop placement.
+Member 3 Polish lighting. Re-bake lightmaps.
+
+Day 14 — Final Push
+
+Member Task
+Ghusharib Record 30-second demo. Final push.
+Member 2 Final push.
+Member 3 Final push.
+
+End of Week 2: Vertical slice — dark museum level, sneaking player, patrolling guard with vision, working doors, UI overlay, win/fail screens.
+
+---
+
+20. Month 1 — Weeks 3 to 8
+
+Week Ghusharib Member 2 Member 3
+3 Second level (vault expansion) Distraction throw ability + Cinemachine setup Second guard with different patrol route
+4 Pause menu + restart flow Mobile touch joystick Guard hearing with SoundAlert
+5 Save checkpoint syste
