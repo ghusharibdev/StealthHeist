@@ -300,7 +300,7 @@ StealthHeist/
 │   ├── Scripts/
 │   │   ├── World/         ← Ghusharib (GameManager)
 │   │   ├── UI/            ← Ghusharib (UIManager, menu controllers, UXML, USS)
-│   │   ├── Player/        ← Maham (player scripts, ObjectiveManager, PlayerFootsteps)
+│   │   ├── Player/        ← Maham (player scripts, ObjectiveManager, PlayerFootsteps, Pickup)
 │   │   └── AI/            ← Hadia (guard scripts, DoorController, DetectionManager, SecurityCamera)
 │   ├── Prefabs/
 │   │   ├── Player/        ← Maham (player prefab, props, particles)
@@ -313,7 +313,7 @@ StealthHeist/
 │   │   ├── Main.unity
 │   │   ├── GameOver.unity
 │   │   ├── MissionComplete.unity
-│   │   ├── Level2.unity           (Week 3, Hadia)
+│   │   ├── Level2.unity           (Week 3, Hadia with Ghusharib guidance)
 │   │   ├── PauseMenu.unity        (additive)
 │   │   ├── WorldTest.unity
 │   │   ├── PlayerTest.unity
@@ -333,13 +333,15 @@ StealthHeist/
 
 ## 7. Team Structure & Equal Work Split
 
-### Script Split — 6 / 7 / 7 (Balanced for Manual Load)
+### Script Split — 6 / 8 / 7 (Balanced for Manual Load)
 
 | Member | Scripts Owned | Count |
 |--------|---------------|-------|
 | **Ghusharib** | GameManager, UIManager, MainMenuController, GameOverController, MissionCompleteController, PauseMenuController | **6** |
-| **Maham** | PlayerController, CameraFollow, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps | **7** |
+| **Maham** | PlayerController, CameraFollow, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps, Pickup | **8** |
 | **Hadia** | GuardFSM, GuardVision, GuardPatrol, GuardAnimation, DoorController, DetectionManager, SecurityCamera | **7** |
+
+**Note:** `Pickup.cs` is a ~15-line companion to `ObjectiveManager.cs` and does not materially affect workload balance. Maham has fewer manual responsibilities than Ghusharib (no integration, no builds, no GitHub), which is why she takes the extra short script.
 
 ### Manual Work Split — Balanced to Within 10%
 
@@ -417,6 +419,7 @@ git push
 8. All final scene placement (props, lights, particles in Main.unity) happens at integration by Ghusharib OR by the owning member on Saturday with Ghusharib's guidance.
 9. If a script has a bug, fix it yourself in your own test scene.
 10. Maham and Hadia may talk directly, but contracts in Section 11 are fixed.
+11. **Level2 ownership (Week 3 only):** Ghusharib creates the empty `Level2.unity` scene on Week 3 Day 1, adds it to Build Settings index 4, and pushes. Hadia then opens `Level2.unity` on her laptop to build the ProBuilder geometry. On Week 3 Day 6 (integration), ownership returns to Ghusharib.
 
 ---
 
@@ -627,7 +630,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 **PauseMenuController.cs** — `Scripts/UI/`
 > "Write a Unity 6 URP C# MonoBehaviour called PauseMenuController. Include `Resume()` that calls `SceneManager.UnloadSceneAsync('PauseMenu')` and sets `Time.timeScale = 1f`, and `QuitToMenu()` that unloads PauseMenu, sets `Time.timeScale = 1f`, and loads `'MainMenu'`."
 
-### Maham (7 scripts) — all in `Scripts/Player/`
+### Maham (8 scripts) — all in `Scripts/Player/`
 
 **PlayerController.cs**
 > "Write a Unity 6 C# MonoBehaviour called PlayerController for a third-person player. Use `Input.GetAxis('Horizontal')` and `Input.GetAxis('Vertical')`. Include crouch toggle with Left Shift. Use CharacterController. Apply gravity. Public speed variables: walkSpeed = 3f, sneakSpeed = 1.5f."
@@ -636,7 +639,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 > "Write a Unity C# MonoBehaviour called CameraFollow. Include `public Vector3 offset = new Vector3(0, 2.5f, -4.5f)`, `public float smoothSpeed = 8f`, `public float rotationSpeed = 120f`. Use `Vector3.Lerp` in LateUpdate."
 
 **PlayerInteraction.cs**
-> "Write a Unity C# MonoBehaviour called PlayerInteraction. Raycast forward using `Physics.Raycast` with `public float distance = 2.5f` and `public LayerMask interactableLayer`. On E key, if hit object implements `IInteractable`, call `Interact()`. Include `public UnityEvent OnInteracted`."
+> "Write a Unity C# MonoBehaviour called PlayerInteraction. Raycast forward using `Physics.Raycast` with `public float distance = 2.5f` and `public LayerMask interactableLayer`. On E key, if hit object implements `IInteractable`, call `Interact()`. Include `public UnityEvent OnInteracted`. Also include the interface definition in the same file: `public interface IInteractable { void Interact(); }` at the top of the namespace."
 
 **PlayerAnimation.cs**
 > "Write a Unity C# MonoBehaviour called PlayerAnimation. Read CharacterController velocity and set Animator 'Speed' float and 'IsCrouching' bool. Include `public float dampTime = 0.1f`."
@@ -649,6 +652,9 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 
 **PlayerFootsteps.cs**
 > "Write a Unity C# MonoBehaviour called PlayerFootsteps. Read CharacterController velocity magnitude from a public reference. When moving and not crouched, play `public AudioSource walkSource` at `public float stepInterval = 0.5f`. When crouched and moving, play `public AudioSource sneakSource` at `public float sneakInterval = 0.9f`. When idle, stop sound. Include `public bool isCrouching` flag set externally by PlayerController."
+
+**Pickup.cs**
+> "Write a Unity C# MonoBehaviour called Pickup. Include `public string objectiveId` and `public UnityEvent OnCollected`. Include a `private void OnTriggerEnter(Collider other)` that checks if `other.CompareTag('Player')`. If yes, call `ObjectiveManager.Instance.Collect(objectiveId)` (null-checked) and raise `OnCollected`, then destroy this GameObject. Include a `public float rotationSpeed = 45f` to slowly rotate the pickup in Update for visual appeal."
 
 ### Hadia (7 scripts) — all in `Scripts/AI/`
 
@@ -665,7 +671,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 > "Write a Unity C# MonoBehaviour called GuardAnimation that reads GuardFSM state and drives Animator 'Speed' float and 'IsAlert' bool."
 
 **DoorController.cs**
-> "Write a Unity C# MonoBehaviour called DoorController with `public bool isLocked = true`, `public Transform doorPivot`, `public float openAngle = 90f`. Include `Interact()` that rotates doorPivot using `Quaternion.Slerp`. Include `Unlock()`."
+> "Write a Unity C# MonoBehaviour called DoorController with `public bool isLocked = true`, `public Transform doorPivot`, `public float openAngle = 90f`. Include `Interact()` that rotates doorPivot using `Quaternion.Slerp`. Include `Unlock()`. Class must implement `IInteractable` interface."
 
 **DetectionManager.cs**
 > "Write a Unity C# singleton MonoBehaviour called DetectionManager with `public static DetectionManager Instance`. Include `public float suspicion` (0-100), `AddSuspicion(float amount)`, `ReduceSuspicion(float amount)` with `Mathf.Clamp`, and `public UnityEvent<float> OnSuspicionChanged`. When suspicion reaches 100, call `GameManager.Instance.OnPlayerCaught()` if not null."
@@ -750,43 +756,43 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 | Member | Task |
 |--------|------|
 | Ghusharib | Prepare `Main.unity` skeleton: door + exit geometry in `WorldTest`. Set up HUD UXML binding for detection bar and objective counter. |
-| Maham | Generate `ObjectiveManager.cs` (in `Scripts/Player/`). Create Pickup prefab. |
-| Hadia | Generate `DetectionManager.cs` (in `Scripts/AI/`). Add second guard. |
+| Maham | Generate `ObjectiveManager.cs`, `PlayerFootsteps.cs`, and `Pickup.cs` (all in `Scripts/Player/`). Create Pickup prefab → `Prefabs/Player/`. |
+| Hadia | Generate `DetectionManager.cs` and `SecurityCamera.cs` (both in `Scripts/AI/`). Add second guard to `AITest`. |
 
 ### Day 9 — Tuesday
 | Member | Task |
 |--------|------|
 | Ghusharib | Assemble `Main.unity` skeleton: level geometry + materials + HUD + Lighting bake. Add Global Volume. |
 | Maham | Create particle prefabs: `DustMotes.prefab`, `FootstepFX.prefab` → `Prefabs/Player/`. Create prop prefabs from Office Pack. |
-| Hadia | Create light prefabs: `SpotLight_Short.prefab`, `SpotLight_Wide.prefab` → `Prefabs/Guards/`. Place security camera props in `AITest`. |
+| Hadia | Create light prefabs: `SpotLight_Short.prefab`, `SpotLight_Wide.prefab` → `Prefabs/Guards/`. Place security camera prefabs in `AITest`. |
 
 ### Day 10 — Wednesday (Integration #2 — Mid-Week)
 | Member | Task |
 |--------|------|
-| Ghusharib | Wire UnityEvents: Pickup.OnCollected → ObjectiveManager.Collect, DetectionManager.OnSuspicionChanged → UIManager.UpdateDetectionBar, ObjectiveManager.OnAllCollected → GameManager.OnMissionComplete. Test full loop: sneak → pick key → open door → reach exit. Test caught flow: get spotted → GameOver. Push. |
+| Ghusharib | Wire UnityEvents: Pickup.OnCollected → ObjectiveManager.Collect, DetectionManager.OnSuspicionChanged → UIManager.UpdateDetectionBar, ObjectiveManager.OnAllCollected → GameManager.OnMissionComplete, SecurityCamera.OnPlayerDetected → DetectionManager.AddSuspicion. Test full loop: sneak → pick key → open door → reach exit. Test caught flow: get spotted → GameOver. Push. |
 | Maham | Support. Test Player + Pickup + Door interaction in `Main`. Fix bugs. |
-| Hadia | Support. Test Guard detection + chase + door block in `Main`. Fix bugs. |
+| Hadia | Support. Test Guard detection + SecurityCamera + chase + door block in `Main`. Fix bugs. |
 
 ### Day 11 — Thursday
 | Member | Task |
 |--------|------|
 | Ghusharib | Fix reference bugs. Test pause menu (`P` key → PauseMenu additive). |
 | Maham | Fix Player bugs. Set up Cinemachine virtual camera on detection. |
-| Hadia | Fix Guard bugs. Add third guard to level. |
+| Hadia | Fix Guard bugs. Add third guard and one security camera to level. |
 
 ### Day 12 — Friday
 | Member | Task |
 |--------|------|
 | Ghusharib | Create Shader Graph material — glowing alarm effect. Apply to alarm lights in level. |
 | Maham | Create Shader Graph material — glowing exit sign. Set up Timeline cutscene for MissionComplete scene (camera pan + fade). |
-| Hadia | Polish guard patrol routes. Adjust suspicion thresholds. |
+| Hadia | Polish guard patrol routes. Adjust suspicion thresholds and security camera angles. |
 
 ### Day 13 — Saturday (Integration #3)
 | Member | Task |
 |--------|------|
 | Ghusharib | Audio integration (UI clicks). Support Maham and Hadia placing their audio and particles. Test full scene flow: MainMenu → Main → PauseMenu → Resume → GameOver → MainMenu → MissionComplete. Re-bake lightmaps. Record 30-second demo. Push. |
 | Maham | Place particle prefabs in `Main`. Integrate footsteps + ambient audio. Verify Timeline cutscene plays on MissionComplete scene. |
-| Hadia | Verify all guards patrol correctly in final scene. Integrate alarm audio. |
+| Hadia | Verify all guards and security cameras behave correctly in final scene. Integrate alarm audio. |
 
 ### Day 14 — Sunday (Final Week 2 Push)
 | Member | Task |
@@ -803,7 +809,7 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 
 | Week | Ghusharib | Maham | Hadia |
 |------|-----------|-------|-------|
-| 3 | **Guide Hadia on ProBuilder for 30 min.** Reuse Player, Guard, HUD from Main for Level2. | Distraction throw ability + Cinemachine on detection polish. | Build `Level2.unity` ProBuilder geometry (vault expansion). Add to Build Settings index 4. |
+| 3 | Create empty `Level2.unity`, add to Build Settings index 4, push. **Guide Hadia on ProBuilder for 30 min.** | Distraction throw ability + Cinemachine on detection polish. | Build `Level2.unity` ProBuilder geometry (vault expansion). |
 | 4 | Pause menu + main menu polish. Add settings (volume slider). | Timeline cutscene for level complete. Mobile touch joystick. | Guard hearing (SoundAlert sensor). |
 | 5 | Save checkpoint system (PlayerPrefs). Alarm Shader Graph polish. | Exit door glow Shader Graph polish. Animation blend trees (walk↔sneak, walk↔run). | Bake Level2 lightmaps. Lighting tuning + security camera rotation. |
 | 6 | Post-processing tuning across scenes. Add Color Adjustments, DoF. | Prop variety + particle polish in Main. Ambient + footstep audio refinement. | Level2 detail props + security camera polish. |
@@ -846,7 +852,7 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 
 Each member prepares:
 
-1. One-page plain-English summary of all 20 scripts.
+1. One-page plain-English summary of all 21 scripts.
 2. Hand-drawn Guard FSM diagram with labeled transitions.
 3. Hand-drawn Scene Flow diagram (MainMenu → Main → PauseMenu / GameOver / MissionComplete → Level2).
 4. One live modification per script (e.g., "change vision range from 15 to 20 in Inspector").
@@ -878,6 +884,7 @@ Submit to Ghusharib by Week 11 for compilation into `VIVA.md`.
 - **"UI missing after scene load"** → each scene needs its own UIDocument.
 - **"Player position resets on level change"** → expected; each level has its own spawn.
 - **"Pink materials after import"** → change shader to Universal Render Pipeline/Lit.
+- **"IInteractable not found"** → ensure `PlayerInteraction.cs` includes the `IInteractable` interface definition in the same file, and `DoorController.cs` implements it.
 
 ---
 
@@ -896,20 +903,4 @@ A polished, mobile-ready 3D stealth game featuring:
 - Ambient audio, footsteps, alarm, UI clicks
 - Android APK
 - Full viva readiness with scene architecture diagram, FSM diagram, and equal individual contribution
-```
-
----
-
-## Apply This
-
-1. Open `TEAM_NOTES.md` in VS Code.
-2. Replace the entire file with this block.
-3. Verify encoding is **UTF-8** (bottom-right of VS Code → click encoding → Reopen with Encoding → UTF-8).
-4. Save (Ctrl+S).
-5. Commit and push:
-
-```bash
-git add TEAM_NOTES.md
-git commit -m "Rebalance workload (6/7/7 scripts), add PlayerFootsteps + SecurityCamera, name team members Maham and Hadia"
-git push
 ```
