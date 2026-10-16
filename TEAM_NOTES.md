@@ -4,7 +4,7 @@
 **Repository:** https://github.com/ghusharibdev/StealthHeist
 **Engine:** Unity 6.6 (URP — Universal Render Pipeline)
 **Target Platform:** Android (mobile)
-**Team Size:** 3 members — Ghusharib, Maham, Hadia
+**Team Size:** 3 members — Ghusharib, Hadia, Maham
 **Duration:** 2 weeks (prototype, 25%) → 8 weeks (full game) → 2 weeks (polish + viva prep)
 
 ---
@@ -12,7 +12,7 @@
 ## For AI Assistants Reading This File
 
 **Ask the member first:**
-1. Which member are you? (Ghusharib / Maham / Hadia)
+1. Which member are you? (Ghusharib / Hadia / Maham)
 2. What day are you on? (Day 1–14 or Week 3–12)
 
 **Then focus only on their sections:**
@@ -38,7 +38,7 @@
 
 1. Project Overview
 2. Scene Architecture (Multi-Scene)
-3. First-Time Setup (Maham & Hadia)
+3. First-Time Setup (Hadia & Maham)
 4. Technical Stack
 5. URP Setup and Exact Version Information
 6. Repository Structure
@@ -129,7 +129,7 @@ MainMenu ──[Start]──> Main (Level 1)
 
 ---
 
-## 3. First-Time Setup (Maham & Hadia — Do This Before Day 1)
+## 3. First-Time Setup (Hadia & Maham — Do This Before Day 1)
 
 ### Step 1 — Accept the GitHub Invite
 Check your email for a GitHub invitation to `ghusharibdev/StealthHeist`. Click **Accept invitation**.
@@ -164,8 +164,8 @@ Check `Assets/Animations/`: `Player/` and `Guards/`. Check `Assets/Prefabs/`: `P
 Console should have no red errors.
 
 ### Step 6 — Open Your Test Scene
-- **Maham** → open `PlayerTest.unity`
-- **Hadia** → open `AITest.unity`
+- **Hadia** → open `PlayerTest.unity`
+- **Maham** → open `AITest.unity`
 - Do not open `Main.unity` or any menu scenes.
 
 ### Step 7 — Confirm You're Ready
@@ -300,26 +300,26 @@ StealthHeist/
 │   ├── Scripts/
 │   │   ├── World/         ← Ghusharib (GameManager)
 │   │   ├── UI/            ← Ghusharib (UIManager, menu controllers, UXML, USS)
-│   │   ├── Player/        ← Maham (player scripts, ObjectiveManager, PlayerFootsteps, Pickup)
-│   │   └── AI/            ← Hadia (guard scripts, DoorController, DetectionManager, SecurityCamera)
+│   │   ├── Player/        ← Hadia (player scripts, ObjectiveManager, PlayerFootsteps, Pickup)
+│   │   └── AI/            ← Maham (guard scripts, DoorController, DetectionManager, SecurityCamera)
 │   ├── Prefabs/
-│   │   ├── Player/        ← Maham (player prefab, props, particles)
-│   │   └── Guards/        ← Hadia (guard prefab, light prefabs)
+│   │   ├── Player/        ← Hadia (player prefab, props, particles)
+│   │   └── Guards/        ← Maham (guard prefab, light prefabs)
 │   ├── Animations/
-│   │   ├── Player/        ← Maham
-│   │   └── Guards/        ← Hadia
+│   │   ├── Player/        ← Hadia
+│   │   └── Guards/        ← Maham
 │   ├── Scenes/
 │   │   ├── MainMenu.unity
 │   │   ├── Main.unity
 │   │   ├── GameOver.unity
 │   │   ├── MissionComplete.unity
-│   │   ├── Level2.unity           (Week 3, Hadia with Ghusharib guidance)
+│   │   ├── Level2.unity           (Week 3, Maham with Ghusharib guidance)
 │   │   ├── PauseMenu.unity        (additive)
 │   │   ├── WorldTest.unity
 │   │   ├── PlayerTest.unity
 │   │   └── AITest.unity
-│   ├── Materials/         ← Ghusharib + Maham (exit glow shader)
-│   ├── Audio/             ← split: Ghusharib (UI), Maham (footsteps + ambient), Hadia (alarm)
+│   ├── Materials/         ← Ghusharib + Hadia (exit glow shader)
+│   ├── Audio/             ← split: Ghusharib (UI), Hadia (footsteps + ambient), Maham (alarm)
 │   ├── Models/            ← shared
 │   └── Settings/          ← URP assets (do not edit)
 ├── Packages/
@@ -338,26 +338,26 @@ StealthHeist/
 | Member | Scripts Owned | Count |
 |--------|---------------|-------|
 | **Ghusharib** | GameManager, UIManager, MainMenuController, GameOverController, MissionCompleteController, PauseMenuController | **6** |
-| **Maham** | PlayerController, CameraFollow, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps, Pickup | **8** |
-| **Hadia** | GuardFSM, GuardVision, GuardPatrol, GuardAnimation, DoorController, DetectionManager, SecurityCamera | **7** |
+| **Hadia** | PlayerController, CameraFollow, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps, Pickup | **8** |
+| **Maham** | GuardFSM, GuardVision, GuardPatrol, GuardAnimation, DoorController, DetectionManager, SecurityCamera | **7** |
 
-**Note:** `Pickup.cs` is a ~15-line companion to `ObjectiveManager.cs` and does not materially affect workload balance. Maham has fewer manual responsibilities than Ghusharib (no integration, no builds, no GitHub), which is why she takes the extra short script.
+**Note:** `Pickup.cs` is a ~15-line companion to `ObjectiveManager.cs` and does not materially affect workload balance. Hadia has fewer manual responsibilities than Ghusharib (no integration, no builds, no GitHub), which is why she takes the extra short script.
 
 ### Manual Work Split — Balanced to Within 10%
 
 | Member | Manual Responsibilities | Load |
 |--------|------------------------|------|
 | **Ghusharib** | Level 1 ProBuilder geometry, URP materials, 5 UXML + USS, alarm Shader Graph, UI click audio, **integration every Saturday**, Android builds, GitHub management, conflict resolution | **Medium-Heavy** |
-| **Maham** | Mixamo player + animations, Player Animator, Player prefab, prop placement, particle prefabs **+ placement in Main**, Cinemachine, Timeline cutscene, **exit-glow Shader Graph**, footsteps + ambient audio sourcing | **Medium** |
-| **Hadia** | Mixamo guard + animations, Guard Animator, Guard prefab, PatrolWaypoint prefab, light placement in Main, **Level2 ProBuilder geometry**, **Level2 lightmap bake**, security camera props, alarm audio sourcing, SoundAlert sensor (Week 4) | **Medium** |
+| **Hadia** | Mixamo player + animations, Player Animator, Player prefab, prop placement, particle prefabs **+ placement in Main**, Cinemachine, Timeline cutscene, **exit-glow Shader Graph**, footsteps + ambient audio sourcing | **Medium** |
+| **Maham** | Mixamo guard + animations, Guard Animator, Guard prefab, PatrolWaypoint prefab, light placement in Main, **Level2 ProBuilder geometry**, **Level2 lightmap bake**, security camera props, alarm audio sourcing, SoundAlert sensor (Week 4) | **Medium** |
 
 ### Full Role Summary
 
 | Member | Role | Folders Owned | Test Scene |
 |--------|------|---------------|------------|
 | **Ghusharib** | Core Managers, UI, Level 1, Integration, Builds | `Scripts/World/`, `Scripts/UI/`, `Scenes/`, `Materials/`, `Audio/` | `WorldTest.unity` + all menu/level scenes |
-| **Maham** | Player Systems, Props, Particles, Cinematics, Player Audio | `Scripts/Player/`, `Prefabs/Player/`, `Animations/Player/` | `PlayerTest.unity` |
-| **Hadia** | Guard AI, Doors, Detection, Lighting, Level 2 | `Scripts/AI/`, `Prefabs/Guards/`, `Animations/Guards/` | `AITest.unity` |
+| **Hadia** | Player Systems, Props, Particles, Cinematics, Player Audio | `Scripts/Player/`, `Prefabs/Player/`, `Animations/Player/` | `PlayerTest.unity` |
+| **Maham** | Guard AI, Doors, Detection, Lighting, Level 2 | `Scripts/AI/`, `Prefabs/Guards/`, `Animations/Guards/` | `AITest.unity` |
 
 ---
 
@@ -389,7 +389,7 @@ git push
 ### Saturday — Integration Checkpoint
 
 - **Ghusharib** pulls everyone's work, merges into `Main.unity`, wires UnityEvents, tests, pushes.
-- **Maham & Hadia** support on standby via chat, fix bugs in their own scenes if Ghusharib reports issues.
+- **Hadia & Maham** support on standby via chat, fix bugs in their own scenes if Ghusharib reports issues.
 
 ### Sunday — Bug Fix Day
 
@@ -418,8 +418,8 @@ git push
 7. Each member imports Mixamo FBX files into their own folder.
 8. All final scene placement (props, lights, particles in Main.unity) happens at integration by Ghusharib OR by the owning member on Saturday with Ghusharib's guidance.
 9. If a script has a bug, fix it yourself in your own test scene.
-10. Maham and Hadia may talk directly, but contracts in Section 11 are fixed.
-11. **Level2 ownership (Week 3 only):** Ghusharib creates the empty `Level2.unity` scene on Week 3 Day 1, adds it to Build Settings index 4, and pushes. Hadia then opens `Level2.unity` on her laptop to build the ProBuilder geometry. On Week 3 Day 6 (integration), ownership returns to Ghusharib.
+10. Hadia and Maham may talk directly, but contracts in Section 11 are fixed.
+11. **Level2 ownership (Week 3 only):** Ghusharib creates the empty `Level2.unity` scene on Week 3 Day 1, adds it to Build Settings index 4, and pushes. Maham then opens `Level2.unity` on her laptop to build the ProBuilder geometry. On Week 3 Day 6 (integration), ownership returns to Ghusharib.
 
 ---
 
@@ -505,8 +505,8 @@ Menu buttons wire to scene controllers (`MainMenuController`, `GameOverControlle
 ## 14. Test Scene Rules
 
 - `WorldTest.unity` — Ghusharib only. Level shell + UIManager.
-- `PlayerTest.unity` — Maham only. Player prefab + dummy corridor + dummy Interactable cube.
-- `AITest.unity` — Hadia only. Guard prefab + 3–4 PatrolWaypoints + dummy player capsule + Security Camera.
+- `PlayerTest.unity` — Hadia only. Player prefab + dummy corridor + dummy Interactable cube.
+- `AITest.unity` — Maham only. Guard prefab + 3–4 PatrolWaypoints + dummy player capsule + Security Camera.
 
 Members may temporarily place each other's prefabs for solo checks but must remove before pushing.
 
@@ -516,10 +516,10 @@ Members may temporarily place each other's prefabs for solo checks but must remo
 
 **Do not import another member's script in code.**
 
-- Maham's `PlayerInteraction` uses `IInteractable` interface. Does not import `DoorController`.
-- Hadia's `GuardVision` finds player by tag `Player`. Does not import `PlayerHealth`.
+- Hadia's `PlayerInteraction` uses `IInteractable` interface. Does not import `DoorController`.
+- Maham's `GuardVision` finds player by tag `Player`. Does not import `PlayerHealth`.
 - Ghusharib's `GameManager` receives calls via UnityEvents. Does not import Player/Guard/AI scripts.
-- Hadia's `DetectionManager` calls `GameManager.Instance.OnPlayerCaught()` — this is a published contract, allowed.
+- Maham's `DetectionManager` calls `GameManager.Instance.OnPlayerCaught()` — this is a published contract, allowed.
 
 ---
 
@@ -561,9 +561,9 @@ Every Saturday — same process. Ghusharib integrates, pushes, notifies. Members
 
 | Channel | When | Frequency |
 |---------|------|-----------|
-| Maham ↔ Ghusharib | Core questions, integration help | 1–2 messages/week |
 | Hadia ↔ Ghusharib | Core questions, integration help | 1–2 messages/week |
-| Maham ↔ Hadia | Only if contract signatures change | Rare |
+| Maham ↔ Ghusharib | Core questions, integration help | 1–2 messages/week |
+| Hadia ↔ Maham | Only if contract signatures change | Rare |
 | Group chat | Saturday integration + Sunday fixes | 2 messages/week |
 
 Ghusharib is the hub. All cross-member dependencies resolved at integration.
@@ -582,7 +582,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 | Freesound.org | freesound.org | UI clicks only |
 | Kenney UI Pack | kenney.nl | Menu button images |
 
-### Maham
+### Hadia
 
 | Asset | Source | Purpose |
 |-------|--------|---------|
@@ -594,7 +594,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 | Particle Pack | Unity Asset Store | Atmospheric particles |
 | Freesound.org | freesound.org | Footsteps + ambient audio |
 
-### Hadia
+### Maham
 
 | Asset | Source | Purpose |
 |-------|--------|---------|
@@ -630,7 +630,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 **PauseMenuController.cs** — `Scripts/UI/`
 > "Write a Unity 6 URP C# MonoBehaviour called PauseMenuController. Include `Resume()` that calls `SceneManager.UnloadSceneAsync('PauseMenu')` and sets `Time.timeScale = 1f`, and `QuitToMenu()` that unloads PauseMenu, sets `Time.timeScale = 1f`, and loads `'MainMenu'`."
 
-### Maham (8 scripts) — all in `Scripts/Player/`
+### Hadia (8 scripts) — all in `Scripts/Player/`
 
 **PlayerController.cs**
 > "Write a Unity 6 C# MonoBehaviour called PlayerController for a third-person player. Use `Input.GetAxis('Horizontal')` and `Input.GetAxis('Vertical')`. Include crouch toggle with Left Shift. Use CharacterController. Apply gravity. Public speed variables: walkSpeed = 3f, sneakSpeed = 1.5f."
@@ -656,7 +656,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 **Pickup.cs**
 > "Write a Unity C# MonoBehaviour called Pickup. Include `public string objectiveId` and `public UnityEvent OnCollected`. Include a `private void OnTriggerEnter(Collider other)` that checks if `other.CompareTag('Player')`. If yes, call `ObjectiveManager.Instance.Collect(objectiveId)` (null-checked) and raise `OnCollected`, then destroy this GameObject. Include a `public float rotationSpeed = 45f` to slowly rotate the pickup in Update for visual appeal."
 
-### Hadia (7 scripts) — all in `Scripts/AI/`
+### Maham (7 scripts) — all in `Scripts/AI/`
 
 **GuardFSM.cs**
 > "Write a Unity C# MonoBehaviour called GuardFSM implementing an FSM for a stealth guard. States: Patrol, Suspicious, Chase, Search, Return. Each has Enter, Update, Exit. Transitions on `public float suspicionLevel` and `public bool canSeePlayer`. Threshold 50 for Chase. Include `public UnityEvent OnPlayerSpotted`."
@@ -689,7 +689,7 @@ Ghusharib is the hub. All cross-member dependencies resolved at integration.
 - Index 1: `Main.unity`
 - Index 2: `GameOver.unity`
 - Index 3: `MissionComplete.unity`
-- Index 4: `Level2.unity` (added Week 3 by Hadia with Ghusharib's guidance)
+- Index 4: `Level2.unity` (added Week 3 by Maham with Ghusharib's guidance)
 
 Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.unity`.
 
@@ -701,50 +701,50 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 | Member | Task |
 |--------|------|
 | Ghusharib | Download Museum Gallery Interior. Build entry corridor + main hall in ProBuilder in `WorldTest.unity`. Set up URP materials (walls, floors). |
-| Maham | Sign up at mixamo.com. Download thief character + Idle, Walk, Sneak animations. Import into `Animations/Player/`. |
-| Hadia | Sign up at mixamo.com. Download guard character + Idle, Walk, Run animations. Import into `Animations/Guards/`. |
+| Hadia | Sign up at mixamo.com. Download thief character + Idle, Walk, Sneak animations. Import into `Animations/Player/`. |
+| Maham | Sign up at mixamo.com. Download guard character + Idle, Walk, Run animations. Import into `Animations/Guards/`. |
 
 ### Day 2 — Tuesday
 | Member | Task |
 |--------|------|
 | Ghusharib | Set up URP lighting in `WorldTest`. Create Global Volume with Bloom + Vignette. Add second ProBuilder room (vault). |
-| Maham | Import character mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Sneak) with Speed float and IsCrouching bool. |
-| Hadia | Import guard mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Run) with Speed float and IsAlert bool. |
+| Hadia | Import character mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Sneak) with Speed float and IsCrouching bool. |
+| Maham | Import guard mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Run) with Speed float and IsAlert bool. |
 
 ### Day 3 — Wednesday
 | Member | Task |
 |--------|------|
 | Ghusharib | Create HUD UXML + USS (detection bar, objective counter). Save in `Scripts/UI/`. |
-| Maham | Generate `PlayerController.cs` + `CameraFollow.cs`. Attach to character. Test movement in `PlayerTest`. |
-| Hadia | Generate `GuardFSM.cs` + `GuardPatrol.cs`. Attach to guard. Test patrol in `AITest` with 3 waypoints. |
+| Hadia | Generate `PlayerController.cs` + `CameraFollow.cs`. Attach to character. Test movement in `PlayerTest`. |
+| Maham | Generate `GuardFSM.cs` + `GuardPatrol.cs`. Attach to guard. Test patrol in `AITest` with 3 waypoints. |
 
 ### Day 4 — Thursday
 | Member | Task |
 |--------|------|
 | Ghusharib | Generate `GameManager.cs` + `UIManager.cs`. Set up `DontDestroyOnLoad` in MainMenu scene. Create MainMenu UXML. |
-| Maham | Generate `PlayerAnimation.cs` + `PlayerInteraction.cs`. Create dummy interactable cube in `PlayerTest`. Test. |
-| Hadia | Generate `GuardVision.cs`. Create dummy player capsule in `AITest`. Test raycast detection. |
+| Hadia | Generate `PlayerAnimation.cs` + `PlayerInteraction.cs`. Create dummy interactable cube in `PlayerTest`. Test. |
+| Maham | Generate `GuardVision.cs`. Create dummy player capsule in `AITest`. Test raycast detection. |
 
 ### Day 5 — Friday
 | Member | Task |
 |--------|------|
 | Ghusharib | Generate `MainMenuController.cs`, `GameOverController.cs`, `MissionCompleteController.cs`, `PauseMenuController.cs`. Create UXML for GameOver, MissionComplete, PauseMenu. Wire buttons. |
-| Maham | Generate `PlayerHealth.cs`. Assemble Player prefab → `Prefabs/Player/`. Test in `PlayerTest`. |
-| Hadia | Generate `GuardAnimation.cs` + `DoorController.cs`. Assemble Guard prefab → `Prefabs/Guards/`. Create PatrolWaypoint prefab. |
+| Hadia | Generate `PlayerHealth.cs`. Assemble Player prefab → `Prefabs/Player/`. Test in `PlayerTest`. |
+| Maham | Generate `GuardAnimation.cs` + `DoorController.cs`. Assemble Guard prefab → `Prefabs/Guards/`. Create PatrolWaypoint prefab. |
 
 ### Day 6 — Saturday (Integration #1)
 | Member | Task |
 |--------|------|
 | Ghusharib | Pull all work. Open `Main.unity`. Drag Player prefab + Guard prefab in. Place 3 patrol waypoints. Wire Player.OnPlayerCaught → GameManager. Wire Guard.OnPlayerDetected → DetectionManager. Test: player moves, guard patrols, suspicion rises. Push. Notify team. |
-| Maham | Standby. Test Player in `Main`. Report bugs. |
-| Hadia | Standby. Test Guard in `Main`. Report bugs. |
+| Hadia | Standby. Test Player in `Main`. Report bugs. |
+| Maham | Standby. Test Guard in `Main`. Report bugs. |
 
 ### Day 7 — Sunday (Bug Fixes)
 | Member | Task |
 |--------|------|
 | Ghusharib | Fix bugs reported from integration. Re-test. |
-| Maham | Fix Player bugs found in `Main`. |
-| Hadia | Fix Guard bugs found in `Main`. |
+| Hadia | Fix Player bugs found in `Main`. |
+| Maham | Fix Guard bugs found in `Main`. |
 
 **Week 1 Milestone:** Player moves + crouches + interacts, Guard patrols + detects + chases, HUD shows detection bar, all managers initialize correctly.
 
@@ -756,50 +756,50 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 | Member | Task |
 |--------|------|
 | Ghusharib | Prepare `Main.unity` skeleton: door + exit geometry in `WorldTest`. Set up HUD UXML binding for detection bar and objective counter. |
-| Maham | Generate `ObjectiveManager.cs`, `PlayerFootsteps.cs`, and `Pickup.cs` (all in `Scripts/Player/`). Create Pickup prefab → `Prefabs/Player/`. |
-| Hadia | Generate `DetectionManager.cs` and `SecurityCamera.cs` (both in `Scripts/AI/`). Add second guard to `AITest`. |
+| Hadia | Generate `ObjectiveManager.cs`, `PlayerFootsteps.cs`, and `Pickup.cs` (all in `Scripts/Player/`). Create Pickup prefab → `Prefabs/Player/`. |
+| Maham | Generate `DetectionManager.cs` and `SecurityCamera.cs` (both in `Scripts/AI/`). Add second guard to `AITest`. |
 
 ### Day 9 — Tuesday
 | Member | Task |
 |--------|------|
 | Ghusharib | Assemble `Main.unity` skeleton: level geometry + materials + HUD + Lighting bake. Add Global Volume. |
-| Maham | Create particle prefabs: `DustMotes.prefab`, `FootstepFX.prefab` → `Prefabs/Player/`. Create prop prefabs from Office Pack. |
-| Hadia | Create light prefabs: `SpotLight_Short.prefab`, `SpotLight_Wide.prefab` → `Prefabs/Guards/`. Place security camera prefabs in `AITest`. |
+| Hadia | Create particle prefabs: `DustMotes.prefab`, `FootstepFX.prefab` → `Prefabs/Player/`. Create prop prefabs from Office Pack. |
+| Maham | Create light prefabs: `SpotLight_Short.prefab`, `SpotLight_Wide.prefab` → `Prefabs/Guards/`. Place security camera prefabs in `AITest`. |
 
 ### Day 10 — Wednesday (Integration #2 — Mid-Week)
 | Member | Task |
 |--------|------|
 | Ghusharib | Wire UnityEvents: Pickup.OnCollected → ObjectiveManager.Collect, DetectionManager.OnSuspicionChanged → UIManager.UpdateDetectionBar, ObjectiveManager.OnAllCollected → GameManager.OnMissionComplete, SecurityCamera.OnPlayerDetected → DetectionManager.AddSuspicion. Test full loop: sneak → pick key → open door → reach exit. Test caught flow: get spotted → GameOver. Push. |
-| Maham | Support. Test Player + Pickup + Door interaction in `Main`. Fix bugs. |
-| Hadia | Support. Test Guard detection + SecurityCamera + chase + door block in `Main`. Fix bugs. |
+| Hadia | Support. Test Player + Pickup + Door interaction in `Main`. Fix bugs. |
+| Maham | Support. Test Guard detection + SecurityCamera + chase + door block in `Main`. Fix bugs. |
 
 ### Day 11 — Thursday
 | Member | Task |
 |--------|------|
 | Ghusharib | Fix reference bugs. Test pause menu (`P` key → PauseMenu additive). |
-| Maham | Fix Player bugs. Set up Cinemachine virtual camera on detection. |
-| Hadia | Fix Guard bugs. Add third guard and one security camera to level. |
+| Hadia | Fix Player bugs. Set up Cinemachine virtual camera on detection. |
+| Maham | Fix Guard bugs. Add third guard and one security camera to level. |
 
 ### Day 12 — Friday
 | Member | Task |
 |--------|------|
 | Ghusharib | Create Shader Graph material — glowing alarm effect. Apply to alarm lights in level. |
-| Maham | Create Shader Graph material — glowing exit sign. Set up Timeline cutscene for MissionComplete scene (camera pan + fade). |
-| Hadia | Polish guard patrol routes. Adjust suspicion thresholds and security camera angles. |
+| Hadia | Create Shader Graph material — glowing exit sign. Set up Timeline cutscene for MissionComplete scene (camera pan + fade). |
+| Maham | Polish guard patrol routes. Adjust suspicion thresholds and security camera angles. |
 
 ### Day 13 — Saturday (Integration #3)
 | Member | Task |
 |--------|------|
-| Ghusharib | Audio integration (UI clicks). Support Maham and Hadia placing their audio and particles. Test full scene flow: MainMenu → Main → PauseMenu → Resume → GameOver → MainMenu → MissionComplete. Re-bake lightmaps. Record 30-second demo. Push. |
-| Maham | Place particle prefabs in `Main`. Integrate footsteps + ambient audio. Verify Timeline cutscene plays on MissionComplete scene. |
-| Hadia | Verify all guards and security cameras behave correctly in final scene. Integrate alarm audio. |
+| Ghusharib | Audio integration (UI clicks). Support Hadia and Maham placing their audio and particles. Test full scene flow: MainMenu → Main → PauseMenu → Resume → GameOver → MainMenu → MissionComplete. Re-bake lightmaps. Record 30-second demo. Push. |
+| Hadia | Place particle prefabs in `Main`. Integrate footsteps + ambient audio. Verify Timeline cutscene plays on MissionComplete scene. |
+| Maham | Verify all guards and security cameras behave correctly in final scene. Integrate alarm audio. |
 
 ### Day 14 — Sunday (Final Week 2 Push)
 | Member | Task |
 |--------|------|
 | Ghusharib | Fix any remaining bugs. Push. Post demo video to group. |
-| Maham | Final push. |
 | Hadia | Final push. |
+| Maham | Final push. |
 
 **End of Week 2 Milestone:** Full vertical slice — complete scene flow, dark museum with lighting, sneaking player, FSM guards, security camera, working doors, HUD, win/fail screens, audio, particles, two Shader Graph materials, Timeline cutscene.
 
@@ -807,9 +807,9 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 
 ## 23. Month 1 — Weeks 3 to 8
 
-| Week | Ghusharib | Maham | Hadia |
+| Week | Ghusharib | Hadia | Maham |
 |------|-----------|-------|-------|
-| 3 | Create empty `Level2.unity`, add to Build Settings index 4, push. **Guide Hadia on ProBuilder for 30 min.** | Distraction throw ability + Cinemachine on detection polish. | Build `Level2.unity` ProBuilder geometry (vault expansion). |
+| 3 | Create empty `Level2.unity`, add to Build Settings index 4, push. **Guide Maham on ProBuilder for 30 min.** | Distraction throw ability + Cinemachine on detection polish. | Build `Level2.unity` ProBuilder geometry (vault expansion). |
 | 4 | Pause menu + main menu polish. Add settings (volume slider). | Timeline cutscene for level complete. Mobile touch joystick. | Guard hearing (SoundAlert sensor). |
 | 5 | Save checkpoint system (PlayerPrefs). Alarm Shader Graph polish. | Exit door glow Shader Graph polish. Animation blend trees (walk↔sneak, walk↔run). | Bake Level2 lightmaps. Lighting tuning + security camera rotation. |
 | 6 | Post-processing tuning across scenes. Add Color Adjustments, DoF. | Prop variety + particle polish in Main. Ambient + footstep audio refinement. | Level2 detail props + security camera polish. |
@@ -837,14 +837,14 @@ Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.un
 | 2 | Scenes, GameObjects, Prefabs, ProBuilder, Importing | Level design, prefab workflow | All |
 | 3 | URP, **Shader Graph**, Particles, Lighting, Post-Processing, Sound, UI Toolkit, Animator, Cinemachine, **Timeline** | All polish systems | All |
 | 4 | C# scripting, Physics, Health, Win/Lose | Gameplay scripts | All |
-| 5 | FSM AI, Sensors, Performance | GuardFSM, GuardVision, SecurityCamera, SoundAlert | Hadia |
+| 5 | FSM AI, Sensors, Performance | GuardFSM, GuardVision, SecurityCamera, SoundAlert | Maham |
 | 6 | Building the Project | Final APK | Ghusharib |
 
 **Bold** = explicitly added for viva:
 
-- **Shader Graph:** Ghusharib creates alarm glow material; Maham creates exit-glow material (Day 12)
-- **Timeline:** Maham creates MissionComplete cutscene with Cinemachine (Day 12)
-- **Sensors:** Hadia adds security camera vision + hearing sensor (SoundAlert) in Week 4
+- **Shader Graph:** Ghusharib creates alarm glow material; Hadia creates exit-glow material (Day 12)
+- **Timeline:** Hadia creates MissionComplete cutscene with Cinemachine (Day 12)
+- **Sensors:** Maham adds security camera vision + hearing sensor (SoundAlert) in Week 4
 
 ---
 
