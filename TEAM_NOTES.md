@@ -1,327 +1,127 @@
-```markdown
-# Stealth Heist — Team Notes
+# Stealth Heist - TEAM_NOTES.md
 
-**Repository:** https://github.com/ghusharibdev/StealthHeist
-**Engine:** Unity 6.6 (URP — Universal Render Pipeline)
-**Target Platform:** Android (mobile)
-**Team Size:** 3 members — Ghusharib, Hadia, Maham
-**Duration:** 2 weeks (prototype, 25%) → 8 weeks (full game) → 2 weeks (polish + viva prep)
+| Field | Value |
+| :--- | :--- |
+| Repository | https://github.com/ghusharibdev/StealthHeist |
+| Engine | 【entity-Unity¦canonical_name=Unity】 6.6 (6000.6) Supported release, URP |
+| Target | Android, Landscape Left, Mobile |
+| Team | Ghusharib, Hadia, Maham |
+| Duration | 5 weeks, phase based |
+| Game | 3D third person mobile stealth, museum at night |
 
----
+## Contents
 
-## For AI Assistants Reading This File
-
-**Ask the member first:**
-1. Which member are you? (Ghusharib / Hadia / Maham)
-2. What day are you on? (Day 1–14 or Week 3–12)
-
-**Then focus only on their sections:**
-- Section 7 — Team Structure (their row)
-- Section 18 — Free Assets (their column)
-- Section 19 — Scripts (only their scripts)
-- Section 21–23 — Day-by-Day (only their tasks)
-
-**Give exact manual Unity UI steps:**
-- "Right-click in Hierarchy → 3D Object → Cube"
-- "In Inspector, click Add Component → search 'CharacterController'"
-- "Open Window > Rendering > Lighting, click Generate Lighting"
-
-**Give steps one at a time.** Wait for the member to confirm before giving the next step.
-
-**Follow Unity 6.6 URP rules:** Volume system, not Post-Processing Stack. CinemachineCamera, not CinemachineVirtualCamera. Legacy `Input.GetAxis`. UI Toolkit for runtime UI.
-
-**Null-check every singleton call.** Use the exact signatures in Section 11.
+1. Project Summary
+2. Engine and Technical Stack
+3. Repository Layout
+4. Team and Ownership
+5. Work Method: Phases and At-A-Time Integration
+6. Architecture: Scenes, Flow, Persistence, Initialization
+7. Design Specification
+8. Shared Contracts
+9. First Time Setup
+10. URP, Lighting and Post Processing
+11. Build Configuration
+12. Script Specifications
+13. Asset Sources
+14. Phase Plan: Phase 1 to Phase 5
+15. Course Coverage
+16. Quality Gates, Definition of Done, Cut List
+17. Troubleshooting
+18. Viva Reference
 
 ---
 
-## Table of Contents
+## 1. Project Summary
 
-1. Project Overview
-2. Scene Architecture (Multi-Scene)
-3. First-Time Setup (Hadia & Maham)
-4. Technical Stack
-5. URP Setup and Exact Version Information
-6. Repository Structure
-7. Team Structure & Equal Work Split
-8. Daily & Weekly Rhythm
-9. Ground Rules
-10. Tags and Layers
-11. Shared Contracts
-12. Integration Wiring
-13. Initialization Order in Main.unity
-14. Test Scene Rules
-15. Solo Work Rules
-16. Integration Checkpoints (Saturday)
-17. Communication Model
-18. Free Assets Per Member
-19. Scripts to Generate with AI Per Member
-20. Build Settings Setup
-21. Week 1 — Day-by-Day Plan
-22. Week 2 — Day-by-Day Plan
-23. Month 1 — Weeks 3 to 8
-24. Month 2 — Weeks 9 to 12
-25. Course Outline Coverage Matrix
-26. Viva Preparation
-27. Troubleshooting
+Stealth Heist is a 3D third person mobile stealth game. The player is a thief who infiltrates a museum at night, avoids patrolling guards, collects three target objectives, unlocks the exit, and escapes without being caught.
+
+Win condition: Collect all 3 objectives and reach the exit.
+Lose condition: Global suspicion reaches 100. If a chasing guard touches the player, it deals damage and adds a large suspicion spike. If health reaches 0, it triggers the same caught flow. There is one lose flow: GameOver.
+
+Core loop: Sneak, use cover, time guard patrols, collect, unlock, escape.
+Stealth value: Guards use a finite state machine. Patrol, Suspicious, Chase, Search, Return. Vision uses a cone plus a line of sight raycast. Crouching reduces visibility and noise.
+
+Scope for 5 weeks: One museum, one vault, two levels. Level 2 is Level 2 Lite: same building, new layout, harder patrols. No new building, no new guard type, no save system, no settings menu.
 
 ---
 
-## 1. Project Overview
+## 2. Engine and Technical Stack
 
-**Stealth Heist** is a third-person 3D mobile stealth game. The player is a thief who must infiltrate a museum at night, avoid patrolling guards, collect three target objectives, unlock the exit, and escape without being caught.
+- Unity 6.6 (6000.6) Supported release, Universal Render Pipeline (URP)
+- C# scripts, tested in individual test scenes before integration
+- UI Toolkit (UXML plus USS), HUD, menu screens, mobile touch controls
+- Cinemachine 3, third person camera and cutscenes
+- Timeline, mission complete cinematic
+- Shader Graph, custom emissive materials (alarm plus exit glow)
+- CharacterController, player movement
+- Physics.Raycast and OverlapSphere, guard vision, interaction, security camera
+- Animator plus Mixamo, free humanoid characters and animations
+- SceneManager, multi-scene loading (Single plus Additive)
+- Git plus GitHub with LFS, version control
+- Android build, final deliverable APK
 
-**Core mechanic:** Guards patrol fixed routes. If a guard sees the player through its vision cone and line-of-sight raycast, a global suspicion meter rises. If suspicion reaches 100, the mission fails. The player crouches to move slower and quieter, hides behind obstacles, and uses timing to slip past guards.
+### Version Notes for Unity 6.6
 
-**Win condition:** Collect all objectives and reach the exit.
-**Lose condition:** Suspicion reaches 100 (caught) or player health reaches 0.
+- Unity version naming: Unity 6.6 (6000.6) Supported release. Not LTS.
+- Render Pipeline: Universal Render Pipeline (URP), Universal Renderer.
+- Shaders: Universal Render Pipeline/Lit, Universal Render Pipeline/Unlit, Universal Render Pipeline/Simple Lit.
+- Color Space: Linear.
+- Input: Active Input Handling = Both. Scripts use legacy Input.GetAxis plus MobileInput bridge. No full migration to new Input System in this project.
+- Cinemachine: Cinemachine 3.x. Component name is CinemachineCamera. Main Camera carries CinemachineBrain.
+- Timeline: Bundled. Window, Sequencing, Timeline.
+- Shader Graph: Bundled. Create, Shader Graph, URP, Lit Shader Graph.
+- UI Toolkit: UIDocument component per scene. UXML in Assets/UI. USS for styling. PanelSettings: Scale With Screen Size, Reference Resolution 1920x1080, Match 0.5.
+- Android: Min API 26, Target API Automatic, Scripting Backend IL2CPP, Architectures ARM64, Orientation Landscape Left.
+- Api Compatibility Level: .NET Standard 2.1. Managed Stripping Level: Low.
 
-**Why this genre:** Stealth is a natural showcase for finite state machine (FSM) AI — Patrol → Suspicious → Chase → Search → Return — which is a core topic in the course outline (Unit 5). It also demonstrates URP lighting, Shader Graph, post-processing, UI Toolkit, Animator, Cinemachine, Timeline, particles, audio, mobile controls, and multi-scene architecture — the entire course syllabus in one project.
+### Old Versions Not Used
 
----
-
-## 2. Scene Architecture (Multi-Scene)
-
-The game uses **multi-scene architecture** to demonstrate `SceneManager.LoadScene`, `LoadSceneMode.Additive`, and `UnloadSceneAsync`.
-
-### Scene List
-
-| Scene | Type | Purpose | Build Index |
-|-------|------|---------|-------------|
-| `MainMenu.unity` | Menu | Start Game, Quit | 0 |
-| `Main.unity` | Level | Level 1 (museum heist) | 1 |
-| `GameOver.unity` | Menu | Mission Failed — Restart, Menu | 2 |
-| `MissionComplete.unity` | Menu | Mission Complete — Next Level, Replay, Menu | 3 |
-| `Level2.unity` | Level | Level 2 (vault expansion) — added in Week 3 | 4 |
-| `PauseMenu.unity` | Overlay | Loaded additively during gameplay | not in build list |
-
-Test scenes (`WorldTest.unity`, `PlayerTest.unity`, `AITest.unity`) are **dev-only** and never added to Build Settings.
-
-### Scene Flow
-
-```
-MainMenu ──[Start]──> Main (Level 1)
-              │              │
-              │              ├─[P key]──> PauseMenu (additive)
-              │              │              ├─[Resume]──> unload, back to Level 1
-              │              │              └─[Quit]──> MainMenu
-              │              │
-              │              ├─[Caught]──> GameOver
-              │              │              ├─[Restart]──> Main
-              │              │              └─[Menu]──> MainMenu
-              │              │
-              │              └─[All objectives + exit]──> MissionComplete
-              │                              ├─[Next]──> Level2
-              │                              ├─[Replay]──> Main
-              │                              └─[Menu]──> MainMenu
-```
-
-### Persistence Strategy
-
-| Manager | Persistence | Notes |
-|---------|-------------|-------|
-| `GameManager` | `DontDestroyOnLoad` singleton | Survives scene changes. Handles all loading. |
-| `DetectionManager` | Per-scene singleton | Fresh suspicion per level. Static Instance set in Awake. Recreated on each level load. |
-| `ObjectiveManager` | Per-scene | Fresh objectives per level. |
-| `UIManager` | Per-scene | Each scene has its own UIDocument. |
-| Player, Guards, Props | Per-scene | Level-specific layout. |
-
-`GameManager` survives. Everything else resets when a new level loads.
+| Not Used | Correct in This Project |
+| :--- | :--- |
+| Unity 5, 2017, 2019, 2020, 2021, 2022, 2023 | Unity 6.6 (6000.6) only |
+| Unity 6.6 LTS | Unity 6.6 (6000.6) Supported release |
+| Built-in Render Pipeline | URP |
+| File, Build Settings | File, Build Profiles |
+| CinemachineVirtualCamera | CinemachineCamera |
+| Post-Processing Stack v2 | URP Volume system |
+| AssetBundles as default | Direct references |
+| GameObject.Find in Update | Cached references, serialized fields, UnityEvents |
+| Domain Reload reliance | Explicit reset, duplicate singleton guard |
 
 ---
 
-## 3. First-Time Setup (Hadia & Maham — Do This Before Day 1)
-
-### Step 1 — Accept the GitHub Invite
-Check your email for a GitHub invitation to `ghusharibdev/StealthHeist`. Click **Accept invitation**.
-
-### Step 2 — Install Git and Git LFS
-- Download Git from git-scm.com and install it.
-- Download Git LFS from git-lfs.com and install it.
-- Open terminal and run: `git lfs install`. You should see: `Git LFS initialized.`
-
-### Step 3 — Clone the Repository
-```bash
-cd path/to/where/you/want/the/project
-git clone https://github.com/ghusharibdev/StealthHeist.git
-cd StealthHeist
-git lfs pull
-```
-
-### Step 4 — Open in Unity Hub
-1. Open Unity Hub.
-2. Click **Add** → **Add project from disk**.
-3. Navigate to the cloned `StealthHeist` folder and select it.
-4. Click **Open**.
-5. Unity generates `Library/` — 3–5 minutes. Do not close Unity during this.
-
-### Step 5 — Verify the Project
-Check `Assets/Scenes/`: should contain `MainMenu.unity`, `Main.unity`, `GameOver.unity`, `MissionComplete.unity`, `PauseMenu.unity`, `PlayerTest.unity`, `AITest.unity`, `WorldTest.unity`.
-
-Check `Assets/Scripts/`: should contain `World/`, `UI/`, `Player/`, `AI/`.
-
-Check `Assets/Animations/`: `Player/` and `Guards/`. Check `Assets/Prefabs/`: `Player/` and `Guards/`.
-
-Console should have no red errors.
-
-### Step 6 — Open Your Test Scene
-- **Hadia** → open `PlayerTest.unity`
-- **Maham** → open `AITest.unity`
-- Do not open `Main.unity` or any menu scenes.
-
-### Step 7 — Confirm You're Ready
-Post in group chat: `"[Your name] ready. Test scene open. Starting Day 1."`
-
-### If Something Goes Wrong
-- **"Repository not found"** → invite not accepted. Check email.
-- **"git-lfs: command not found"** → install Git LFS from git-lfs.com.
-- **Unity shows pink materials** → wait for Unity to compile. If persists, material needs URP shader.
-- **TMP Essentials not imported** → Window > TextMeshPro > Import TMP Essential Resources.
-
----
-
-## 4. Technical Stack
-
-- **Unity 6.6** with **Universal Render Pipeline (URP)**
-- **C# scripts** — generated by AI agents, tested in individual scenes
-- **UI Toolkit** (UXML + USS) — HUD, menu screens
-- **Cinemachine 3** — third-person camera and cutscenes
-- **Timeline** — mission-complete cinematic
-- **Shader Graph** — custom emissive materials (alarm + exit glow)
-- **CharacterController** — player movement
-- **Physics.Raycast / OverlapSphere** — guard vision, interaction, security camera
-- **Animator + Mixamo** — free humanoid characters and animations
-- **SceneManager** — multi-scene loading (Single + Additive)
-- **Git + GitHub with LFS** — version control
-- **Android build** — final deliverable APK
-
----
-
-## 5. URP Setup and Exact Version Information (For AI and Members)
-
-This project uses **Universal Render Pipeline (URP)** in **Unity 6.6 LTS**, not the Built-in Render Pipeline.
-
-### Exact Version Information
-
-#### Unity Editor
-- **Unity 6.6 LTS** (6000.6.x)
-- Target platform: Android (mobile)
-- Default project template: **Universal 3D** (URP)
-
-#### Render Pipeline
-- **Universal Render Pipeline (URP)** — bundled with Unity 6.6
-- Renderer: `Universal Renderer`
-- Shaders: `Universal Render Pipeline/Lit`, `Universal Render Pipeline/Unlit`, `Universal Render Pipeline/Simple Lit`
-- Color Space: **Linear**
-
-#### Key Packages
-- `com.unity.render-pipelines.universal`
-- `com.unity.inputsystem` (Active Input Handling = Both)
-- `com.unity.cinemachine` (Cinemachine 3.x)
-- `com.unity.textmeshpro` (bundled as `com.unity.ugui`)
-- `com.unity.ui` (UI Toolkit runtime)
-- `com.unity.probuilder`
-- `com.unity.shadergraph` (bundled)
-
-#### Input System
-- Legacy Input Manager available (`Input.GetAxis`, `Input.GetKey`)
-- New Input System installed
-- **Active Input Handling = Both**
-- Scripts use **legacy `Input.GetAxis`** unless a task specifies otherwise
-
-#### Cinemachine
-- Version: **Cinemachine 3.x**
-- Component: `CinemachineCamera` (renamed from `CinemachineVirtualCamera` in Cinemachine 2)
-- `CinemachineBrain` on Main Camera
-
-#### Timeline
-- Bundled with Unity 6.6
-- Use **Window > Sequencing > Timeline**
-- Works with Cinemachine for cutscenes
-
-#### Shader Graph
-- Bundled with Unity 6.6 (URP)
-- Right-click in Project → **Create > Shader Graph > URP > Lit Shader Graph**
-- Compiles to a URP-compatible material
-
-#### UI Toolkit
-- Runtime UI uses **UIDocument** component
-- UXML files in `Assets/Scripts/UI/`
-- USS files for styling
-- Each scene has its own UIDocument
-
-#### Android Build
-- Min API: Android 8.0 (API 26)
-- Target API: Automatic
-- Scripting Backend: IL2CPP
-- Architectures: ARM64
-- Default Orientation: Landscape Left
-
-#### Other Settings
-- Active Input Handling: Both
-- Color Space: Linear
-- Api Compatibility Level: .NET Standard 2.1
-- Managed Stripping Level: Low
-
-### URP-Specific Setup Notes
-
-#### Creating Materials
-1. Right-click in Project → **Create > Material**
-2. Shader dropdown → **Universal Render Pipeline/Lit**
-3. Adjust Base Map, Smoothness, Metallic
-4. Save into `Assets/Materials/`
-
-#### Adding Lights
-1. Right-click Hierarchy → **Light > Spot Light**
-2. Mode: **Baked** for static, **Realtime** for moving
-3. Dark museum: Lighting > Environment > Source = Color, pick dark grey
-
-#### Post-Processing (URP Volume System)
-1. Right-click Hierarchy → **Volume > Global Volume**
-2. Profile → **New** → save into `Assets/Settings/`
-3. **Add Override** → Bloom, Vignette, Color Adjustments, Depth of Field
-4. Add a Global Volume to every scene
-
-#### Lightmap Baking
-1. Static objects: **Contribute GI** checked
-2. Lights: Mode = **Baked**
-3. **Window > Rendering > Lighting** → **Generate Lighting**
-4. Bakes 1–5 minutes. Do not close Unity.
-
-#### Materials Showing Pink
-Select material → Shader → **Universal Render Pipeline/Lit**.
-
----
-
-## 6. Repository Structure
+## 3. Repository Layout
 
 ```
 StealthHeist/
 ├── Assets/
 │   ├── Scripts/
-│   │   ├── World/         ← Ghusharib (GameManager)
-│   │   ├── UI/            ← Ghusharib (UIManager, menu controllers, UXML, USS)
-│   │   ├── Player/        ← Hadia (player scripts, ObjectiveManager, PlayerFootsteps, Pickup)
-│   │   └── AI/            ← Maham (guard scripts, DoorController, DetectionManager, SecurityCamera)
+│   │   ├── World/         Ghusharib: GameManager, MobileInput
+│   │   ├── UI/            Ghusharib: UIManager, menu controllers
+│   │   ├── Player/        Hadia: player scripts, ObjectiveManager, PlayerFootsteps, Pickup
+│   │   └── AI/            Maham: guard scripts, DoorController, DetectionManager, SecurityCamera
+│   ├── UI/                Ghusharib: HUD.uxml, styles.uss, menu UXML, PanelSettings
 │   ├── Prefabs/
-│   │   ├── Player/        ← Hadia (player prefab, props, particles)
-│   │   └── Guards/        ← Maham (guard prefab, light prefabs)
+│   │   ├── Player/        Hadia: player prefab, props, particles
+│   │   └── Guards/        Maham: guard prefab, light prefabs
 │   ├── Animations/
-│   │   ├── Player/        ← Hadia
-│   │   └── Guards/        ← Maham
+│   │   ├── Player/        Hadia
+│   │   └── Guards/        Maham
 │   ├── Scenes/
 │   │   ├── MainMenu.unity
 │   │   ├── Main.unity
 │   │   ├── GameOver.unity
 │   │   ├── MissionComplete.unity
-│   │   ├── Level2.unity           (Week 3, Maham with Ghusharib guidance)
-│   │   ├── PauseMenu.unity        (additive)
+│   │   ├── Level2.unity
+│   │   ├── PauseMenu.unity
 │   │   ├── WorldTest.unity
 │   │   ├── PlayerTest.unity
 │   │   └── AITest.unity
-│   ├── Materials/         ← Ghusharib + Hadia (exit glow shader)
-│   ├── Audio/             ← split: Ghusharib (UI), Hadia (footsteps + ambient), Maham (alarm)
-│   ├── Models/            ← shared
-│   └── Settings/          ← URP assets (do not edit)
+│   ├── Materials/         Ghusharib plus Hadia (exit glow shader)
+│   ├── Audio/             Ghusharib: UI, Hadia: footsteps plus ambient, Maham: alarm
+│   ├── Models/            Shared
+│   └── Settings/          URP assets, do not edit
 ├── Packages/
 ├── ProjectSettings/
 ├── TEAM_NOTES.md
@@ -329,113 +129,284 @@ StealthHeist/
 └── .gitattributes
 ```
 
----
-
-## 7. Team Structure & Equal Work Split
-
-### Script Split — 6 / 8 / 7 (Balanced for Manual Load)
-
-| Member | Scripts Owned | Count |
-|--------|---------------|-------|
-| **Ghusharib** | GameManager, UIManager, MainMenuController, GameOverController, MissionCompleteController, PauseMenuController | **6** |
-| **Hadia** | PlayerController, CameraFollow, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps, Pickup | **8** |
-| **Maham** | GuardFSM, GuardVision, GuardPatrol, GuardAnimation, DoorController, DetectionManager, SecurityCamera | **7** |
-
-**Note:** `Pickup.cs` is a ~15-line companion to `ObjectiveManager.cs` and does not materially affect workload balance. Hadia has fewer manual responsibilities than Ghusharib (no integration, no builds, no GitHub), which is why she takes the extra short script.
-
-### Manual Work Split — Balanced to Within 10%
-
-| Member | Manual Responsibilities | Load |
-|--------|------------------------|------|
-| **Ghusharib** | Level 1 ProBuilder geometry, URP materials, 5 UXML + USS, alarm Shader Graph, UI click audio, **integration every Saturday**, Android builds, GitHub management, conflict resolution | **Medium-Heavy** |
-| **Hadia** | Mixamo player + animations, Player Animator, Player prefab, prop placement, particle prefabs **+ placement in Main**, Cinemachine, Timeline cutscene, **exit-glow Shader Graph**, footsteps + ambient audio sourcing | **Medium** |
-| **Maham** | Mixamo guard + animations, Guard Animator, Guard prefab, PatrolWaypoint prefab, light placement in Main, **Level2 ProBuilder geometry**, **Level2 lightmap bake**, security camera props, alarm audio sourcing, SoundAlert sensor (Week 4) | **Medium** |
-
-### Full Role Summary
-
-| Member | Role | Folders Owned | Test Scene |
-|--------|------|---------------|------------|
-| **Ghusharib** | Core Managers, UI, Level 1, Integration, Builds | `Scripts/World/`, `Scripts/UI/`, `Scenes/`, `Materials/`, `Audio/` | `WorldTest.unity` + all menu/level scenes |
-| **Hadia** | Player Systems, Props, Particles, Cinematics, Player Audio | `Scripts/Player/`, `Prefabs/Player/`, `Animations/Player/` | `PlayerTest.unity` |
-| **Maham** | Guard AI, Doors, Detection, Lighting, Level 2 | `Scripts/AI/`, `Prefabs/Guards/`, `Animations/Guards/` | `AITest.unity` |
+HUD UXML and USS live in Assets/UI, not in Assets/Scripts/UI.
 
 ---
 
-## 8. Daily & Weekly Rhythm
+## 4. Team and Ownership
 
-### Daily (Mon–Fri)
+### Script Ownership
 
-**Morning:**
+| Owner | Scripts | Count |
+| :--- | :--- | :--- |
+| Ghusharib | GameManager, MobileInput, UIManager, MainMenuController, GameOverController, MissionCompleteController, PauseMenuController | 6 plus 1 tiny helper |
+| Hadia | PlayerController, PlayerInteraction, PlayerAnimation, PlayerHealth, ObjectiveManager, PlayerFootsteps, Pickup, Cinemachine setup | 8 |
+| Maham | GuardFSM, GuardVision, GuardPatrol, GuardAnimation, DoorController, DetectionManager, SecurityCamera | 7 |
+
+Pickup is a short companion to ObjectiveManager. MobileInput is a 15 line helper.
+
+### Manual Work Ownership
+
+| Owner | Manual Responsibilities |
+| :--- | :--- |
+| Ghusharib | Level 1 ProBuilder geometry, URP materials, 5 UXML plus USS plus mobile controls, alarm Shader Graph, UI click audio, integration at every phase gate, Android builds, GitHub management, conflict resolution |
+| Hadia | Mixamo player plus animations, Player Animator, Player prefab, prop placement, particle prefabs plus placement in Main, Cinemachine, Timeline cutscene, exit glow Shader Graph, footsteps plus ambient audio sourcing |
+| Maham | Mixamo guard plus animations, Guard Animator, Guard prefab, PatrolWaypoint prefab, light placement in Main, Level 2 Lite ProBuilder geometry, Level 2 lightmap bake, security camera props, alarm audio sourcing, SoundAlert sensor (Phase 3, simple version) |
+
+### Folder and Test Scene Ownership
+
+| Owner | Folders | Test Scene |
+| :--- | :--- | :--- |
+| Ghusharib | Scripts/World, Scripts/UI, Assets/UI, Scenes, Materials, Audio (UI) | WorldTest.unity plus all menu and level scenes |
+| Hadia | Scripts/Player, Prefabs/Player, Animations/Player | PlayerTest.unity |
+| Maham | Scripts/AI, Prefabs/Guards, Animations/Guards | AITest.【entity-unity¦canonical_name=Unity】 |
+
+### Ground Rules
+
+1. Work only in owned folders and owned test scene.
+2. Main.【entity-unity¦canonical_name=Unity】 and menu scenes are edited by Ghusharib only, except Level 2 Lite geometry in Phase 3 (see Section 5).
+3. No edits to another owner's folder.
+4. No edits to .gitignore, .gitattributes, TEAM_NOTES.md, or ProjectSettings unless owner is Ghusharib.
+5. All code is tested in owned test scene before pushing.
+6. Cross-owner calls use the contracts in Section 8 only.
+7. Each owner imports Mixamo FBX files into owned folder.
+8. Final scene placement in Main.unity happens at integration by Ghusharib, or by the owning member with Ghusharib guidance during integration.
+9. If a script has a bug, the owner fixes it in owned test scene.
+10. No new feature after Phase 3 gate. Phase 4 and Phase 5 are fix and polish only.
+
+---
+
+## 5. Work Method: Phases and At-A-Time Integration
+
+No day counting is used. Work is organized in 5 phases. Each phase has tasks, a gate, and a checklist. A phase gate must pass before the next phase starts.
+
+### Daily Loop
+
+Morning: Pull latest.
 ```bash
-cd path/to/StealthHeist
-git pull
+git pull --rebase
 ```
-
-**Session:** Open Unity → own test scene → work on Day N task → test in Play mode.
-
-**Evening:**
+Session: Open 【entity-Unity¦canonical_name=Unity】, open owned test scene, work on one task from current phase, test in Play mode.
+Evening, after each finished task: Push.
 ```bash
 git add .
-git commit -m "Day N: short description"
+git commit -m "Phase X: short description"
 git push
 ```
+Commit format examples: `Player: add crouch movement`, `GuardAI: fix vision raycast`, `World: add GameManager scene loading`, `UI: add MainMenu UXML`.
 
-**Commit format:**
-- `Player: add crouch movement`
-- `GuardAI: fix vision raycast`
-- `World: add GameManager scene loading`
-- `UI: add MainMenu UXML`
+### At-A-Time Integration
 
-### Saturday — Integration Checkpoint
+Integration happens the moment a task is complete, not on a fixed weekday.
 
-- **Ghusharib** pulls everyone's work, merges into `Main.unity`, wires UnityEvents, tests, pushes.
-- **Hadia & Maham** support on standby via chat, fix bugs in their own scenes if Ghusharib reports issues.
+Sequence:
+1. Owner finishes one task in owned test scene, tests in Play, pushes.
+2. Owner notifies the integrator that the task is ready to integrate, with task name and test scene name.
+3. Integrator (Ghusharib) pulls within 24 hours, opens Main.unity, drags prefab or wires event, tests.
+4. Integrator reports result: integrated and working, or bug description.
+5. Owner fixes bug in owned test scene, pushes again. Integrator re-integrates.
+6. No owner edits Main.unity directly except Ghusharib, except Level 2 Lite geometry in Phase 3.
 
-### Sunday — Bug Fix Day
+Rule: A new task is not started while the previous task has an open integration bug.
 
-- Each member fixes bugs found during Saturday integration.
-- Push before Sunday night.
-- No new features on Sunday — only fixes.
+### Phase Gates
+
+Each phase ends with a gate test in Main.unity. See Section 14 for gate checklists.
 
 ### Weekly Rhythm Summary
 
-| Day | Focus |
-|-----|-------|
-| Mon–Fri | Solo development in own test scene |
-| Sat | Integration checkpoint (Ghusharib merges, tests, pushes) |
-| Sun | Bug fixes only |
+| Timing | Focus |
+| :--- | :--- |
+| Every work day | Solo task in owned test scene, push after each task |
+| Within 24 hours of push | At-a-time integration by Ghusharib |
+| End of each phase | Phase gate test in Main, bug fix, push |
+| Phase 4 and Phase 5 | Bug fix, performance, viva only. No new features. |
 
 ---
 
-## 9. Ground Rules
+## 6. Architecture: Scenes, Flow, Persistence, Initialization
 
-1. Work only in your own folder and test scene.
-2. Do not open or edit `Main.unity` or menu scenes unless you are Ghusharib.
-3. Do not modify another member's folder.
-4. Do not modify `.gitignore`, `.gitattributes`, `TEAM_NOTES.md`, or `ProjectSettings/`.
-5. All AI-generated code must be tested in your own scene before pushing.
-6. Cross-member calls are wired at integration via UnityEvents.
-7. Each member imports Mixamo FBX files into their own folder.
-8. All final scene placement (props, lights, particles in Main.unity) happens at integration by Ghusharib OR by the owning member on Saturday with Ghusharib's guidance.
-9. If a script has a bug, fix it yourself in your own test scene.
-10. Hadia and Maham may talk directly, but contracts in Section 11 are fixed.
-11. **Level2 ownership (Week 3 only):** Ghusharib creates the empty `Level2.unity` scene on Week 3 Day 1, adds it to Build Settings index 4, and pushes. Maham then opens `Level2.unity` on her laptop to build the ProBuilder geometry. On Week 3 Day 6 (integration), ownership returns to Ghusharib.
+### Scene List
+
+| Scene | Type | Purpose | Build Index |
+| :--- | :--- | :--- | :--- |
+| MainMenu.unity | Menu | Start Game, Quit | 0 |
+| Main.unity | Level | Level 1 (museum heist) | 1 |
+| GameOver.unity | Menu | Mission Failed, Restart, Menu | 2 |
+| MissionComplete.unity | Menu | Mission Complete, Next Level, Replay, Menu | 3 |
+| Level2.unity | Level | Level 2 Lite | 4 |
+| PauseMenu.unity | Overlay | Loaded additively during gameplay | Not in build list |
+
+Test scenes (WorldTest.unity, PlayerTest.unity, AITest.unity) are dev only and never added to Build Profiles.
+
+### Scene Flow
+
+```
+MainMenu -> [Start] -> Main (Level 1)
+Main -> [Pause] -> PauseMenu (additive)
+PauseMenu -> [Resume] -> unload, back to Level 1
+PauseMenu -> [Quit] -> MainMenu
+Main -> [Caught] -> GameOver
+GameOver -> [Restart] -> Main
+GameOver -> [Menu] -> MainMenu
+Main -> [All objectives plus exit] -> MissionComplete
+MissionComplete -> [Next] -> Level2
+MissionComplete -> [Replay] -> Main
+MissionComplete -> [Menu] -> MainMenu
+Level2 -> [Caught] -> GameOver
+Level2 -> [All objectives plus exit] -> MissionComplete
+```
+
+### Persistence
+
+| Manager | Persistence | Notes |
+| :--- | :--- | :--- |
+| GameManager | DontDestroyOnLoad singleton | Survives scene changes. Handles all loading. Created only in MainMenu. |
+| DetectionManager | Per scene singleton | Fresh suspicion per level. Recreated on each level load. |
+| ObjectiveManager | Per scene | Fresh objectives per level. |
+| UIManager | Per scene | Each scene has its own UIDocument. |
+| Player, Guards, Props | Per scene | Level specific layout. |
+
+GameManager survives. Everything else resets when a new level loads.
+
+Fast Enter Play Mode note: In Unity 6.6, new projects default to reload scene only. Code is not reloaded, static variables are not reset. Every singleton handles duplicates in Awake. If Instance already exists and is not this, destroy this GameObject and return. Test by pressing Play twice.
+
+### Initialization Order in Main.unity
+
+1. DetectionManager
+2. ObjectiveManager
+3. UIManager (with UIDocument)
+4. Player prefab
+5. Guard prefab(s)
+6. Security cameras
+7. Patrol waypoints
+8. Level geometry
+9. Props
+10. Lights
+11. Particles
+12. Audio sources
+13. Global Volume (post-processing)
+
+GameManager is created in MainMenu.【entity-unity¦canonical_name=Unity】 with DontDestroyOnLoad and persists across all scenes. It does not appear in Main.unity or Level2.unity.
+
+### Test Scene Rules
+
+- WorldTest.unity: Ghusharib only. Level shell plus UIManager.
+- PlayerTest.unity: Hadia only. Player prefab plus dummy corridor plus dummy Interactable cube.
+- AITest.unity: Maham only. Guard prefab plus 3 to 4 PatrolWaypoints plus dummy player capsule plus Security Camera.
+- An owner may temporarily place another owner's prefab for a solo check, but must remove it before pushing.
+
+### Solo Work and Integration Rules for Code
+
+- Hadia PlayerInteraction uses IInteractable interface. It does not import DoorController.
+- Maham GuardVision finds player by tag Player. It does not import PlayerHealth.
+- Ghusharib GameManager receives calls via UnityEvents. It does not import Player, Guard, or AI scripts.
+- Maham DetectionManager calls GameManager.Instance.OnPlayerCaught(). This is a published contract, allowed.
+- Hadia Pickup calls ObjectiveManager.Instance.Collect(). This is a published contract, allowed.
+- Prefabs are integrated, not scenes. Hadia pushes Player prefab, Maham pushes Guard prefab, Ghusharib drags them into Main.
+- Never push a scene with another owner's prefab still inside owned test scene.
+- Never resolve a .unity merge conflict unless owner is Ghusharib.
 
 ---
 
-## 10. Tags and Layers
+## 7. Design Specification
 
-**Tags:** `Player`, `Guard`, `Interactable`, `Objective`, `Exit`
+### 7.1 Level Layout, Final
 
-**Layers (User Layer 6–9):**
-- Layer 6: `Player`
-- Layer 7: `Guard`
-- Layer 8: `Environment`
-- Layer 9: `Interactable`
+- Entry Corridor: Floor 20 by 40 at (0, 0, 0), Ceiling at Y 4, Walls height 4, Left X -10, Right X 10, Back Z -20 with doorway 3 units wide, centered.
+- Main Hall: Floor 40 by 40 at Z -60, Walls Left X -20, Right X 20, Far wall Z -80, Near walls Z -40 with doorway aligning to entry, 3 units wide.
+- Vault: Far wall replaced with two walls Left and Right to create doorway 4 units wide. Vault floor 20 by 20 at Z -90, Walls Left X -10, Right X 10, Back wall Z -100.
+- Ceiling height: 4 for all rooms.
+- Cover props in Main Hall, minimum 6: 2 crates, 2 display stands, 2 pillars. Cover must block GuardVision raycast. Cover chain from entry to vault, never more than 8 units of open floor.
+- Colliders: Every wall, floor, ceiling gets a collider. Floors and walls: Box Collider. Props: Box Collider. No Mesh Collider for ProBuilder walls.
+- Static: All walls, floors, ceilings, props that never move: tick Static, Contribute GI.
+
+### 7.2 Player Specification
+
+- Walk speed 3, Sneak (crouch) speed 1.5, Gravity -19.62 (2 times -9.81).
+- CharacterController: Height 1.8, Radius 0.4, Skin Width 0.08.
+- Camera: CinemachineCamera, Third Person Follow, Distance 4.5, Vertical Arm 2.5, Shoulder Offset (0.5, 0.2, 0).
+- Interaction distance 2.5, Layer Interactable.
+- Health 100, Guard touch damage 25, plus suspicion spike 30.
+
+### 7.3 Guard Specification
+
+- Patrol speed 2, Chase speed 4.5, Search speed 2.5, Return speed 3.
+- View radius 15, View angle 60, Wait time at waypoint 2 sec.
+- Crouch multiplier: viewRadius 0.6, viewAngle 0.8.
+- FSM: Patrol, Suspicious, Chase, Search, Return.
+- Transitions: Patrol to Suspicious when suspicion is 20 to 49. Suspicious to Chase when canSeePlayer is true and suspicion is 50 or more. Chase to Search when canSeePlayer is false for 3 sec. Search to Return when search time 5 sec ends. Return to Patrol when reaches first waypoint.
+
+### 7.4 Detection Specification
+
+- Guard sees player: AddSuspicion 25 per second.
+- Camera sees player: AddSuspicion 8 per second.
+- No one sees player: ReduceSuspicion 5 per second.
+- Guard hearing: Sprint within 6m, AddSuspicion 10 per second, only if player is not crouching and is moving.
+- Suspicion 0 to 49: Guards patrol, UI bar green to yellow.
+- Suspicion 50 to 99: Guards Suspicious, UI bar orange, alarm light glows.
+- Suspicion 100: OnPlayerCaught, GameOver after 1.5 sec.
+
+### 7.5 Door and Objective Specification
+
+- Objectives: 3 Pickups, IDs: Key1, Artifact, Document. Each Pickup has Trigger collider, rotation 45 deg per sec, emissive material.
+- Door: Starts Locked, isLocked true. ObjectiveManager OnAllCollected calls DoorController.Unlock for exit door. Vault door Unlock after Key1 collected, use separate DoorController with Unlock on Collect Key1.
+- Exit: Tag Exit, Trigger. If player enters Exit trigger and collected is 3, call GameManager.OnMissionComplete. If collected is less than 3, show HUD message: Need 3 objectives.
+
+### 7.6 UI Specification
+
+- HUD (in Main and Level2): Top Left: ObjectiveText "Objective: 0 / 3". Top Center: DetectionBar-Bg with DetectionBar-Fill. Top Right: PauseButton. Bottom Left: Joystick. Bottom Right: CrouchButton, InteractButton, ThrowButton (Phase 3).
+- MainMenu: Title, Start Game, Quit. GameOver: Title Mission Failed, Restart, Menu. MissionComplete: Title Mission Complete, Next Level, Replay, Menu. PauseMenu: Title Paused, Resume, Quit to Menu, Mute button.
+- Safe Area: HUD root respects safe area. PanelSettings Scale With Screen Size, plus USS margin for notch. Test on phone with notch.
+- Fonts: White bold, size 24 for ObjectiveText, size 18 for buttons. Background rgba(0,0,0,0.6), rounded corners for detection bar.
+
+### 7.7 Mobile Controls Specification
+
+- Joystick: Left half of screen, dynamic origin where finger touches, sets MobileInput.Horizontal and Vertical.
+- Crouch: Toggle button, sets MobileInput.CrouchHeld, visual state: button dark when active.
+- Interact: Tap button, sets MobileInput.InteractPressed true for one frame, then ResetFrame.
+- Throw: Tap button in Phase 3, spawns coin 5m ahead of player.
+- Pause: Tap button, calls GameManager.PauseGame.
+
+### 7.8 Audio Specification
+
+- UI clicks: Ghusharib, 0.2 sec, volume 0.8.
+- Footsteps: Hadia, walk interval 0.5, sneak interval 0.9, volume 0.5 walk, 0.3 sneak.
+- Ambient: Hadia, loop, museum night, volume 0.3.
+- Alarm: Maham, loop when suspicion is 50 or more, volume 0.6, stop when suspicion is below 20.
+
+### 7.9 Particles Specification
+
+- DustMotes: In Main Hall and Vault, slow floating, 20 particles, no collision.
+- FootstepFX: Small puff on each footstep, only when walking, not crouching.
+- Alarm sparks: At alarm light when suspicion is 100, Cartoon FX.
+
+### 7.10 Distraction (Phase 3, Simplified)
+
+Press Throw button, spawn coin prefab 5m ahead, guards in 6m radius go to Suspicious and walk to coin for 3 sec. No inventory, no UI, 1 script plus prefab.
 
 ---
 
-## 11. Shared Contracts — Do Not Change Without Notice
+## 8. Shared Contracts
+
+### Tags
+
+Player, Guard, Interactable, Objective, Exit
+
+### Layers
+
+- Layer 6: Player
+- Layer 7: Guard
+- Layer 8: Environment
+- Layer 9: Interactable
+
+### LayerMasks
+
+- GuardVision obstacleMask = Environment plus Interactable, not Player.
+- PlayerInteraction interactableLayer = Interactable.
+- SecurityCamera obstacleMask = Environment.
+
+### Method Contracts (Do Not Change Without Notice)
 
 ```
 GameManager.Instance.OnPlayerCaught()
@@ -448,6 +419,7 @@ GameManager.Instance.ResumeGame()
 
 DetectionManager.Instance.AddSuspicion(float amount)
 DetectionManager.Instance.ReduceSuspicion(float amount)
+DetectionManager.Instance.suspicion // float 0 to 100, read only from other scripts
 
 ObjectiveManager.Instance.Collect(string id)
 
@@ -457,6 +429,12 @@ UIManager.Instance.ShowMissionComplete()
 UIManager.Instance.ShowMissionFailed()
 
 DoorController.Interact()
+DoorController.Unlock()
+
+MobileInput.Horizontal // float -1 to 1, set by joystick or keyboard fallback
+MobileInput.Vertical // float -1 to 1
+MobileInput.CrouchHeld // bool
+MobileInput.InteractPressed // bool, one frame
 ```
 
 Null-check every singleton call:
@@ -464,12 +442,16 @@ Null-check every singleton call:
 if (GameManager.Instance != null) GameManager.Instance.OnPlayerCaught();
 ```
 
----
+MobileInput rule: PlayerController reads MobileInput first if touch is active, else Input.GetAxis. MobileInput is set by HUD joystick and buttons. HUD scripts do not read Input.GetAxis. Guard scripts do not read MobileInput.
 
-## 12. Integration Wiring (Ghusharib, every Saturday)
+Crouch rule: PlayerController exposes public bool IsCrouching. GuardVision reads it via tag Player plus GetComponent PlayerController. If IsCrouching is true, viewRadius uses 0.6 multiplier, viewAngle uses 0.8 multiplier.
+
+Detection rule: Only GuardVision and SecurityCamera call AddSuspicion. GuardFSM reads DetectionManager.Instance.suspicion for state, it does not keep its own private suspicion float.
+
+### Integration Wiring (Ghusharib, at every integration)
 
 | Source | Event | Target | Method |
-|--------|-------|--------|--------|
+| :--- | :--- | :--- | :--- |
 | Player | OnPlayerCaught | GameManager | OnPlayerCaught |
 | Player | OnInteracted | DoorController | Interact |
 | Guard | OnPlayerDetected | DetectionManager | AddSuspicion |
@@ -477,422 +459,421 @@ if (GameManager.Instance != null) GameManager.Instance.OnPlayerCaught();
 | Pickup | OnCollected | ObjectiveManager | Collect |
 | DetectionManager | OnSuspicionChanged | UIManager | UpdateDetectionBar |
 | ObjectiveManager | OnAllCollected | GameManager | OnMissionComplete |
+| ObjectiveManager | OnCollected | UIManager | UpdateObjectiveText |
 
-Menu buttons wire to scene controllers (`MainMenuController`, `GameOverController`, `MissionCompleteController`, `PauseMenuController`), which call `GameManager`.
-
----
-
-## 13. Initialization Order in Main.unity
-
-1. `DetectionManager`
-2. `ObjectiveManager`
-3. `UIManager` (with UIDocument)
-4. Player prefab
-5. Guard prefab(s)
-6. Security cameras
-7. Patrol waypoints
-8. Level geometry
-9. Props
-10. Lights
-11. Particles
-12. Audio sources
-13. Global Volume (post-processing)
-
-**Note:** `GameManager` is created in `MainMenu.unity` with `DontDestroyOnLoad` and persists across all scenes. It does NOT appear in `Main.unity`.
+Menu buttons wire to scene controllers (MainMenuController, GameOverController, MissionCompleteController, PauseMenuController), which call GameManager.
 
 ---
 
-## 14. Test Scene Rules
+## 9. First Time Setup
 
-- `WorldTest.unity` — Ghusharib only. Level shell + UIManager.
-- `PlayerTest.unity` — Hadia only. Player prefab + dummy corridor + dummy Interactable cube.
-- `AITest.unity` — Maham only. Guard prefab + 3–4 PatrolWaypoints + dummy player capsule + Security Camera.
+### Step 1, Accept GitHub Invite
 
-Members may temporarily place each other's prefabs for solo checks but must remove before pushing.
+Check email for GitHub invitation to ghusharibdev/StealthHeist. Click Accept invitation.
 
----
+### Step 2, Install Git and Git LFS
 
-## 15. Solo Work Rules
+- Download Git from git-scm.com and install it.
+- Download Git LFS from git-lfs.com and install it.
+- Open terminal and run: `git lfs install`. Expected output: Git LFS initialized.
 
-**Do not import another member's script in code.**
+### Step 3, Clone Repository
 
-- Hadia's `PlayerInteraction` uses `IInteractable` interface. Does not import `DoorController`.
-- Maham's `GuardVision` finds player by tag `Player`. Does not import `PlayerHealth`.
-- Ghusharib's `GameManager` receives calls via UnityEvents. Does not import Player/Guard/AI scripts.
-- Maham's `DetectionManager` calls `GameManager.Instance.OnPlayerCaught()` — this is a published contract, allowed.
+```bash
+cd path/to/where/you/want/the/project
+git clone https://github.com/ghusharibdev/StealthHeist.git
+cd StealthHeist
+git lfs pull
+```
 
----
+### Step 4, Open in 【entity-Unity¦canonical_name=Unity】 Hub
 
-## 16. Integration Checkpoints (Saturday)
+1. Open 【entity-Unity¦canonical_name=Unity】 Hub.
+2. Click Add, Add project from disk.
+3. Navigate to cloned StealthHeist folder and select it.
+4. Click Open.
+5. Unity generates Library, 3 to 5 minutes. Do not close Unity during this.
 
-### First Checkpoint — Week 1, Day 6
+### Step 5, Verify Project
 
-- Ghusharib drags Player prefab into `Main.unity`
-- Ghusharib drags Guard prefab into `Main.unity`
-- Wire Player.OnPlayerCaught → GameManager.OnPlayerCaught
-- Wire Guard.OnPlayerDetected → DetectionManager.AddSuspicion
-- Test: Player moves, Guard patrols, suspicion rises
-- Report bugs in group chat
-- Members fix bugs Sunday
+Check Assets/Scenes: MainMenu.unity, Main.unity, GameOver.unity, MissionComplete.unity, Level2.unity, PauseMenu.unity, WorldTest.unity, PlayerTest.unity, AITest.unity.
+Check Assets/Scripts: World, UI, Player, AI.
+Check Assets/Animations: Player and Guards. Check Assets/Prefabs: Player and Guards.
+Console has no red errors.
 
-### Second Checkpoint — Week 2, Day 10 (Mid-Week)
+### Step 6, Open Owned Test Scene
 
-- Full vertical slice assembly
-- Add doors, pickups, objectives
-- Test full loop: sneak → collect → open door → reach exit
-- Test caught flow: get spotted → suspicion 100 → GameOver scene
-- Report bugs
-- Members fix
+- Hadia: PlayerTest.【entity-unity¦canonical_name=Unity】
+- Maham: AITest.【entity-unity¦canonical_name=Unity】
+- Ghusharib: WorldTest.【entity-unity¦canonical_name=Unity】 plus menu scenes
 
-### Third Checkpoint — Week 2, Day 13
+### Step 7, Ready Confirmation
 
-- Full scene flow test: MainMenu → Main → PauseMenu → GameOver → MainMenu → MissionComplete
-- Polish pass
-- Audio and particles integrated
-- Record demo video
+Owner notifies integrator: Name, test scene open, Phase 1 started.
 
-### Weekly After Week 2
+### Setup Troubleshooting
 
-Every Saturday — same process. Ghusharib integrates, pushes, notifies. Members fix on Sunday.
-
----
-
-## 17. Communication Model
-
-| Channel | When | Frequency |
-|---------|------|-----------|
-| Hadia ↔ Ghusharib | Core questions, integration help | 1–2 messages/week |
-| Maham ↔ Ghusharib | Core questions, integration help | 1–2 messages/week |
-| Hadia ↔ Maham | Only if contract signatures change | Rare |
-| Group chat | Saturday integration + Sunday fixes | 2 messages/week |
-
-Ghusharib is the hub. All cross-member dependencies resolved at integration.
+- Repository not found: Invite not accepted. Check email.
+- git-lfs: command not found: Install Git LFS from git-lfs.com.
+- Unity shows pink materials: Wait for Unity to compile. If persists, material needs URP shader.
+- TMP Essentials not imported: Window, TextMeshPro, Import TMP Essential Resources.
 
 ---
 
-## 18. Free Assets Per Member
+## 10. URP, Lighting and Post Processing
+
+### Creating Materials
+
+1. Right-click in Project, Create, Material.
+2. Shader dropdown, Universal Render Pipeline/Lit.
+3. Adjust Base Map, Smoothness, Metallic.
+4. Save into Assets/Materials.
+
+### Adding Lights, Mobile Rule
+
+1. Right-click Hierarchy, Light, Spot Light.
+2. Mode: Baked for static, Realtime for moving only.
+3. Limit: Maximum 2 Realtime lights per scene in Main and Level2. All other lights Baked.
+4. Dark museum: Lighting, Environment, Source = Color, pick dark grey.
+
+### Post Processing (URP Volume System)
+
+1. Right-click Hierarchy, Volume, Global Volume.
+2. Profile, New, save into Assets/Settings.
+3. Add Override, Bloom, Vignette, Color Adjustments.
+4. Mobile values: Bloom Intensity 0.25, Vignette Intensity 0.35, Smoothness 0.4, Color Adjustments Contrast 10, Saturation 10.
+5. Add a Global Volume to every scene. Do not use HDR on mobile if frame rate drops.
+
+### Lightmap Baking
+
+1. Static objects: Contribute GI checked, Static ticked.
+2. Lights: Mode = Baked for static lights.
+3. Window, Rendering, Lighting, click Generate Lighting.
+4. In 6.6, use 【entity-Unity¦canonical_name=Unity】 Compute Light Baker in Project Settings, Graphics, or the Progressive baker. Pick one baker per project, do not mix mid project.
+5. Bake time 1 to 5 minutes. Do not close Unity.
+
+### Materials Showing Pink
+
+Select material, Shader, Universal Render Pipeline/Lit.
+
+---
+
+## 11. Build Configuration (Ghusharib Only)
+
+File, Build Profiles, add scenes in this exact order:
+
+- Index 0: MainMenu.unity
+- Index 1: Main.unity
+- Index 2: GameOver.unity
+- Index 3: MissionComplete.unity
+- Index 4: Level2.unity (added Phase 3 by Ghusharib)
+
+Do NOT add: PauseMenu.unity, WorldTest.unity, PlayerTest.unity, AITest.unity.
+
+Build Settings check before every APK:
+- Platform: Android
+- Texture Compression: ASTC
+- Scripting Backend: IL2CPP, ARM64
+- Min API 26, Target API Automatic
+- Orientation: Landscape Left
+- Active Input Handling: Both
+
+---
+
+## 12. Script Specifications
+
+All scripts use exact method names below. Null-check every singleton. Cache references in Awake or Start. No Find or GetComponent in Update.
+
+### 12.1 Ghusharib
+
+#### GameManager.cs
+Path: Assets/Scripts/World/GameManager.cs
+Class: GameManager : MonoBehaviour
+Singleton: public static GameManager Instance. DontDestroyOnLoad in Awake. If Instance already exists and is not this, destroy this GameObject and return.
+Fields: public bool isGamePaused, public bool isMissionOver.
+Methods:
+- OnPlayerCaught(): Invoke LoadGameOver after 1.5 sec.
+- OnMissionComplete(): SceneManager.LoadScene("MissionComplete").
+- LoadMainMenu(): Load "MainMenu".
+- LoadLevel(string sceneName): Load sceneName.
+- RestartCurrentLevel(): Reload active scene.
+- PauseGame(): Time.timeScale = 0 plus LoadScene("PauseMenu", LoadSceneMode.Additive).
+- ResumeGame(): Time.timeScale = 1 plus UnloadSceneAsync("PauseMenu").
+- Private LoadGameOver(): Load "GameOver".
+No import of Player or AI scripts.
+
+#### MobileInput.cs
+Path: Assets/Scripts/World/MobileInput.cs
+Type: Static class, no MonoBehaviour, no Update.
+Fields: public static float Horizontal, public static float Vertical, public static bool CrouchHeld, public static bool InteractPressed, public static bool UseTouch.
+Method: public static void ResetFrame(): sets InteractPressed to false.
+HUD scripts set these values.
+
+#### UIManager.cs
+Path: Assets/Scripts/UI/UIManager.cs
+Class: UIManager : MonoBehaviour, uses UI Toolkit (UIDocument).
+Behavior: In Awake, cache rootVisualElement. In Start, query VisualElements by name once: DetectionBar-Fill, ObjectiveText, PauseButton, InteractButton, CrouchButton, Joystick. Cache once, never Query in Update.
+Methods:
+- UpdateDetectionBar(float value): Sets DetectionBar-Fill style width to Length.Percent(value).
+- UpdateObjectiveText(int collected, int total)
+- ShowMissionComplete()
+- ShowMissionFailed()
+Null-check UIDocument. Register PointerDown and PointerUp for touch buttons to set MobileInput values.
+
+#### MainMenuController.cs
+Path: Assets/Scripts/UI/MainMenuController.cs
+Methods: StartGame(): SceneManager.LoadScene("Main"). QuitGame(): Application.Quit() plus Debug.Log("Game Closed").
+
+#### GameOverController.cs
+Path: Assets/Scripts/UI/GameOverController.cs
+Methods: RestartGame(): Load "Main". GoToMenu(): Load "MainMenu".
+
+#### MissionCompleteController.cs
+Path: Assets/Scripts/UI/MissionCompleteController.cs
+Methods: NextLevel(): Load "Level2". Replay(): Load "Main". GoToMenu(): Load "MainMenu".
+
+#### PauseMenuController.cs
+Path: Assets/Scripts/UI/PauseMenuController.cs
+Methods: Resume(): UnloadSceneAsync("PauseMenu") plus Time.timeScale = 1f. QuitToMenu(): Unload PauseMenu, Time.timeScale = 1f, Load "MainMenu".
+
+### 12.2 Hadia
+
+All in Assets/Scripts/Player.
+
+#### PlayerController.cs
+Class: PlayerController : MonoBehaviour, CharacterController.
+Input: Use MobileInput.Horizontal and MobileInput.Vertical if MobileInput.UseTouch is true, else Input.GetAxis("Horizontal") and Input.GetAxis("Vertical").
+Crouch: Toggle with Left Shift or MobileInput.CrouchHeld.
+Fields: walkSpeed = 3f, sneakSpeed = 1.5f, public bool IsCrouching.
+Behavior: CharacterController movement, gravity -19.62. Cache CharacterController in Awake. No Rigidbody.
+
+#### PlayerInteraction.cs
+Class: PlayerInteraction : MonoBehaviour.
+Fields: public float distance = 2.5f, public LayerMask interactableLayer, public UnityEvent OnInteracted.
+Behavior: Raycast forward using Physics.Raycast. On E key or MobileInput.InteractPressed, if hit object implements IInteractable, call Interact().
+Interface in same file: public interface IInteractable { void Interact(); }
+
+#### PlayerAnimation.cs
+Class: PlayerAnimation : MonoBehaviour.
+Behavior: Read CharacterController velocity, set Animator Speed float and IsCrouching bool. Field: public float dampTime = 0.1f. Cache Animator and PlayerController in Awake.
+
+#### PlayerHealth.cs
+Class: PlayerHealth : MonoBehaviour.
+Fields: public float health = 100f, public UnityEvent OnPlayerCaught.
+Methods: TakeDamage(float amount): reduces health, clamps 0 to 100, if health is 0 calls OnCaught(). OnCaught(): raises OnPlayerCaught. Null-check GameManager if called.
+
+#### ObjectiveManager.cs
+Class: ObjectiveManager : MonoBehaviour.
+Fields: public List<string> collectedObjectives, public int totalObjectives = 3, public UnityEvent OnAllCollected, public UnityEvent OnCollected.
+Method: Collect(string id): if id is not already collected, adds to list, logs progress, calls UIManager UpdateObjectiveText if not null, raises OnAllCollected when all collected.
+
+#### PlayerFootsteps.cs
+Class: PlayerFootsteps : MonoBehaviour.
+Fields: public AudioSource walkSource, public AudioSource sneakSource, public float stepInterval = 0.5f, public float sneakInterval = 0.9f, public bool isCrouching.
+Behavior: Read CharacterController velocity magnitude from public reference. When moving and not crouched, play walkSource at stepInterval. When crouched and moving, play sneakSource at sneakInterval. When idle, stop sound.
+
+#### Pickup.cs
+Class: Pickup : MonoBehaviour.
+Fields: public string objectiveId, public UnityEvent OnCollected, public float rotationSpeed = 45f.
+Behavior: OnTriggerEnter(Collider other): if other.CompareTag("Player"), call ObjectiveManager.Instance.Collect(objectiveId) null-checked, raise OnCollected, destroy this GameObject. Update: slowly rotate pickup. Use Trigger collider.
+
+#### Cinemachine Setup (No CameraFollow Script)
+Hadia does not write a custom CameraFollow script. In Main.unity and PlayerTest.unity, add Main Camera with CinemachineBrain, add GameObject with CinemachineCamera, set Follow to Player, LookAt to Player head, Lens, Third Person Follow, Shoulder Offset (0.5, 0.2, 0), Camera Distance 4.5, Vertical Arm Length 2.5. Test: camera follows behind player, does not clip through walls in corridor.
+
+### 12.3 Maham
+
+All in Assets/Scripts/AI.
+
+#### GuardFSM.cs
+Class: GuardFSM : MonoBehaviour, FSM.
+States: Patrol, Suspicious, Chase, Search, Return. Each has Enter, Update, Exit.
+Fields: public bool canSeePlayer (set by GuardVision), public UnityEvent OnPlayerSpotted.
+Behavior: Read suspicion from DetectionManager.Instance.suspicion if not null, do not keep a private suspicion float. Threshold 50 for Chase when canSeePlayer is true, 50 for Suspicious when not seen but suspicion is high.
+
+#### GuardVision.cs
+Class: GuardVision : MonoBehaviour.
+Fields: public float viewRadius = 15f, public float viewAngle = 60f, public LayerMask obstacleMask, public bool canSeePlayer, public UnityEvent OnPlayerDetected.
+Behavior: Physics.OverlapSphere with viewRadius. For each target with tag Player, calculate angle with Vector3.Angle. If within viewAngle, raycast for line of sight with obstacleMask. If player visible, set canSeePlayer = true and raise OnPlayerDetected. If player IsCrouching is true, use viewRadius times 0.6 and viewAngle times 0.8. Do not call AddSuspicion directly in Update, raise event. Cache PlayerController once.
+
+#### GuardPatrol.cs
+Class: GuardPatrol : MonoBehaviour.
+Fields: public Transform[] waypoints, public float patrolSpeed = 2f, public float waitTime = 2f.
+Behavior: Move with Vector3.MoveTowards. Rotate with Quaternion.Slerp. Wait at each waypoint for waitTime, then go to next. Loop waypoints.
+
+#### GuardAnimation.cs
+Class: GuardAnimation : MonoBehaviour.
+Behavior: Read GuardFSM state, drive Animator Speed float and IsAlert bool. Cache Animator and GuardFSM in Awake.
+
+#### DoorController.cs
+Class: DoorController : MonoBehaviour, implements IInteractable.
+Fields: public bool isLocked = true, public Transform doorPivot, public float openAngle = 90f.
+Methods: Interact(): if isLocked is true, log Locked and return, else rotate doorPivot using Quaternion.Slerp. Unlock().
+Do not import PlayerInteraction script, use interface name only.
+
+#### DetectionManager.cs
+Class: DetectionManager : MonoBehaviour, singleton.
+Fields: public static DetectionManager Instance, public float suspicion (0 to 100), public UnityEvent<float> OnSuspicionChanged.
+Behavior: Awake sets Instance, if duplicate destroy. Methods: AddSuspicion(float amount), ReduceSuspicion(float amount) with Mathf.Clamp. Update: if no guard sees player, call ReduceSuspicion(5 times Time.deltaTime). When suspicion reaches 100, call GameManager.Instance.OnPlayerCaught() if not null. Raise OnSuspicionChanged on every change.
+
+#### SecurityCamera.cs
+Class: SecurityCamera : MonoBehaviour.
+Fields: public float rotationAngle = 60f, public float rotationSpeed = 30f, public float viewDistance = 12f, public LayerMask obstacleMask, public float detectionRate = 8f, public UnityEvent OnPlayerDetected.
+Behavior: Rotate camera head on Y axis between plus/minus rotationAngle using Quaternion.Slerp. From camera forward direction, use Physics.Raycast with viewDistance and obstacleMask. If raycast hits object tagged Player, raise OnPlayerDetected and call DetectionManager.Instance.AddSuspicion(rate times Time.deltaTime), null-checked.
+
+---
+
+## 13. Asset Sources
 
 ### Ghusharib
 
 | Asset | Source | Purpose |
-|-------|--------|---------|
-| Museum Gallery Interior | aiprintgen.com | Level 1 geometry |
-| POLYGON Starter Pack | Unity Asset Store | Placeholder props |
-| Cartoon FX Remaster Free | Unity Asset Store | Alarm sparks, dust |
+| :--- | :--- | :--- |
+| Museum Gallery Interior | aiprintgen.com | Level 1 placeholder geometry, replace with ProBuilder plus 【entity-POLYGON¦canonical_name=POLYGON】 for final if license unclear |
+| 【entity-POLYGON¦canonical_name=POLYGON】 Starter Pack | 【entity-Unity Asset Store¦canonical_name=Unity】 | Placeholder props |
+| Cartoon FX Remaster Free | 【entity-Unity Asset Store¦canonical_name=Unity】 | Alarm sparks, dust |
 | Freesound.org | freesound.org | UI clicks only |
 | Kenney UI Pack | kenney.nl | Menu button images |
 
 ### Hadia
 
 | Asset | Source | Purpose |
-|-------|--------|---------|
-| Mixamo — Thief/Assassin character | mixamo.com | Player model |
-| Mixamo — Idle, Walking, Sneaking, Running, Picking Up | mixamo.com | Player animations |
-| Office Pack - Free | Unity Asset Store | Furniture |
-| DOLLHOUSE - FREE | Unity Asset Store | Modular interiors |
-| Cartoon FX Remaster Free | Unity Asset Store | Dust, footstep FX |
-| Particle Pack | Unity Asset Store | Atmospheric particles |
-| Freesound.org | freesound.org | Footsteps + ambient audio |
+| :--- | :--- | :--- |
+| Mixamo, Thief/Assassin character | mixamo.com | Player model |
+| Mixamo, Idle, Walking, Sneaking, Running, Picking Up | mixamo.com | Player animations |
+| Office Pack - Free | 【entity-Unity Asset Store¦canonical_name=Unity】 | Furniture |
+| DOLLHOUSE - FREE | 【entity-Unity Asset Store¦canonical_name=Unity】 | Modular interiors |
+| Cartoon FX Remaster Free | 【entity-Unity Asset Store¦canonical_name=Unity】 | Dust, footstep FX |
+| Particle Pack | 【entity-Unity Asset Store¦canonical_name=Unity】 | Atmospheric particles |
+| Freesound.org | freesound.org | Footsteps plus ambient audio |
 
 ### Maham
 
 | Asset | Source | Purpose |
-|-------|--------|---------|
-| Mixamo — Guard character | mixamo.com | Guard model |
-| Mixamo — Idle, Walking, Running, Searching, Alert | mixamo.com | Guard animations |
-| Surveillance Camera (free) | Unity Asset Store | Camera props + SecurityCamera behavior |
-| POLYGON Starter Pack | Unity Asset Store | Security props |
-| Freesound.org | freesound.org | Alarm + alert audio |
+| :--- | :--- | :--- |
+| Mixamo, Guard character | mixamo.com | Guard model |
+| Mixamo, Idle, Walking, Running, Searching, Alert | mixamo.com | Guard animations |
+| Surveillance Camera (free) | Unity Asset Store | Camera props plus SecurityCamera behavior |
+| 【entity-POLYGON¦canonical_name=POLYGON】 Starter Pack | Unity Asset Store | Security props |
+| Freesound.org | freesound.org | Alarm plus alert audio |
 
-**Mixamo download:** Sign in with free Adobe account. Download FBX for Unity. Enable "In Place" for animations.
-
----
-
-## 19. Scripts to Generate with AI Per Member
-
-### Ghusharib (6 scripts)
-
-**GameManager.cs** — `Scripts/World/`
-> "Write a Unity 6 URP C# MonoBehaviour singleton called GameManager with `public static GameManager Instance` and `DontDestroyOnLoad` in Awake. Include methods: `OnPlayerCaught()` (calls `Invoke(nameof(LoadGameOver), 1.5f)`), `OnMissionComplete()` (calls `SceneManager.LoadScene("MissionComplete")`), `LoadMainMenu()`, `LoadLevel(string sceneName)`, `RestartCurrentLevel()`, `PauseGame()` (`Time.timeScale = 0` + `LoadScene("PauseMenu", LoadSceneMode.Additive)`), `ResumeGame()` (`Time.timeScale = 1` + `UnloadSceneAsync("PauseMenu")`). Include public bools `isGamePaused` and `isMissionOver`. Include private `LoadGameOver()`."
-
-**UIManager.cs** — `Scripts/UI/`
-> "Write a Unity C# MonoBehaviour called UIManager using UI Toolkit (UIDocument). Include VisualElement references for detection bar, objective counter, and mission status. Query them by name in Start from `rootVisualElement`. Include methods `UpdateDetectionBar(float value)`, `UpdateObjectiveText(int collected, int total)`, `ShowMissionComplete()`, `ShowMissionFailed()`. Null-check the UIDocument to avoid errors in scenes without HUD."
-
-**MainMenuController.cs** — `Scripts/UI/`
-> "Write a Unity 6 URP C# MonoBehaviour called MainMenuController. Include `StartGame()` that calls `SceneManager.LoadScene('Main')`, and `QuitGame()` that calls `Application.Quit()` and `Debug.Log('Game Closed')`."
-
-**GameOverController.cs** — `Scripts/UI/`
-> "Write a Unity 6 URP C# MonoBehaviour called GameOverController. Include `RestartGame()` that loads `'Main'`, and `GoToMenu()` that loads `'MainMenu'`."
-
-**MissionCompleteController.cs** — `Scripts/UI/`
-> "Write a Unity 6 URP C# MonoBehaviour called MissionCompleteController. Include `NextLevel()` that loads `'Level2'`, `Replay()` that loads `'Main'`, and `GoToMenu()` that loads `'MainMenu'`."
-
-**PauseMenuController.cs** — `Scripts/UI/`
-> "Write a Unity 6 URP C# MonoBehaviour called PauseMenuController. Include `Resume()` that calls `SceneManager.UnloadSceneAsync('PauseMenu')` and sets `Time.timeScale = 1f`, and `QuitToMenu()` that unloads PauseMenu, sets `Time.timeScale = 1f`, and loads `'MainMenu'`."
-
-### Hadia (8 scripts) — all in `Scripts/Player/`
-
-**PlayerController.cs**
-> "Write a Unity 6 C# MonoBehaviour called PlayerController for a third-person player. Use `Input.GetAxis('Horizontal')` and `Input.GetAxis('Vertical')`. Include crouch toggle with Left Shift. Use CharacterController. Apply gravity. Public speed variables: walkSpeed = 3f, sneakSpeed = 1.5f."
-
-**CameraFollow.cs**
-> "Write a Unity C# MonoBehaviour called CameraFollow. Include `public Vector3 offset = new Vector3(0, 2.5f, -4.5f)`, `public float smoothSpeed = 8f`, `public float rotationSpeed = 120f`. Use `Vector3.Lerp` in LateUpdate."
-
-**PlayerInteraction.cs**
-> "Write a Unity C# MonoBehaviour called PlayerInteraction. Raycast forward using `Physics.Raycast` with `public float distance = 2.5f` and `public LayerMask interactableLayer`. On E key, if hit object implements `IInteractable`, call `Interact()`. Include `public UnityEvent OnInteracted`. Also include the interface definition in the same file: `public interface IInteractable { void Interact(); }` at the top of the namespace."
-
-**PlayerAnimation.cs**
-> "Write a Unity C# MonoBehaviour called PlayerAnimation. Read CharacterController velocity and set Animator 'Speed' float and 'IsCrouching' bool. Include `public float dampTime = 0.1f`."
-
-**PlayerHealth.cs**
-> "Write a Unity C# MonoBehaviour called PlayerHealth with `public float health = 100f`. Include `TakeDamage(float amount)` and `OnCaught()`. Include `public UnityEvent OnPlayerCaught`."
-
-**ObjectiveManager.cs**
-> "Write a Unity C# MonoBehaviour called ObjectiveManager with `public List<string> collectedObjectives`, `public int totalObjectives = 3`, and a `Collect(string id)` method that adds to the list, logs progress, and raises `public UnityEvent OnAllCollected` when all objectives collected."
-
-**PlayerFootsteps.cs**
-> "Write a Unity C# MonoBehaviour called PlayerFootsteps. Read CharacterController velocity magnitude from a public reference. When moving and not crouched, play `public AudioSource walkSource` at `public float stepInterval = 0.5f`. When crouched and moving, play `public AudioSource sneakSource` at `public float sneakInterval = 0.9f`. When idle, stop sound. Include `public bool isCrouching` flag set externally by PlayerController."
-
-**Pickup.cs**
-> "Write a Unity C# MonoBehaviour called Pickup. Include `public string objectiveId` and `public UnityEvent OnCollected`. Include a `private void OnTriggerEnter(Collider other)` that checks if `other.CompareTag('Player')`. If yes, call `ObjectiveManager.Instance.Collect(objectiveId)` (null-checked) and raise `OnCollected`, then destroy this GameObject. Include a `public float rotationSpeed = 45f` to slowly rotate the pickup in Update for visual appeal."
-
-### Maham (7 scripts) — all in `Scripts/AI/`
-
-**GuardFSM.cs**
-> "Write a Unity C# MonoBehaviour called GuardFSM implementing an FSM for a stealth guard. States: Patrol, Suspicious, Chase, Search, Return. Each has Enter, Update, Exit. Transitions on `public float suspicionLevel` and `public bool canSeePlayer`. Threshold 50 for Chase. Include `public UnityEvent OnPlayerSpotted`."
-
-**GuardVision.cs**
-> "Write a Unity C# MonoBehaviour called GuardVision. Use `Physics.OverlapSphere` with `public float viewRadius = 15f`. For each target, calculate angle with `Vector3.Angle`. If within `public float viewAngle = 60f / 2`, raycast for line of sight with `public LayerMask obstacleMask`. If player visible, set `public bool canSeePlayer = true` and raise `public UnityEvent OnPlayerDetected`."
-
-**GuardPatrol.cs**
-> "Write a Unity C# MonoBehaviour called GuardPatrol with `public Transform[] waypoints`, `public float patrolSpeed = 2f`, `public float waitTime = 2f`. Move with `Vector3.MoveTowards`. Rotate with `Quaternion.Slerp`."
-
-**GuardAnimation.cs**
-> "Write a Unity C# MonoBehaviour called GuardAnimation that reads GuardFSM state and drives Animator 'Speed' float and 'IsAlert' bool."
-
-**DoorController.cs**
-> "Write a Unity C# MonoBehaviour called DoorController with `public bool isLocked = true`, `public Transform doorPivot`, `public float openAngle = 90f`. Include `Interact()` that rotates doorPivot using `Quaternion.Slerp`. Include `Unlock()`. Class must implement `IInteractable` interface."
-
-**DetectionManager.cs**
-> "Write a Unity C# singleton MonoBehaviour called DetectionManager with `public static DetectionManager Instance`. Include `public float suspicion` (0-100), `AddSuspicion(float amount)`, `ReduceSuspicion(float amount)` with `Mathf.Clamp`, and `public UnityEvent<float> OnSuspicionChanged`. When suspicion reaches 100, call `GameManager.Instance.OnPlayerCaught()` if not null."
-
-**SecurityCamera.cs**
-> "Write a Unity C# MonoBehaviour called SecurityCamera. Rotate the camera head on the Y axis between ±`public float rotationAngle = 60f` using `Quaternion.Slerp` at `public float rotationSpeed = 30f`. From the camera forward direction, use `Physics.Raycast` with `public float viewDistance = 12f` and `public LayerMask obstacleMask`. If the raycast hits an object tagged 'Player', raise `public UnityEvent OnPlayerDetected` and optionally call `DetectionManager.Instance.AddSuspicion(rate * Time.deltaTime)` with `public float detectionRate = 8f`."
+Mixamo download: Sign in with free 【entity-Adobe¦canonical_name=Adobe】 account. Download FBX for 【entity-Unity¦canonical_name=Unity】. Enable "In Place" for animations.
 
 ---
 
-## 20. Build Settings Setup (Ghusharib Only)
+## 14. Phase Plan: Phase 1 to Phase 5
 
-**File > Build Settings** — add scenes in this exact order:
+### Phase 1, Core, Gate 1
 
-- Index 0: `MainMenu.unity`
-- Index 1: `Main.unity`
-- Index 2: `GameOver.unity`
-- Index 3: `MissionComplete.unity`
-- Index 4: `Level2.unity` (added Week 3 by Maham with Ghusharib's guidance)
+| Owner | Tasks | Done When |
+| :--- | :--- | :--- |
+| Ghusharib | Fix Build Profiles list, fix lighting to Baked plus 2 Realtime, bake test, move HUD UXML to Assets/UI, create GameManager, MobileInput, UIManager, all menu controllers, menu UXML | GameManager loads scenes, UIManager updates HUD in WorldTest, no red errors |
+| Hadia | PlayerController, PlayerInteraction, PlayerAnimation, Mixamo player import, Humanoid rig, Animator Idle/Walk/Sneak, Player prefab in PlayerTest | Player moves, crouches, interacts with dummy cube, animations blend |
+| Maham | GuardFSM, GuardPatrol, GuardVision, Mixamo guard import, Humanoid rig, Animator Idle/Walk/Run, Guard prefab in AITest | Guard patrols 3 waypoints, detects dummy capsule, raises event |
 
-Do NOT add: `PauseMenu.unity`, `WorldTest.unity`, `PlayerTest.unity`, `AITest.unity`.
+Gate 1 test: Player moves, guard patrols, suspicion rises, HUD updates in Main.
 
----
+### Phase 2, Vertical Slice, Gate 2
 
-## 21. Week 1 — Day-by-Day Plan
+| Owner | Tasks | Done When |
+| :--- | :--- | :--- |
+| Ghusharib | Level geometry final: entry doorway 3 units, vault doorway 4 units, cover props, exit door geometry, HUD binding, Pause additive flow, GameOver and MissionComplete flow | Full scene flow works on PC |
+| Hadia | ObjectiveManager, Pickup, PlayerHealth, PlayerFootsteps, Pickup prefab, prop placement, particle prefabs DustMotes and FootstepFX | Collect 3, objective text updates, footsteps play |
+| Maham | DetectionManager, SecurityCamera, DoorController, GuardAnimation, PatrolWaypoint prefab, second guard, camera prefab | Doors lock/unlock, camera detects, guard chases, suspicion decays |
 
-### Day 1 — Monday
-| Member | Task |
-|--------|------|
-| Ghusharib | Download Museum Gallery Interior. Build entry corridor + main hall in ProBuilder in `WorldTest.unity`. Set up URP materials (walls, floors). |
-| Hadia | Sign up at mixamo.com. Download thief character + Idle, Walk, Sneak animations. Import into `Animations/Player/`. |
-| Maham | Sign up at mixamo.com. Download guard character + Idle, Walk, Run animations. Import into `Animations/Guards/`. |
+Gate 2 test: Sneak, collect, open door, reach exit, caught, pause, restart, all work.
 
-### Day 2 — Tuesday
-| Member | Task |
-|--------|------|
-| Ghusharib | Set up URP lighting in `WorldTest`. Create Global Volume with Bloom + Vignette. Add second ProBuilder room (vault). |
-| Hadia | Import character mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Sneak) with Speed float and IsCrouching bool. |
-| Maham | Import guard mesh → set Rig to Humanoid → Apply. Set up Animator Controller (Idle/Walk/Run) with Speed float and IsAlert bool. |
+### Phase 3, Level 2 Lite plus Mobile plus Juice, Gate 3
 
-### Day 3 — Wednesday
-| Member | Task |
-|--------|------|
-| Ghusharib | Create HUD UXML + USS (detection bar, objective counter). Save in `Scripts/UI/`. |
-| Hadia | Generate `PlayerController.cs` + `CameraFollow.cs`. Attach to character. Test movement in `PlayerTest`. |
-| Maham | Generate `GuardFSM.cs` + `GuardPatrol.cs`. Attach to guard. Test patrol in `AITest` with 3 waypoints. |
+| Owner | Tasks | Done When |
+| :--- | :--- | :--- |
+| Ghusharib | Create empty Level2, add to Build Profiles index 4, guide Maham 30 min on ProBuilder, build mobile controls: joystick, crouch, interact, pause buttons, master mute button | Mobile controls work on phone |
+| Hadia | Mobile joystick wiring, Timeline cutscene for MissionComplete (camera pan plus fade, 10 sec), exit glow Shader Graph, distraction throw: coin prefab, guards go to coin for 3 sec | Timeline plays, exit glows after 3 collected, throw works |
+| Maham | Build Level2 Lite geometry (same building, new layout, 4 waypoints, 1 extra guard, 1 extra camera), bake Level2 lights, alarm glow Shader Graph, SoundAlert simple version: guards hear sprint within 6m | Level2 plays, alarm glows, hearing works |
 
-### Day 4 — Thursday
-| Member | Task |
-|--------|------|
-| Ghusharib | Generate `GameManager.cs` + `UIManager.cs`. Set up `DontDestroyOnLoad` in MainMenu scene. Create MainMenu UXML. |
-| Hadia | Generate `PlayerAnimation.cs` + `PlayerInteraction.cs`. Create dummy interactable cube in `PlayerTest`. Test. |
-| Maham | Generate `GuardVision.cs`. Create dummy player capsule in `AITest`. Test raycast detection. |
+Level 2 ownership in Phase 3: Ghusharib creates empty Level2.unity, adds it to Build Profiles index 4, pushes. Maham then opens Level2.unity to build ProBuilder geometry. At Phase 3 gate, ownership returns to Ghusharib.
+Gate 3 test: Game playable on 【entity-Android¦canonical_name=Android】 phone, Level2 loads and completes, demo recorded.
 
-### Day 5 — Friday
-| Member | Task |
-|--------|------|
-| Ghusharib | Generate `MainMenuController.cs`, `GameOverController.cs`, `MissionCompleteController.cs`, `PauseMenuController.cs`. Create UXML for GameOver, MissionComplete, PauseMenu. Wire buttons. |
-| Hadia | Generate `PlayerHealth.cs`. Assemble Player prefab → `Prefabs/Player/`. Test in `PlayerTest`. |
-| Maham | Generate `GuardAnimation.cs` + `DoorController.cs`. Assemble Guard prefab → `Prefabs/Guards/`. Create PatrolWaypoint prefab. |
+### Phase 4, Polish plus Performance, No New Features
 
-### Day 6 — Saturday (Integration #1)
-| Member | Task |
-|--------|------|
-| Ghusharib | Pull all work. Open `Main.unity`. Drag Player prefab + Guard prefab in. Place 3 patrol waypoints. Wire Player.OnPlayerCaught → GameManager. Wire Guard.OnPlayerDetected → DetectionManager. Test: player moves, guard patrols, suspicion rises. Push. Notify team. |
-| Hadia | Standby. Test Player in `Main`. Report bugs. |
-| Maham | Standby. Test Guard in `Main`. Report bugs. |
+| Owner | Tasks | Done When |
+| :--- | :--- | :--- |
+| Ghusharib | Bake all lights, occlusion culling on, post-processing tuning, fix top 20 bugs, final APK v1, record demo | APK installs, no crash, frame rate stable |
+| Hadia | Prop variety, particle polish, animation blend trees walk to sneak, walk to run, audio mix footsteps plus ambient | No animation pop, audio not clipping |
+| Maham | Guard difficulty tuning, patrol route polish, lighting tuning, camera rotation tuning, alarm audio mix | Guards feel fair, not impossible, not blind |
 
-### Day 7 — Sunday (Bug Fixes)
-| Member | Task |
-|--------|------|
-| Ghusharib | Fix bugs reported from integration. Re-test. |
-| Hadia | Fix Player bugs found in `Main`. |
-| Maham | Fix Guard bugs found in `Main`. |
+Gate 4 test: Full flow on 2 real phones, no red errors, no crash on scene change.
 
-**Week 1 Milestone:** Player moves + crouches + interacts, Guard patrols + detects + chases, HUD shows detection bar, all managers initialize correctly.
+### Phase 5, Viva plus Ship
+
+| Owner | Tasks | Done When |
+| :--- | :--- | :--- |
+| Ghusharib | Final APK v2, VIVA.md compilation, scene flow diagram, build notes | Submission ready |
+| Hadia | One page summary of her 8 scripts, live change demo: walk speed, crouch speed | Ready to demo live |
+| Maham | One page summary of her 7 scripts, FSM diagram, live change demo: vision radius 15 to 20 | Ready to demo live |
+
+Gate 5 test: Dry run viva, each owner changes one value in Inspector and explains result.
 
 ---
 
-## 22. Week 2 — Day-by-Day Plan
-
-### Day 8 — Monday
-| Member | Task |
-|--------|------|
-| Ghusharib | Prepare `Main.unity` skeleton: door + exit geometry in `WorldTest`. Set up HUD UXML binding for detection bar and objective counter. |
-| Hadia | Generate `ObjectiveManager.cs`, `PlayerFootsteps.cs`, and `Pickup.cs` (all in `Scripts/Player/`). Create Pickup prefab → `Prefabs/Player/`. |
-| Maham | Generate `DetectionManager.cs` and `SecurityCamera.cs` (both in `Scripts/AI/`). Add second guard to `AITest`. |
-
-### Day 9 — Tuesday
-| Member | Task |
-|--------|------|
-| Ghusharib | Assemble `Main.unity` skeleton: level geometry + materials + HUD + Lighting bake. Add Global Volume. |
-| Hadia | Create particle prefabs: `DustMotes.prefab`, `FootstepFX.prefab` → `Prefabs/Player/`. Create prop prefabs from Office Pack. |
-| Maham | Create light prefabs: `SpotLight_Short.prefab`, `SpotLight_Wide.prefab` → `Prefabs/Guards/`. Place security camera prefabs in `AITest`. |
-
-### Day 10 — Wednesday (Integration #2 — Mid-Week)
-| Member | Task |
-|--------|------|
-| Ghusharib | Wire UnityEvents: Pickup.OnCollected → ObjectiveManager.Collect, DetectionManager.OnSuspicionChanged → UIManager.UpdateDetectionBar, ObjectiveManager.OnAllCollected → GameManager.OnMissionComplete, SecurityCamera.OnPlayerDetected → DetectionManager.AddSuspicion. Test full loop: sneak → pick key → open door → reach exit. Test caught flow: get spotted → GameOver. Push. |
-| Hadia | Support. Test Player + Pickup + Door interaction in `Main`. Fix bugs. |
-| Maham | Support. Test Guard detection + SecurityCamera + chase + door block in `Main`. Fix bugs. |
-
-### Day 11 — Thursday
-| Member | Task |
-|--------|------|
-| Ghusharib | Fix reference bugs. Test pause menu (`P` key → PauseMenu additive). |
-| Hadia | Fix Player bugs. Set up Cinemachine virtual camera on detection. |
-| Maham | Fix Guard bugs. Add third guard and one security camera to level. |
-
-### Day 12 — Friday
-| Member | Task |
-|--------|------|
-| Ghusharib | Create Shader Graph material — glowing alarm effect. Apply to alarm lights in level. |
-| Hadia | Create Shader Graph material — glowing exit sign. Set up Timeline cutscene for MissionComplete scene (camera pan + fade). |
-| Maham | Polish guard patrol routes. Adjust suspicion thresholds and security camera angles. |
-
-### Day 13 — Saturday (Integration #3)
-| Member | Task |
-|--------|------|
-| Ghusharib | Audio integration (UI clicks). Support Hadia and Maham placing their audio and particles. Test full scene flow: MainMenu → Main → PauseMenu → Resume → GameOver → MainMenu → MissionComplete. Re-bake lightmaps. Record 30-second demo. Push. |
-| Hadia | Place particle prefabs in `Main`. Integrate footsteps + ambient audio. Verify Timeline cutscene plays on MissionComplete scene. |
-| Maham | Verify all guards and security cameras behave correctly in final scene. Integrate alarm audio. |
-
-### Day 14 — Sunday (Final Week 2 Push)
-| Member | Task |
-|--------|------|
-| Ghusharib | Fix any remaining bugs. Push. Post demo video to group. |
-| Hadia | Final push. |
-| Maham | Final push. |
-
-**End of Week 2 Milestone:** Full vertical slice — complete scene flow, dark museum with lighting, sneaking player, FSM guards, security camera, working doors, HUD, win/fail screens, audio, particles, two Shader Graph materials, Timeline cutscene.
-
----
-
-## 23. Month 1 — Weeks 3 to 8
-
-| Week | Ghusharib | Hadia | Maham |
-|------|-----------|-------|-------|
-| 3 | Create empty `Level2.unity`, add to Build Settings index 4, push. **Guide Maham on ProBuilder for 30 min.** | Distraction throw ability + Cinemachine on detection polish. | Build `Level2.unity` ProBuilder geometry (vault expansion). |
-| 4 | Pause menu + main menu polish. Add settings (volume slider). | Timeline cutscene for level complete. Mobile touch joystick. | Guard hearing (SoundAlert sensor). |
-| 5 | Save checkpoint system (PlayerPrefs). Alarm Shader Graph polish. | Exit door glow Shader Graph polish. Animation blend trees (walk↔sneak, walk↔run). | Bake Level2 lightmaps. Lighting tuning + security camera rotation. |
-| 6 | Post-processing tuning across scenes. Add Color Adjustments, DoF. | Prop variety + particle polish in Main. Ambient + footstep audio refinement. | Level2 detail props + security camera polish. |
-| 7 | Art pass with new imported assets. Materials cleanup. | Material optimization, prefab cleanup. | Guard difficulty tuning. |
-| 8 | Performance: LOD groups, occlusion culling, baked lights. | Final animation polish. | Final AI polish. |
-| 9 | Final build v1.0 (APK). | Android testing on device. | Android testing on device. |
-
----
-
-## 24. Month 2 — Weeks 9 to 12
-
-| Week | Focus |
-|------|-------|
-| 10 | Bug fixing, playtesting on real devices, scene flow edge cases |
-| 11 | Viva documentation, one-page script summaries, FSM diagram, scene flow diagram |
-| 12 | Practice live code changes, dry-run viva, final submission |
-
----
-
-## 25. Course Outline Coverage Matrix
+## 15. Course Coverage
 
 | Unit | Topic | Covered By | Owner |
-|------|-------|-----------|-------|
+| :--- | :--- | :--- | :--- |
 | 1 | Game overview, HUD, difficulty | UI Toolkit, suspicion thresholds | Ghusharib |
 | 2 | Scenes, GameObjects, Prefabs, ProBuilder, Importing | Level design, prefab workflow | All |
-| 3 | URP, **Shader Graph**, Particles, Lighting, Post-Processing, Sound, UI Toolkit, Animator, Cinemachine, **Timeline** | All polish systems | All |
+| 3 | URP, Shader Graph, Particles, Lighting, Post-Processing, Sound, UI Toolkit, Animator, Cinemachine, Timeline | All polish systems | All |
 | 4 | C# scripting, Physics, Health, Win/Lose | Gameplay scripts | All |
 | 5 | FSM AI, Sensors, Performance | GuardFSM, GuardVision, SecurityCamera, SoundAlert | Maham |
 | 6 | Building the Project | Final APK | Ghusharib |
 
-**Bold** = explicitly added for viva:
-
-- **Shader Graph:** Ghusharib creates alarm glow material; Hadia creates exit-glow material (Day 12)
-- **Timeline:** Hadia creates MissionComplete cutscene with Cinemachine (Day 12)
-- **Sensors:** Maham adds security camera vision + hearing sensor (SoundAlert) in Week 4
-
----
-
-## 26. Viva Preparation
-
-Each member prepares:
-
-1. One-page plain-English summary of all 21 scripts.
-2. Hand-drawn Guard FSM diagram with labeled transitions.
-3. Hand-drawn Scene Flow diagram (MainMenu → Main → PauseMenu / GameOver / MissionComplete → Level2).
-4. One live modification per script (e.g., "change vision range from 15 to 20 in Inspector").
-5. Short answers to:
-   - Why CharacterController instead of Rigidbody?
-   - Why FSM instead of behavior trees?
-   - Why UI Toolkit instead of Canvas?
-   - Why URP instead of Built-in?
-   - Why multi-scene architecture instead of single scene?
-   - Why is PauseMenu loaded additively?
-   - What does Shader Graph do in our project?
-   - What does Timeline do in our project?
-   - What's the difference between GuardVision and SecurityCamera detection?
-
-Submit to Ghusharib by Week 11 for compilation into `VIVA.md`.
+Explicit viva additions:
+- Shader Graph: Ghusharib creates alarm glow material; Hadia creates exit-glow material (Phase 3).
+- Timeline: Hadia creates MissionComplete cutscene with Cinemachine (Phase 3).
+- Sensors: Maham adds security camera vision plus hearing sensor (SoundAlert) in Phase 3.
 
 ---
 
-## 27. Troubleshooting
+## 16. Quality Gates, Definition of Done, Cut List
 
-- **"Push rejected"** → `git pull --rebase` then `git push`
-- **"File too large"** → notify Ghusharib. LFS tracking may need updating.
-- **"Merge conflict in .unity"** → notify Ghusharib. Do not resolve scene conflicts yourself.
-- **"Missing script reference in Main"** → check script pushed and compiled.
-- **"NullReferenceException on singleton"** → add null check: `if (Instance != null)`.
-- **"Scene not in Build Settings"** → notify Ghusharib.
-- **"PauseMenu doesn't load"** → check `PauseMenu.unity` exists and `LoadSceneMode.Additive` is used.
-- **"Time doesn't resume after pause"** → check `Resume()` sets `Time.timeScale = 1f`.
-- **"UI missing after scene load"** → each scene needs its own UIDocument.
-- **"Player position resets on level change"** → expected; each level has its own spawn.
-- **"Pink materials after import"** → change shader to Universal Render Pipeline/Lit.
-- **"IInteractable not found"** → ensure `PlayerInteraction.cs` includes the `IInteractable` interface definition in the same file, and `DoorController.cs` implements it.
+### A Task Is Done Only When
 
----
+- It works in owned test scene in Play mode.
+- It is pushed with Phase commit message.
+- It is integrated in Main and works there.
+- No red errors in Console.
+- It matches Section 8 contract names.
 
-## End Goal
+### Final Checklist, Phase 5
+
+- [ ] MainMenu to Main to Pause to Resume to GameOver to MainMenu to MissionComplete to Level2, all work
+- [ ] Collect 3, unlock exit, escape, win
+- [ ] Suspicion 100, caught, GameOver
+- [ ] Mobile joystick, crouch, interact, pause work on real phone
+- [ ] Lights baked, Bloom 0.25, 2 Realtime max
+- [ ] Audio: UI, footsteps, ambient, alarm
+- [ ] Particles: dust, footsteps, alarm sparks
+- [ ] Shader Graph: alarm glow, exit glow
+- [ ] Timeline: MissionComplete cutscene plays
+- [ ] APK installs and runs on Android
+- [ ] VIVA.md, FSM diagram, Scene Flow diagram, demo video 60 sec
+
+### Cut List: Do Not Build
+
+- Save / checkpoint system with PlayerPrefs, cut to Restart Level only.
+- Settings menu with volume slider, cut to master mute button only.
+- 3 new rooms for Level 2, cut to Level 2 Lite.
+- Behavior trees, cut, FSM is course topic and viva strength.
+- Minimap, cut.
+- Multiple guard types, cut, 1 guard prefab with tuned stats for Level 2.
+- Custom Blender models, keep ProBuilder plus Mixamo plus 【entity-POLYGON¦canonical_name=POLYGON】 pack.
+- Multiplayer, cut.
+- Inventory UI, cut, objectives are counted, not shown as inventory grid.
+- Cutscene for every level, cut, one Timeline for MissionComplete only.
+
+### End Goal
 
 A polished, mobile-ready 3D stealth game featuring:
-
-- Full multi-scene flow (MainMenu, Main, Level2, GameOver, MissionComplete, PauseMenu)
+- Full multi-scene flow (MainMenu, Main, Level2 Lite, GameOver, MissionComplete, PauseMenu)
 - Dark museum with URP lighting, two Shader Graph emissive materials, post-processing
 - Third-person sneaking player with Mixamo animations and footsteps audio
 - FSM-driven guards with vision cones and chase behavior
@@ -903,4 +884,62 @@ A polished, mobile-ready 3D stealth game featuring:
 - Ambient audio, footsteps, alarm, UI clicks
 - Android APK
 - Full viva readiness with scene architecture diagram, FSM diagram, and equal individual contribution
-```
+
+---
+
+## 17. Troubleshooting
+
+| Symptom | Cause | Fix |
+| :--- | :--- | :--- |
+| Push rejected | Local behind remote | git pull --rebase then git push |
+| File too large | LFS tracking missing | Notify Ghusharib. LFS tracking may need updating. |
+| Merge conflict in .unity | Scene edited by two owners | Notify Ghusharib. Do not resolve scene conflicts alone. |
+| Missing script reference in Main | Script not pushed or not compiled | Check script pushed and compiled. |
+| NullReferenceException on singleton | Instance null | Add null check: if (Instance != null). |
+| Scene not in Build Profiles | Scene not added | Notify Ghusharib. Check File, Build Profiles, not Build Settings. |
+| PauseMenu does not load | PauseMenu missing or wrong mode | Check PauseMenu.unity exists and LoadSceneMode.Additive is used, and PauseMenu is NOT in build list. |
+| Time does not resume after pause | TimeScale not reset | Check Resume() sets Time.timeScale = 1f. |
+| UI missing after scene load | UIDocument missing | Each scene needs its own UIDocument, plus PanelSettings assigned. |
+| Player position resets on level change | Expected | Each level has its own spawn. |
+| Pink materials after import | Wrong shader | Change shader to Universal Render Pipeline/Lit. |
+| IInteractable not found | Interface missing | Ensure PlayerInteraction.cs includes IInteractable interface definition in same file, and DoorController.cs implements it. |
+| Duplicate GameManager after Play twice | Fast Enter Play Mode | Add duplicate guard in Awake, destroy new one. Fast Enter Play Mode does not reset statics. |
+| HUD invisible | UIDocument or PanelSettings missing | Check PanelSettings has default theme, check UIDocument Source Asset is HUD.uxml in Assets/UI, check Z-order, check GameObject is active. |
+| Guard sees through walls | Obstacle mask or collider missing | Check obstacleMask includes Environment, check raycast uses obstacleMask, check walls have colliders. |
+| Suspicion never decays | Decay missing | Check DetectionManager Update calls ReduceSuspicion when no one sees player. |
+| Two suspicion values | GuardFSM has own float | GuardFSM must not have its own suspicion float. It must read DetectionManager.Instance.suspicion. |
+| Joystick does nothing | Touch flag or wiring missing | Check MobileInput.UseTouch is true on Android, check HUD registers PointerDown and PointerUp, check PlayerController reads MobileInput first. |
+| Build fails on Android | Build list or backend wrong | Check Build Profiles has only 0 to 4, check IL2CPP plus ARM64, check Min API 26. |
+| Frame rate low on phone | Too many Realtime lights or Bloom high | Reduce Bloom to 0.25, set Realtime lights to 2 max, bake lights, turn off HDR, set MSAA 2x. |
+
+---
+
+## 18. Viva Reference
+
+Each owner prepares:
+1. One-page plain-English summary of all owned scripts.
+2. Hand-drawn Guard FSM diagram with labeled transitions.
+3. Hand-drawn Scene Flow diagram (MainMenu to Main to PauseMenu / GameOver / MissionComplete to Level2).
+4. One live modification per script (example: change vision range from 15 to 20 in Inspector).
+5. Short answers to:
+   - Why CharacterController instead of Rigidbody?
+   - Why FSM instead of behavior trees?
+   - Why UI Toolkit instead of Canvas in this project?
+   - Why URP instead of Built-in?
+   - Why multi-scene architecture instead of single scene?
+   - Why is PauseMenu loaded additively?
+   - What does Shader Graph do in this project?
+   - What does Timeline do in this project?
+   - What is the difference between GuardVision and SecurityCamera detection?
+   - How does crouching affect detection?
+   - Why Baked lights for mobile?
+   - How does MobileInput bridge work?
+
+Submit to Ghusharib by Phase 5 start for compilation into VIVA.md.
+
+Good viva answers:
+- CharacterController: No physics push, stable on slopes, easy crouch height, no tipping.
+- FSM: Simple, readable, matches course, easy to debug, enough for 2 guards plus cameras.
+- URP: Mobile friendly, Volume post-processing, Shader Graph, future proof, Built-in is deprecated.
+- Multi-scene: Clean loading, additive Pause, separate test scenes, easy Level2.
+- Baked lights: Static lights baked once, 2 Realtime max, mobile frame rate.
