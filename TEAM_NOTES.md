@@ -178,6 +178,113 @@ Pickup is a short companion to ObjectiveManager. MobileInput is a 15 line helper
 
 ## 5. Work Method: Phases and At-A-Time Integration
 
+## 5A. Git Workflow for Consistency (All 3 Must Follow This)
+
+### Rule 1: Same Base, Always
+
+- 【entity-Unity¦canonical_name=Unity】 version: 【entity-Unity¦canonical_name=Unity】 6.6 (6000.6) for all 3. Check in ProjectSettings/ProjectVersion.txt.
+- Git LFS installed for all 3. Run `git lfs install` once.
+- Never work without pulling first. If you work on old code, you will create a conflict.
+
+### Rule 2: Daily Loop, Same for Everyone
+
+Morning, before opening 【entity-Unity¦canonical_name=Unity】:
+```bash
+git pull --rebase
+git lfs pull
+git status
+```
+
+`git status` must be clean before you start. If it shows changes you did not make, stop and pull again.
+
+Work session:
+- Open Unity, open owned test scene only.
+- Work on one task from current phase only.
+
+Evening, after each finished task:
+```bash
+git status
+git add .
+git commit -m "Phase X: short description"
+git push
+```
+
+Commit format, always same:
+- `Player: add crouch movement`
+- `GuardAI: fix vision raycast`
+- `World: add GameManager scene loading`
+- `UI: add MainMenu UXML`
+
+Never commit with messages like “update”, “fix”, “final”, “asdf”. Integrator cannot tell what changed.
+
+### Rule 3: Before Push Checklist
+
+Run `git status` and check:
+- Only files from owned folders are listed.
+- No file from another owner's folder.
+- No file from Library, Temp, Logs, .vs, UIElementsSchema.
+- No test scene with another owner's prefab still inside it.
+
+If you see `Main.unity` changed and you are not Ghusharib, do not push it. Revert it:
+```bash
+git checkout -- Assets/Scenes/Main.unity
+```
+
+### Rule 4: If Push Is Rejected
+
+Do not force push. Do this:
+```bash
+git pull --rebase
+```
+If it says conflict, do this:
+- If conflict is in a .cs script: open file, fix both sides, save, then `git add .`, `git rebase --continue`.
+- If conflict is in a .unity scene: stop. Do not fix it. Run `git rebase --abort`, notify integrator. Only Ghusharib resolves scene conflicts.
+- Then `git push` again.
+
+Never use `git push --force`.
+
+### Rule 5: What Is Never Committed
+
+These are in .gitignore and must stay ignored:
+- Library/
+- Temp/
+- Logs/
+- Obj/
+- Build/
+- *.csproj, *.sln, .vs/
+
+If `git status` shows Library files, your .gitignore is broken. Notify Ghusharib, do not push.
+
+### Rule 6: Branch Rule for This Project
+
+All 3 work directly on `main` for this 5 week project. No feature branches. Reason: 3 people, 5 weeks, feature branches create more merge work than they save.
+
+One exception: If integrator says “stop, we are fixing a build break”, no one pushes until integrator says “clear”.
+
+### Rule 7: Integration Pull
+
+Integrator (Ghusharib) pulls within 24 hours of a push:
+```bash
+git pull --rebase
+git lfs pull
+```
+
+Then opens Main.unity, drags prefab, wires events, tests, pushes integration commit:
+```bash
+git add .
+git commit -m "Phase X: integrate Eve into Main"
+git push
+```
+
+### Consistency Checklist, Every Push Must Pass
+
+- [ ] Pulled before starting work
+- [ ] Worked only in owned folder and owned test scene
+- [ ] Tested in Play mode in owned test scene
+- [ ] `git status` shows only owned files
+- [ ] Commit message uses Phase X format
+- [ ] Pushed, notified integrator with task name
+
 No day counting is used. Work is organized in 5 phases. Each phase has tasks, a gate, and a checklist. A phase gate must pass before the next phase starts.
 
 ### Daily Loop
