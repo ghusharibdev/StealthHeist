@@ -1,0 +1,139 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+public enum GuardState { Patrol, Suspicious, Chase, Search, Return }
+
+[RequireComponent(typeof(GuardVision))]
+[RequireComponent(typeof(GuardPatrol))]
+public class GuardFSM : MonoBehaviour
+{
+    public GuardState state = GuardState.Patrol;
+
+    [Header("Speeds")]
+    public float chaseSpeed = 4.5f;
+    public float searchSpeed = 2.5f;
+    public float returnSpeed = 3f;
+
+    [Header("Thresholds")]
+    public float suspiciousThreshold = 20f;
+    public float chaseThreshold = 50f;
+
+    [Header("Timers")]
+    public float loseSightTime = 3f;
+    public float searchDuration = 5f;
+    public float lookAroundSpeed = 60f;
+
+    [Header("Touch")]
+    public float catchDistance = 1.2f;
+    public float touchDamage = 25f;
+    public float touchSuspicion = 30f;
+    public float touchCooldown = 1.5f;
+
+    [Header("Events")]
+    public UnityEvent OnPlayerSpotted;
+    public UnityEvent<GuardState> OnStateChanged;
+
+    public bool logStates = true;
+
+    private GuardVision vision;
+    private GuardPatrol patrol;
+    private float lostSightTimer;
+    private float searchTimer;
+    private float lastTouchTime = -999f;
+    private Transform cachedPlayerT;
+    private PlayerHealth cachedHealth;
+
+    private void Awake()
+    {
+        vision = GetComponent<GuardVision>();
+        patrol = GetComponent<GuardPatrol>();
+    }
+
+    // FSM reads suspicion from DetectionManager, it keeps no float of its own
+    private float Suspicion()
+    {
+        return DetectionManager.Instance != null ? DetectionManager.Instance.suspicion : 0f;
+    }
+
+    private void Update()
+    {
+        float s = Suspicion();
+        bool sees = vision.canSeePlayer;
+
+        switch (state)
+        {
+            case GuardState.Patrol:
+                patrol.PatrolStep();
+                if (s >= suspiciousThreshold) SetState(GuardState.Suspicious);
+                break;
+
+            case GuardState.Suspicious:
+                patrol.Stop();
+                if (vision.hasLastSeen) patrol.FaceToward(vision.lastSeenPosition);
+                if (sees && s >= chaseThreshold) SetState(GuardState.Chase);
+                else if (s < suspiciousThreshold) SetState(GuardState.Patrol);
+                break;
+
+            case GuardState.Chase:
+                patrol.MoveToward(vision.lastSeenPosition, chaseSpeed);
+                TryTouchPlayer();
+                if (sees) lostSightTimer = 0f;
+                else lostSightTimer += Time.deltaTime;
+                if (lostSightTimer >= loseSightTime) SetState(GuardState.Search);
+                break;
+
+            case GuardState.Search:
+                if (patrol.MoveToward(vision.lastSeenPosition, searchSpeed))
+                    transform.Rotate(0f, lookAroundSpeed * Time.deltaTime, 0f);
+                searchTimer += Time.deltaTime;
+                if (sees && s >= chaseThreshold) SetState(GuardState.Chase);
+                else if (searchTimer >= searchDuration) SetState(GuardState.Return);
+                break;
+
+            case GuardState.Return:
+                if (sees && s >= chaseThreshold)
+                {
+                    SetState(GuardState.Chase);
+                }
+                else if (patrol.MoveToward(patrol.FirstWaypointPosition, returnSpeed))
+                {
+                    patrol.ResumeFromFirstWaypoint();
+                    SetState(GuardState.Patrol);
+                }
+                break;
+        }
+    }
+
+    private void TryTouchPlayer()
+    {
+        if (vision.seenPlayer == null) return;
+        if (Time.time - lastTouchTime < touchCooldown) return;
+
+        Vector3 a = transform.position;
+        Vector3 b = vision.seenPlayer.position;
+        a.y = 0f; b.y = 0f;
+        if (Vector3.Distance(a, b) > catchDistance) return;
+
+        lastTouchTime = Time.time;
+
+        if (vision.seenPlayer != cachedPlayerT)
+        {
+            cachedPlayerT = vision.seenPlayer;
+            cachedHealth = cachedPlayerT.GetComponentInParent<PlayerHealth>();
+        }
+        if (cachedHealth != null) cachedHealth.TakeDamage(touchDamage);
+        vision.ReportDetection(touchSuspicion);
+    }
+
+    private void SetState(GuardState next)
+    {
+        if (next == state) return;
+        state = next;
+        lostSightTimer = 0f;
+        searchTimer = 0f;
+
+        if (logStates) Debug.Log(name + " -> " + state);
+        if (next == GuardState.Chase && OnPlayerSpotted != null) OnPlayerSpotted.Invoke();
+        if (OnStateChanged != null) OnStateChanged.Invoke(state);
+    }
+}
