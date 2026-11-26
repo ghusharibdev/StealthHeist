@@ -6,6 +6,11 @@ public class CameraHeading : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField] private float mouseSensitivity = 4f;
 
+    private void Awake()
+    {
+        if (player != null) transform.position = player.position;
+    }
+
     private void LateUpdate()
     {
         if (player != null)

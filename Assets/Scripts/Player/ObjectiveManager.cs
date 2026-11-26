@@ -29,6 +29,11 @@ public class ObjectiveManager : MonoBehaviour
         Instance = this;
     }
 
+    private void Start()
+    {
+        UIManager.Instance?.ShowMessage("Slip past Reception and find the keycard in Security.");
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
@@ -51,8 +56,8 @@ public class ObjectiveManager : MonoBehaviour
         if (ui != null)
         {
             ui.UpdateObjectiveText(CollectedObjectives, TotalObjectives);
-            ui.ShowMessage(id == KeyId ? "Keycard acquired. Vault unlocked."
-                : id == DocumentId ? "Documents acquired." : "Artifact acquired.");
+            ui.ShowMessage(id == KeyId ? "Vault unlocked. Bypass the red floor sensor."
+                : id == DocumentId ? "Archive documents acquired." : "Artifact acquired.");
         }
 
         if (HasAllObjectives)

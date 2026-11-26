@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.Events;
 
+public enum DetectionCue { None, Sprint, FloorSensor, Camera, Guard }
+
 public class DetectionManager : MonoBehaviour
 {
     public static DetectionManager Instance;
@@ -14,6 +16,24 @@ public class DetectionManager : MonoBehaviour
 
     private float lastSeenTime = -999f;
     private bool caught;
+    private float lastGuardSight = float.NegativeInfinity;
+    private float lastCameraSight = float.NegativeInfinity;
+    private float lastFloorSensor = float.NegativeInfinity;
+    private float lastSprintHeard = float.NegativeInfinity;
+    private const float CueHoldTime = 0.15f;
+
+    public DetectionCue ActiveCue
+    {
+        get
+        {
+            float now = Time.time;
+            if (now - lastGuardSight <= CueHoldTime) return DetectionCue.Guard;
+            if (now - lastCameraSight <= CueHoldTime) return DetectionCue.Camera;
+            if (now - lastFloorSensor <= CueHoldTime) return DetectionCue.FloorSensor;
+            if (now - lastSprintHeard <= CueHoldTime) return DetectionCue.Sprint;
+            return DetectionCue.None;
+        }
+    }
 
     private void Awake()
     {
@@ -26,6 +46,21 @@ public class DetectionManager : MonoBehaviour
         suspicion = 0f;
         caught = false;
         lastSeenTime = -999f;
+    }
+
+    public void ReportDetection(float amount, DetectionCue cue)
+    {
+        if (caught) return;
+
+        switch (cue)
+        {
+            case DetectionCue.Guard: lastGuardSight = Time.time; break;
+            case DetectionCue.Camera: lastCameraSight = Time.time; break;
+            case DetectionCue.FloorSensor: lastFloorSensor = Time.time; break;
+            case DetectionCue.Sprint: lastSprintHeard = Time.time; break;
+        }
+
+        AddSuspicion(amount);
     }
 
     public void AddSuspicion(float amount)

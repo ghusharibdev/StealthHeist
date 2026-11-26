@@ -23,6 +23,8 @@ public class GuardVision : MonoBehaviour
 
     [Header("State (read only)")]
     public bool canSeePlayer;
+    public bool CanHearPlayer { get; private set; }
+    public Vector3 LastHeardPosition { get; private set; }
     public bool hasLastSeen;
     public Vector3 lastSeenPosition;
     public Transform seenPlayer;
@@ -33,6 +35,7 @@ public class GuardVision : MonoBehaviour
     private void Update()
     {
         canSeePlayer = false;
+        CanHearPlayer = false;
 
         int mask = playerMask.value == 0 ? Physics.AllLayers : playerMask.value;
         Collider[] hits = Physics.OverlapSphere(transform.position, viewRadius, mask);
@@ -45,7 +48,11 @@ public class GuardVision : MonoBehaviour
             {
                 if (cachedPlayer != null && cachedPlayer.IsSprinting && !cachedPlayer.IsCrouching &&
                     (col.transform.position - transform.position).sqrMagnitude <= sprintHearDistance * sprintHearDistance)
-                    ReportDetection(hearingSuspicionPerSecond * Time.deltaTime);
+                {
+                    CanHearPlayer = true;
+                    LastHeardPosition = col.transform.position;
+                    DetectionManager.Instance?.ReportDetection(hearingSuspicionPerSecond * Time.deltaTime, DetectionCue.Sprint);
+                }
                 continue;
             }
 
@@ -97,7 +104,7 @@ public class GuardVision : MonoBehaviour
     public void ReportDetection(float amount)
     {
         if (DetectionManager.Instance != null)
-            DetectionManager.Instance.AddSuspicion(amount);
+            DetectionManager.Instance.ReportDetection(amount, DetectionCue.Guard);
     }
 
     private void OnDrawGizmosSelected()

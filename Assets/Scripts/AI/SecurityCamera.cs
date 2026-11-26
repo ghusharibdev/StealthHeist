@@ -74,7 +74,7 @@ public class SecurityCamera : MonoBehaviour
     private void ReportDetection(float amount)
     {
         if (DetectionManager.Instance != null)
-            DetectionManager.Instance.AddSuspicion(amount);
+            DetectionManager.Instance.ReportDetection(amount, DetectionCue.Camera);
     }
 
     private void OnDrawGizmosSelected()

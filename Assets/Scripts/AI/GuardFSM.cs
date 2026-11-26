@@ -40,6 +40,7 @@ public class GuardFSM : MonoBehaviour
     private float lostSightTimer;
     private float investigationUntil;
     private Vector3 investigationPosition;
+    private float lastLocalEvidence = float.NegativeInfinity;
     private float searchTimer;
     private float lastTouchTime = -999f;
     private Transform cachedPlayerT;
@@ -59,7 +60,8 @@ public class GuardFSM : MonoBehaviour
 
     public void InvestigateNoise(Vector3 position)
     {
-        if (state == GuardState.Chase || (vision.canSeePlayer && Suspicion() >= chaseThreshold))
+        if (state == GuardState.Chase || Time.time < investigationUntil ||
+            (vision.canSeePlayer && Suspicion() >= chaseThreshold))
             return;
 
         investigationPosition = position;
@@ -71,12 +73,14 @@ public class GuardFSM : MonoBehaviour
     {
         float s = Suspicion();
         bool sees = vision.canSeePlayer;
+        if (sees || vision.CanHearPlayer) lastLocalEvidence = Time.time;
 
         switch (state)
         {
             case GuardState.Patrol:
                 patrol.PatrolStep();
-                if (s >= suspiciousThreshold) SetState(GuardState.Suspicious);
+                if ((sees || vision.CanHearPlayer) && s >= suspiciousThreshold)
+                    SetState(GuardState.Suspicious);
                 break;
 
             case GuardState.Suspicious:
@@ -92,8 +96,9 @@ public class GuardFSM : MonoBehaviour
                     break;
                 }
                 patrol.Stop();
-                if (vision.hasLastSeen) patrol.FaceToward(vision.lastSeenPosition);
-                if (s < suspiciousThreshold) SetState(GuardState.Patrol);
+                if (sees) patrol.FaceToward(vision.lastSeenPosition);
+                else if (vision.CanHearPlayer) patrol.FaceToward(vision.LastHeardPosition);
+                else if (Time.time - lastLocalEvidence > 1.25f) SetState(GuardState.Patrol);
                 break;
 
             case GuardState.Chase:

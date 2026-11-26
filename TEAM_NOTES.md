@@ -180,7 +180,7 @@ Owner may temporarily place another owner prefab for solo check, must remove bef
 ## Design Specification
 ### Level Layout, Actual
 Entry: Floor 20 by 40 at (0, 0, 0), Ceiling Y 4, Walls height 4, Left X -10, Right X 10, Back Z -20 with doorway 4 units, gap X -2 to +2.
-Corridor: Floor 20 by 20 at (0, -0.1, -30), Ceiling Y 4, Walls X -10 and +10, covers Z -20 to -40. Fills gap Entry to Main. Original gap -20 to -40 had no floor. Fixed with Floor_Corridor and Ceiling_Corridor.
+Corridor: Floor 20 by 20 at (0, -0.1, -30), Ceiling Y 4, Walls X -10 and +10, covers Z -20 to -40. The original floor gap was bridged with Floor_Corridor and Ceiling_Corridor. This wing now serves as the Security control room.
 Main Hall: Floor 40 by 40 at Z -60, Walls Left X -20, Right X 20, Far wall Z -80, Near walls Z -40 with doorway 4 units, gap X -2 to +2.
 Vault: Floor 20 by 20 at Z -90, Walls Left X -10, Right X 10, Back wall Z -100. Far wall doorway originally 12 units, gap X -6 to +6. Fixed to 4 units with Wall_Filler_Left and Wall_Filler_Right at Z -80, original walls untouched.
 Ceiling height 4 for all rooms.
@@ -407,14 +407,30 @@ The current vertical slice starts in Main Menu. Both levels require a keycard, a
 
 - PC controls use WASD to move, Shift to sprint, C or Ctrl to crouch, Space to jump, E to interact, and Q to toss a coin. Hold the right mouse button and move the mouse to orbit the camera. The Pause button opens the overlay.
 - Android uses a floating joystick and on-screen Crouch, Interact, Throw, and Pause controls. Drag the right side to orbit the camera. The HUD follows the screen safe area.
-- Level 2 reuses the ProBuilder shell and adds two dividers, a revised pickup route, two guards, and two security cameras. The imported museum model is a visual exhibit in the hall. The existing shell supplies the room collision.
+- Level 2 reuses the ProBuilder shell with a mirrored security route, two gallery dividers, revised pickups, and more security coverage. The imported museum model is a visual exhibit in the hall. The existing shell supplies the room collision.
 - Both levels have baked lightmaps, light probes, and occlusion data. A shared Shader Graph supplies separate Exit and Alarm glow materials. Mission Complete plays a two-shot Cinemachine Timeline before showing its buttons.
+
+#### Current room and camera gameplay
+
+| Room | Layout and player decision |
+| :--- | :--- |
+| Reception | Eve starts behind the security desk. Watch the local patrol, then take either aisle through the benches and exhibits. The entrance patrol is quicker in Level 2. |
+| Security | Staggered screens and equipment lockers divide the room into lanes. The keycard is beside the monitoring console. Cross during a gap in the camera sweeps, or approach the console from the front and use Interact to switch off this room’s cameras. Level 2 mirrors the console and adds a second checkpoint camera. |
+| Gallery | Stone and metal collections provide distinct landmarks. The archive desk holds the documents. Cover and patrols still determine the safest approach. |
+| Vault | The keycard unlocks the Vault door. The artifact is on a dedicated display behind a marked floor sensor. Either side aisle bypasses the sensor. The Level 2 strip is wider and raises suspicion faster. |
+| Extraction | Collect all three items, return to the entrance, open the Exit, and cross the extraction trigger. |
+
+- Eve uses a separate looping run animation when sprinting. Standing still with Shift held creates no sprint noise.
+- Guard patrols use baked navigation around solid cover. Closed doors cut guard routes. A guard reacts to its own sight and hearing. Repeated coins cannot continuously reset an ongoing investigation.
+- The centered suspicion meter explains what exposed Eve with separate messages for guards, cameras, sprint noise, and the Vault floor sensor. Door and console prompts use the current input method.
+- The gameplay camera uses an upright Cinemachine rig. It initializes at Eve’s spawn, retracts before solid geometry, and eases back out when there is room. Manual orbit and the Mission Complete Timeline remain available.
+- Current counts are two guards and two cameras in Level 1, and three guards and four cameras in Level 2.
 
 #### Build and integration check
 
 Use Unity 6000.6.2f1. The build scene order is Main Menu, Main, Game Over, Mission Complete, then Level 2. Start a Play Mode check in Main Menu so the persistent GameManager handles scene transitions.
 
-Automated Play Mode checks passed the full pickup-to-exit flow on both levels, including lock and unlock behavior, HUD changes, pause, cover occlusion, detection decay, Game Over, retry, and the Mission Complete Timeline. Both lightmap and occlusion bakes completed.
+Automated Play Mode checks passed the full pickup-to-exit flow on both levels, including lock and unlock behavior, HUD changes, pause, cover occlusion, detection decay, Game Over, retry, and the Mission Complete Timeline. Both lightmap and occlusion bakes completed. Room regression checks also cover the upright camera at spawn, orbit, and doorway crossings, the console override, and a side-aisle bypass around the Vault sensor.
 
 For Android, add Android Build Support in Unity Hub for this exact editor, including SDK, NDK, and OpenJDK if they are unavailable. Use the Android profile with IL2CPP, ARM64, API 26 or newer, and Landscape Left. Install the APK on a phone and check the safe area, two-finger joystick and action input, pause and resume, and a complete run through both levels.
 

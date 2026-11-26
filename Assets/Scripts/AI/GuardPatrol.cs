@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 public class GuardPatrol : MonoBehaviour
 {
@@ -14,6 +15,10 @@ public class GuardPatrol : MonoBehaviour
     private bool waiting;
     private float waitTimer;
     private GuardFSM fsm;
+    private NavMeshAgent agent;
+    private Vector3 destination;
+    private float pathRefreshAt;
+    private int obstacleMask;
 
     public Vector3 FirstWaypointPosition
     {
@@ -23,6 +28,13 @@ public class GuardPatrol : MonoBehaviour
     private void Awake()
     {
         fsm = GetComponent<GuardFSM>();
+        obstacleMask = LayerMask.GetMask("Default", "Environment");
+        agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            agent.updateRotation = false;
+            agent.stoppingDistance = arriveDistance * 0.65f;
+        }
     }
 
     private void Update()
@@ -63,12 +75,39 @@ public class GuardPatrol : MonoBehaviour
 
         if (to.magnitude <= arriveDistance)
         {
-            CurrentSpeed = 0f;
+            Stop();
             return true;
         }
 
+        if (agent != null && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
+            agent.speed = speed;
+            if (Time.time >= pathRefreshAt &&
+                ((!agent.hasPath && !agent.pathPending) || (destination - target).sqrMagnitude > 0.16f))
+            {
+                destination = target;
+                pathRefreshAt = Time.time + 0.25f;
+                agent.SetDestination(target);
+            }
+
+            Vector3 travel = agent.desiredVelocity;
+            if (travel.sqrMagnitude > 0.01f) FaceDirection(travel);
+            CurrentSpeed = agent.velocity.magnitude;
+            return false;
+        }
+
+        // Test scenes without a baked mesh still block movement at solid geometry.
         FaceDirection(to);
-        transform.position = Vector3.MoveTowards(pos, target, speed * Time.deltaTime);
+        float step = Mathf.Min(speed * Time.deltaTime, to.magnitude);
+        if (step <= 0f || Physics.SphereCast(pos + Vector3.up * 0.7f, 0.3f, to.normalized, out _, step,
+                obstacleMask, QueryTriggerInteraction.Ignore))
+        {
+            CurrentSpeed = 0f;
+            return false;
+        }
+
+        transform.position += to.normalized * step;
         CurrentSpeed = speed;
         return false;
     }
@@ -88,6 +127,8 @@ public class GuardPatrol : MonoBehaviour
 
     public void Stop()
     {
+        if (agent != null && agent.isOnNavMesh)
+            agent.isStopped = true;
         CurrentSpeed = 0f;
     }
 

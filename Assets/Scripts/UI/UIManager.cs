@@ -9,6 +9,8 @@ public class UIManager : MonoBehaviour
     public RectTransform detectionBarFillRect;
     public float maxBarWidth = 250f;
     [SerializeField] private TMP_Text message;
+    [SerializeField] private TMP_Text detectionStatus;
+    [SerializeField] private TMP_Text interactionHint;
     private Image detectionFill;
     private float messageUntil;
 
@@ -26,10 +28,25 @@ public class UIManager : MonoBehaviour
             Instance = null;
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (DetectionManager.Instance != null)
-            UpdateDetectionBar(DetectionManager.Instance.suspicion);
+        var detection = DetectionManager.Instance;
+        if (detection != null)
+        {
+            UpdateDetectionBar(detection.suspicion);
+            if (detectionStatus != null)
+            {
+                string text = detection.suspicion >= 100f ? "Caught" : detection.ActiveCue switch
+                {
+                    DetectionCue.Guard => "Guard sees you",
+                    DetectionCue.Camera => "Camera sees you",
+                    DetectionCue.FloorSensor => "Vault floor sensor",
+                    DetectionCue.Sprint => "Sprint heard",
+                    _ => detection.suspicion > 0.5f ? "Losing suspicion" : "Unseen"
+                };
+                if (detectionStatus.text != text) detectionStatus.text = text;
+            }
+        }
         if (message != null && message.gameObject.activeSelf && Time.unscaledTime >= messageUntil)
             message.gameObject.SetActive(false);
     }
@@ -51,6 +68,12 @@ public class UIManager : MonoBehaviour
     {
         if (objectiveText != null)
             objectiveText.text = "Objective: " + collected + " / " + total;
+    }
+
+    public void SetInteractionHint(string text)
+    {
+        if (interactionHint != null && interactionHint.text != text)
+            interactionHint.text = text;
     }
 
     public void ShowMessage(string text)
