@@ -74,6 +74,8 @@ public class GuardFSM : MonoBehaviour
         float s = Suspicion();
         bool sees = vision.canSeePlayer;
         if (sees || vision.CanHearPlayer) lastLocalEvidence = Time.time;
+        if (vision.CanHearPlayer && !sees && state != GuardState.Chase)
+            InvestigateNoise(vision.LastHeardPosition);
 
         switch (state)
         {

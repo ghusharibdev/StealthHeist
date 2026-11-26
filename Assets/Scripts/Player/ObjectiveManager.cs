@@ -19,6 +19,8 @@ public class ObjectiveManager : MonoBehaviour
     public int CollectedObjectives => collected.Count;
     public bool HasAllObjectives => CollectedObjectives == TotalObjectives;
 
+    public bool HasCollected(string id) => collected.Contains(id);
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -56,7 +58,7 @@ public class ObjectiveManager : MonoBehaviour
         if (ui != null)
         {
             ui.UpdateObjectiveText(CollectedObjectives, TotalObjectives);
-            ui.ShowMessage(id == KeyId ? "Vault unlocked. Bypass the red floor sensor."
+            ui.ShowMessage(id == KeyId ? "Keycard acquired. The Vault is unlocked."
                 : id == DocumentId ? "Archive documents acquired." : "Artifact acquired.");
         }
 

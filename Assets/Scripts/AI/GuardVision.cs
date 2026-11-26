@@ -32,60 +32,77 @@ public class GuardVision : MonoBehaviour
     private Collider cachedCol;
     private PlayerController cachedPlayer;
 
+    private readonly Collider[] hits = new Collider[8];
+
     private void Update()
     {
         canSeePlayer = false;
         CanHearPlayer = false;
 
-        int mask = playerMask.value == 0 ? Physics.AllLayers : playerMask.value;
-        Collider[] hits = Physics.OverlapSphere(transform.position, viewRadius, mask);
-
-        for (int i = 0; i < hits.Length; i++)
+        float radius = Mathf.Max(viewRadius, sprintHearDistance);
+        var candidates = playerMask.value == 0
+            ? Physics.OverlapSphere(transform.position, radius, Physics.AllLayers, QueryTriggerInteraction.Ignore)
+            : hits;
+        int count = playerMask.value == 0 ? candidates.Length :
+            Physics.OverlapSphereNonAlloc(transform.position, radius, candidates, playerMask,
+                QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
         {
-            Collider col = hits[i];
-            if (!col.CompareTag("Player")) continue;
-            if (!CanSee(col))
-            {
-                if (cachedPlayer != null && cachedPlayer.IsSprinting && !cachedPlayer.IsCrouching &&
-                    (col.transform.position - transform.position).sqrMagnitude <= sprintHearDistance * sprintHearDistance)
-                {
-                    CanHearPlayer = true;
-                    LastHeardPosition = col.transform.position;
-                    DetectionManager.Instance?.ReportDetection(hearingSuspicionPerSecond * Time.deltaTime, DetectionCue.Sprint);
-                }
+            Collider col = candidates[i];
+            if (!col.CompareTag("Player"))
                 continue;
+
+            bool crouching = IsCrouching(col);
+            if (CanSee(col, crouching))
+            {
+                canSeePlayer = true;
+                hasLastSeen = true;
+                seenPlayer = col.transform;
+                lastSeenPosition = col.transform.position;
+                ReportDetection(suspicionPerSecond * Time.deltaTime);
+                return;
             }
 
-            canSeePlayer = true;
-            hasLastSeen = true;
-            seenPlayer = col.transform;
-            lastSeenPosition = col.transform.position;
-            ReportDetection(suspicionPerSecond * Time.deltaTime);
-            break;
+            if (!CanHearPlayer && !crouching && cachedPlayer != null && cachedPlayer.IsSprinting &&
+                CanHear(col.transform.position))
+            {
+                CanHearPlayer = true;
+                LastHeardPosition = col.transform.position;
+            }
         }
+
+        if (CanHearPlayer)
+            DetectionManager.Instance?.ReportDetection(hearingSuspicionPerSecond * Time.deltaTime, DetectionCue.Sprint);
     }
 
-    private bool CanSee(Collider col)
+    private bool CanSee(Collider col, bool crouching)
     {
-        bool crouching = IsCrouching(col);
         float radius = crouching ? viewRadius * crouchRadiusMultiplier : viewRadius;
         float angle = crouching ? viewAngle * crouchAngleMultiplier : viewAngle;
-
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
-        Vector3 toTarget = col.bounds.center - eye;
-        float dist = toTarget.magnitude;
-        if (dist < 0.01f) return true;
-        if (dist > radius) return false;
+        Bounds body = col.bounds;
+        Vector3 toTarget = body.center - eye;
+        if (toTarget.sqrMagnitude > radius * radius)
+            return false;
 
-        Vector3 flat = toTarget;
-        flat.y = 0f;
+        Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
         if (flat.sqrMagnitude > 0.0001f && Vector3.Angle(transform.forward, flat) > angle * 0.5f)
             return false;
 
-        if (Physics.Raycast(eye, toTarget / dist, dist, obstacleMask, QueryTriggerInteraction.Ignore))
-            return false;
+        return HasSightline(eye, body.center) || (!crouching &&
+            HasSightline(eye, new Vector3(body.center.x, body.max.y - 0.15f, body.center.z)));
+    }
 
-        return true;
+    private bool HasSightline(Vector3 eye, Vector3 target) =>
+        !Physics.Linecast(eye, target, obstacleMask, QueryTriggerInteraction.Ignore);
+
+    private bool CanHear(Vector3 target)
+    {
+        Vector3 ear = transform.position + Vector3.up * 0.85f;
+        Vector3 footsteps = target + Vector3.up * 0.35f;
+        float range = Physics.Linecast(ear, footsteps, obstacleMask, QueryTriggerInteraction.Ignore)
+            ? sprintHearDistance * 0.55f : sprintHearDistance;
+        return (target - transform.position).sqrMagnitude <= range * range;
     }
 
     private bool IsCrouching(Collider col)

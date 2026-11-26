@@ -7,6 +7,8 @@ public class Pickup : MonoBehaviour
     [SerializeField] private Transform display;
     [SerializeField] private float rotationSpeed = 45f;
 
+    public string ObjectiveId => objectiveId;
+
     private void Update() => display.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
 
     private void OnTriggerEnter(Collider other)
