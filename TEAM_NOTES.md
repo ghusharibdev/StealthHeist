@@ -1,11 +1,7 @@
 # Stealth Heist - TEAM_NOTES.md
 
 ## How To Use This File
-This file is authoritative. Read it before opening 【entity-Unity¦canonical_name=Unity】. Work only in owned folders and owned test scene. Work only on current phase. Push same day, owned folders only.
-Two types of work count, both must be done, none skipped:
-1. Manual 【entity-Unity¦canonical_name=Unity】 work: building, placing, wiring, tuning, baking, testing on phone, building APK, live demo. This is heavy work.
-2. AI assisted work: coding, MD files, diagrams, summaries, guides, build notes, bug fix drafts. AI drafts, human prompts, reviews, corrects, presents. This is light work but still to be done, not skipped.
-No demo video. Viva is live demo in Unity plus docs below, no recorded video.
+Phases 4–5 contain the current tasks and Unity walkthroughs. Before making changes in Unity, read the ownership and scene-editing rules. Validate changes in the relevant test scene and in the integrated game. The viva uses a live demo and reviewed notes.
 
 ## Project Summary
 Stealth Heist is a 3D third person mobile stealth game. Player infiltrates a museum at night, avoids guards, collects 3 objectives, unlocks exit, escapes.
@@ -23,13 +19,13 @@ Shader Graph, alarm glow plus exit glow.
 CharacterController, player movement.
 Physics.Raycast and OverlapSphere, guard vision, interaction, camera.
 Animator plus Mixamo.
-SceneManager, Single plus Additive.
+SceneManager loads gameplay and results scenes. Pause uses a Canvas overlay inside each gameplay scene.
 Git plus 【entity-GitHub¦canonical_name=GitHub】 with LFS.
 Input: Active Input Handling = Both. Legacy Input.GetAxis plus MobileInput bridge.
 
 ## Repo Layout
-Assets/Scripts/World/ Ghusharib: GameManager, MobileInput
-Assets/Scripts/UI/ Ghusharib: UIManager, menu controllers, HUD.uxml, styles.uss
+Assets/Scripts/World/ Hadia: GameManager, MobileInput
+Assets/Scripts/UI/ Hadia: UIManager, menu controllers, HUD.uxml, styles.uss
 Assets/Scripts/Player/ Hadia: player scripts, PlayerFootsteps, Pickup, full ObjectiveManager in Phase 2
 Assets/Scripts/AI/ Maham: guard scripts, DoorController, DetectionManager, SecurityCamera
 Assets/Prefabs/Player/ Hadia
@@ -39,106 +35,34 @@ Assets/Animations/Guards/ Maham
 Assets/Scenes/ MainMenu, Main, GameOver, MissionComplete, Level2, PauseMenu, WorldTest, PlayerTest, AITest
 Assets/Models/Museum/ aiprintgen Museum Gallery Interior FBX, Phase 3 Main Hall visuals only
 Repository: https://github.com/ghusharibdev/StealthHeist
-Local: C:\Users\Najam\Documents\Development\ 【entity-Unity¦canonical_name=Unity】 projects\StealthHeist
 
 ## Team Ownership
-Ghusharib: Integrator. Only he edits Main. 【entity-unity¦canonical_name=Unity】 and menu scenes, except Level 2 Lite geometry in Phase 3. Owns World and UI folders, Scenes. Owns integration, Build Profiles, APK builds.
-Hadia: Owns Player folder, Prefabs/Player, Animations/Player. Tests in PlayerTest only.
-Maham: Owns AI folder, Prefabs/Guards, Animations/Guards. Tests in AITest only.
-All work independently. Phase based, no day counting.
+
+The Phase 2–3 integration notes record the playable PC baseline. Phases 4–5 cover museum polish, Android testing, and release.
+
+| Owner | Current ownership |
+| :--- | :--- |
+| Hadia | Player, camera, pickups, HUD and mobile input, menu and scene flow, shared scene integration, Reception and Gallery art in both levels, and the final viva document. |
+| Maham | Guards, cameras, doors, sensors, and stealth balance, Security and Vault art in both levels, Android builds, device performance, and build notes. |
 
 ### Main Only Workflow
-All work on main. No feature branches.
-Pull before start, pull before push, push same day, owned folders only, never git add . blindly.
-Morning: git checkout main, git pull --rebase origin main, git lfs pull, git status clean.
-If push rejected: git pull --rebase origin main then git push origin main. Never git push --force.
-If conflict in .cs: fix, add that file, git rebase --continue.
-If conflict in . 【entity-unity¦canonical_name=Unity】: stop, git rebase --abort, notify Ghusharib. Only Ghusharib resolves scene conflicts.
-If you see Main. 【entity-unity¦canonical_name=Unity】 changed and you are not Ghusharib, do not push it. Revert with git checkout -- Assets/Scenes/Main.【entity-unity¦canonical_name=Unity】.
-Integration: Ghusharib drags and wires only. Hadia and Maham test in Main after integration and report in own area.
+
+- Pull before editing and before pushing. Use Git LFS for tracked large assets. Stage only the files included in your change.
+- Hadia coordinates edits to shared scenes, including Main, Level2, and the menus. Maham can edit an agreed scene or section during a reserved window. Use prefabs and materials for handoffs and avoid editing the same scene at the same time.
+- Hadia owns World, UI, and Player changes and can use WorldTest and PlayerTest. Maham owns AI and Android Build Profiles and can use AITest. Coordinate changes to the shared gameplay contracts before pushing.
+- If a scene rebase conflicts, stop and coordinate with Hadia before resolving it. Preserve both edits and verify the merged scene in Unity. Both owners test the integrated game.
 
 ### Ground Rules
-Do not edit original ProBuilder walls. Use filler cubes. ProBuilder Scale must stay (1,1,1).
-Do not create DetectionManager or ObjectiveManager in World for others. File first in owner folder, GameObject second in Hierarchy.
-Cinemachine mandatory. CameraFollow temporary only.
-No new feature after Phase 3 gate. Phase 4 and Phase 5 are playtest, tune, fix, docs.
 
-### AI Assisted Work - Still To Be Done, Not Skipped
-AI does first draft for: coding, MD files, diagrams, summaries, guides, build notes, bug fix suggestions.
-Human still must do: prompt, review, correct, test in Unity, present in viva.
-AI assisted tasks are in Phase Plan below and in Viva. They are not skipped. They are light work compared to manual Unity work, but they must be delivered.
-List of AI assisted to-be-done items, all required:
-Coding for 21 scripts, AI drafts, human tests in Unity.
-VIVA.md, AI drafts sections, human reviews, Ghusharib merges.
-FSM diagram, AI drafts, Maham reviews and corrects.
-Scene flow diagram, AI drafts, Ghusharib reviews and corrects.
-1-page summary per person, AI drafts, each reviews own.
-Build notes for APK v1 and v2, AI drafts, builder reviews.
-Guide for ProBuilder, AI drafts steps, Ghusharib delivers 30 min guide to Maham, Maham builds Level 2.
-Bug fix drafts, AI suggests, human tests fix in owned test scene.
+- Keep the current two-level museum. Phase 4 includes visual and audio polish, mobile usability fixes, and stealth tuning. Keep pickup, exit, and interaction routes intact.
+- Use material changes, prefab additions, or filler geometry as appropriate. Preserve the original ProBuilder collision shell and keep ProBuilder scale at (1, 1, 1).
+- Use Cinemachine for the player camera. Keep one active DetectionManager and one active ObjectiveManager per level, with scripts in their owners’ folders.
 
-## Qualitative Equality - Manual Plus AI Assisted, Both Counted
-### Principle
-Scripts are AI written. Script count alone does not prove equality.
-Equality is measured by: manual Unity work (heavy) plus AI assisted work (light, prompt plus review plus present). Both must be done.
-A manual task is real if you must do it in Unity Inspector, Hierarchy, Scene view, or on phone. An AI task is real if you must prompt, review, correct, and present it. Neither type is skipped.
+### Contributions Through Phase 3
 
-### Ranking - Whole Game, Manual Plus AI
-Rank 1: Ghusharib. Broadest plus continuous. Level 1 from scratch, full UI and flow, HUD, GameManager placement, integration at every gate, Build Profiles, APK builds. Touches every scene.
-Rank 2: Hadia. Two heavy Unity systems: Cinemachine plus Timeline. Plus player feel tuning, exit glow, prop placement, cover validation, mobile joystick wiring, bake.
-Rank 3: Maham in original plan. Hardest single system: FSM plus vision plus detection. But fewer polish pieces in original plan. No Cinemachine, no Timeline, Level 2 is reuse.
-Hardest single system is Maham AI. Heaviest total is Ghusharib, because of breadth plus integration.
-
-### Sunk Work - Counted
-Ghusharib, sunk, highest:
-Level 1 geometry: Entry, Corridor, Main Hall, Vault. Corridor gap fix with Floor_Corridor and Ceiling_Corridor. Vault doorway fix with Wall_Filler_Left and Wall_Filler_Right at Z -80, original walls untouched, 12 units to 4 units. GameManager placement in MainMenu only, duplicate in Main deleted. HUD Canvas placement plus UIManager wiring, detection bar width method. Build Profiles set: 0 MainMenu, 1 Main, 2 GameOver, 3 MissionComplete, 4 Level2. Level2 placeholder. Integration of Eve into Main. Commit 762e911, branch merged and deleted, upstream origin/main, status clean.
-Hadia, sunk, medium, DONE:
-Eve prefab placement. Mixamo import, Humanoid rig, Animator Idle, Walk, Sneak. PlayerController walk plus crouch placement and test. PlayerAnimation, PlayerInteraction, PlayerHealth placement. PlayerTest with dummy corridor and cube. CameraFollow placement, temporary.
-Hadia Phase 1 is DONE, not IN PROGRESS.
-Hadia remaining fix, manual test in PlayerTest only: Space = Jump, Shift = Sprint, C or Ctrl = Crouch, restore CharacterController height to 1.8 on uncrouch. Crouch currently stuck.
-Maham, sunk, lowest:
-Nothing pushed yet. DetectionManager, GuardFSM, GuardVision, GuardPatrol, guard prefab, AITest still pending. AITest GlobalVolume missing.
-Museum asset, pending Phase 3: Assets/Models/Museum/aiprintgen_Museum Gallery Interior FBX, higher resolution, not yet in Main. Phase 3 Main Hall visuals only, keep old ProBuilder colliders with Mesh Renderer off.
-
-### Fix - Remaining Must Be Unequal To Make Total Equal
-Because Ghusharib sunk is highest, his remaining manual must be smallest. Maham sunk is lowest, her remaining manual must be largest. AI assisted docs are distributed equally: each has 1 summary, 1 diagram or build notes set, 7 bugs to fix with AI help.
-Each person ends with 1 of each manual bucket plus 1 of each AI bucket: 1 level piece, 1 prefab plus wiring piece, 1 camera or visual system, 1 lighting or baking piece, 1 particle or audio placement piece, 1 UI or mobile piece, 1 build plus phone test piece, plus 1 summary, 1 diagram or notes set, 7 bugs fixed with AI help.
-
-Transfers off Ghusharib, manual:
-Mobile joystick wiring: Hadia. Ghusharib keeps only Pause button wiring.
-Post-processing tuning plus occlusion: Maham.
-Level 1 final bake: Hadia.
-Alarm glow Shader Graph: Maham, not Ghusharib. Ghusharib keeps HUD only.
-Ambient audio placement: Maham. Hadia keeps footsteps only.
-APK v1 build plus phone test: Maham. Ghusharib builds only APK v2.
-Level 2 props integration: Hadia. Level 2 guards integration: Maham. Ghusharib integrates Main only.
-
-AI assisted transfers, to keep AI work equal:
-Guide: Ghusharib delivers 30 min ProBuilder guide to Maham, AI drafts steps, Ghusharib reviews. This is counted, not filler, and is Ghusharib AI assisted task.
-Build notes: Maham writes APK v1 notes, Ghusharib writes APK v2 notes, AI drafts, each reviews own. Equal.
-Diagrams: Maham FSM diagram, Ghusharib scene flow diagram, AI drafts, each reviews own. Hadia has Timeline plus Cinemachine diagrams as part of Timeline work, equal.
-Summaries: Each writes 1-page summary, AI drafts, each reviews own. Equal.
-Bugs: Each fixes 7 bugs in own area with AI help, human tests fix in Unity. Equal count, type differs, balanced by other transfers.
-
-Final totals:
-Ghusharib: Sunk High, Remaining Manual Low, AI docs: guide plus VIVA merge plus scene flow diagram plus APK v2 notes plus 7 bugs, Total Equal.
-Hadia: Sunk Medium, Remaining Manual High, AI docs: 1-page summary plus Timeline notes plus 7 bugs, Total Equal.
-Maham: Sunk Low, Remaining Manual Highest, AI docs: 1-page summary plus FSM diagram plus APK v1 notes plus 7 bugs, Total Equal.
-
-### Buckets Table - Total, Manual Plus AI
-| Bucket | Ghusharib | Hadia | Maham |
-| :--- | :--- | :--- | :--- |
-| Level piece, manual | Level 1 geometry, sunk | Prop placement plus cover validation | Level 2 Lite geometry |
-| Prefab plus wiring, manual | HUD plus Pause plus integration | Pickup plus ObjectiveManager plus joystick | Guard plus waypoints plus doors plus cameras plus detection |
-| Camera or visual, manual | HUD Canvas plus detection bar visual | Cinemachine plus Timeline plus exit glow | SecurityCamera placement plus alarm glow |
-| Lighting or baking, manual | Test bake, sunk | Level 1 final bake | Level 2 bake plus post-processing plus occlusion |
-| Particle or audio, manual | UI clicks placement | DustMotes plus FootstepFX plus footsteps audio | Alarm sparks plus alarm plus ambient audio |
-| UI or mobile, manual | HUD plus Pause plus GameOver plus MissionComplete wiring | Mobile joystick wiring | Detection to HUD wiring |
-| Build plus phone test, manual | APK v2 plus phone test | Phone test | APK v1 plus phone test |
-| Summary, AI assisted | 1-page summary, AI drafts, Ghusharib reviews | 1-page summary, AI drafts, Hadia reviews | 1-page summary, AI drafts, Maham reviews |
-| Diagram or notes, AI assisted | Scene flow diagram plus APK v2 notes plus VIVA merge | Timeline notes plus build notes for Timeline | FSM diagram plus APK v1 notes |
-| Bugs, AI assisted | 7 bugs in World/UI, AI suggests, Ghusharib tests | 7 bugs in Player, AI suggests, Hadia tests | 7 bugs in AI, AI suggests, Maham tests |
-| Guide, AI assisted | Delivers 30 min ProBuilder guide to Maham, AI drafts steps | Receives guide, builds props | Receives guide, builds Level 2 |
+- **Ghusharib** built the Level 1 shell, fixed the corridor gap and Vault doorway, set up Build Profiles, integrated both levels and prefabs, and completed the HUD, menus, game flow, and desktop regression work. The release baseline includes sprint animation, an upright camera, changes to room layouts and security, objective guidance, hands-up capture, Game Over, and same-level retry. The ProBuilder walkthrough and Phase 2–3 checks are recorded below.
+- **Hadia** supplied the Eve prefab, player movement and animation foundations, and work on player controls, pickups, Cinemachine, and Timeline. Her release responsibilities are listed in Phases 4–5.
+- **Maham** owns the guard, detection, and surveillance systems. Her release responsibilities are listed in Phases 4–5.
 
 ## Architecture - Scenes, Flow, Persistence
 ### Scene List
@@ -149,13 +73,13 @@ Maham: Sunk Low, Remaining Manual Highest, AI docs: 1-page summary plus FSM diag
 | GameOver. unity | Mission Failed, Restart, Menu | 2 |
 | MissionComplete.unity | Mission Complete, Next Level, Replay, Menu | 3 |
 | Level2.unity | Level 2 Lite | 4 |
-| PauseMenu.unity | Overlay, not in build list | Not in build list |
+| PauseMenu.unity | Standalone reference scene. The playable overlays are in Main and Level2. | Excluded |
 Test scenes WorldTest, PlayerTest, AITest are dev only, never in Build Profiles.
 Level 2 grew from the Phase 1 placeholder into a playable level with its own layout and patrol difficulty.
 Pause is an overlay in Main and Level 2, with Resume, Restart, Quit to Menu, and Mute.
 
 ### Scene Flow
-MainMenu to Start to Main. Main to Pause to PauseMenu overlay. Pause to Resume to Main. Pause to Quit to MainMenu. Main to Caught to GameOver. GameOver to Restart to Main. GameOver to Menu to MainMenu. Main to All objectives plus exit to MissionComplete. MissionComplete to Next to Level2. MissionComplete to Replay to Main. MissionComplete to Menu to MainMenu. Level2 to Caught to GameOver. Level2 to All objectives plus exit to MissionComplete.
+Main Menu opens Level 1. Extraction in either level opens Mission Complete. Its Next Level button appears after Level 1 and opens Level 2. Replay restarts the completed level. Capture opens Game Over, where Retry restarts the current level. Each gameplay scene has its own pause overlay. Pause, Game Over, and Mission Complete can return to Main Menu.
 
 ### Persistence
 GameManager: DontDestroyOnLoad singleton, survives scene changes, final location MainMenu only. Duplicate in Main deleted.
@@ -172,7 +96,7 @@ Phase 2 full: DetectionManager, ObjectiveManager, UIManager, Player prefab, Guar
 GameManager final location is MainMenu.
 
 ### Test Scene Rules
-WorldTest: Ghusharib only. Level shell plus UIManager.
+WorldTest: Hadia for release integration. Level shell plus UIManager.
 PlayerTest: Hadia only. Player plus dummy corridor plus dummy Interactable cube.
 AITest: Maham only. Guard plus 3 to 4 PatrolWaypoints plus dummy player capsule plus Security Camera.
 Owner may temporarily place another owner prefab for solo check, must remove before pushing.
@@ -192,7 +116,7 @@ Summary: Entry Z 0, Corridor Z -30, Main Hall Z -60, Vault Z -90.
 ### Player Specification
 Walk 3, Sneak crouch 1.5, Gravity -19.62.
 CharacterController: Height 1.8, Radius 0.4, Skin Width 0.08.
-Camera: MANDATORY Cinemachine. Phase 1 temporary CameraFollow Offset (0, 3.5, 6), Height 3.5, Distance 6, Smooth 5. Final: CinemachineCamera, Third Person Follow, Distance 4.5, Vertical Arm 2.5, Shoulder Offset (0.5, 0.2, 0). Hadia owns setup, Ghusharib deletes CameraFollow in same integration commit.
+Camera: MANDATORY Cinemachine. Phase 1 temporary CameraFollow Offset (0, 3.5, 6), Height 3.5, Distance 6, Smooth 5. Final: CinemachineCamera, Third Person Follow, Distance 4.5, Vertical Arm 2.5, Shoulder Offset (0.5, 0.2, 0). Hadia owns the release camera. Cinemachine has replaced CameraFollow.
 Interaction distance 2.5, Layer Interactable.
 Health 100, Guard touch damage 25, plus suspicion spike 30.
 PC testing: Space = Jump, Left Shift = Sprint, C or Ctrl = Crouch. Shift must NOT be both sprint and crouch.
@@ -209,7 +133,7 @@ Guard sees player: AddSuspicion 25 per second.
 Camera sees player: AddSuspicion 8 per second.
 No one sees player: ReduceSuspicion 5 per second.
 Guard hearing: Sprint within 6m, AddSuspicion 10 per second, only if player not crouching and moving.
-Suspicion 0 to 49: Patrol, bar green to yellow. 50 to 99: Suspicious, bar orange, alarm light glows. 100: OnPlayerCaught, GameOver after 1.5 sec.
+Suspicion 0 to 49: Patrol, bar green to yellow. 50 to 99: Suspicious, bar orange, alarm light glows. At 100 suspicion, Eve surrenders and Game Over opens after 1.75 seconds.
 
 ### Door And Objective Specification
 Objectives: 3 Pickups, IDs: Key1, Artifact, Document. Each Trigger collider, rotation 45 deg per sec, emissive material.
@@ -228,10 +152,10 @@ Joystick: Left half, dynamic origin where finger touches, sets MobileInput.Horiz
 Crouch: Toggle button, sets MobileInput.CrouchHeld, button dark when active.
 Interact: Tap button, sets MobileInput.InteractPressed true for one frame, then ResetFrame.
 Throw: Tap button in Phase 3, spawns coin 5m ahead.
-Pause: Tap button, calls GameManager.PauseGame.
+Pause: Tap the button to call PauseMenuController.Pause.
 
 ### Audio Specification - Placement Only, AI Suggests Clips, Human Places
-UI clicks: Ghusharib, 0.2 sec, volume 0.8, place AudioSource, test click.
+UI clicks: Hadia verifies menu and HUD feedback on phone. Existing reference values are 0.2 sec and volume 0.8.
 Footsteps: Hadia, walk interval 0.5, sneak interval 0.9, volume 0.5 walk, 0.3 sneak, place AudioSource, test walk and sneak.
 Ambient: Maham, loop, museum night, volume 0.3, place AudioSource, test loop.
 Alarm: Maham, loop when suspicion 50 or more, volume 0.6, stop when below 20, place AudioSource, test.
@@ -298,7 +222,7 @@ Menu buttons wire to scene controllers, which call GameManager. Manual wiring in
 3. Clone: git clone https://github.com/ghusharibdev/StealthHeist.git, cd StealthHeist, git lfs pull.
 4. Open 【entity-Unity Hub¦canonical_name=Unity】, Add project from disk, select StealthHeist, Open. Wait Library 3 to 5 minutes.
 5. Verify: Scenes MainMenu, Main, GameOver, MissionComplete, Level2, PauseMenu, WorldTest, PlayerTest, AITest. Scripts World, UI, Player, AI. Animations Player and Guards. Prefabs Player and Guards. Console no red errors.
-6. Open owned test scene: Hadia PlayerTest, Maham AITest, Ghusharib WorldTest plus menu scenes.
+6. Open the relevant test scene. Hadia uses PlayerTest, WorldTest and the menu scenes. Maham uses AITest.
 Troubleshooting: Repo not found = invite not accepted. git-lfs not found = install Git LFS. Pink materials = wait compile, else change shader to URP/Lit. TMP missing = Window, TextMeshPro, Import TMP Essential Resources.
 
 ## URP, Lighting And Post Processing - Manual Only
@@ -307,7 +231,7 @@ Right-click Project, Create, Material. Shader, Universal Render Pipeline/Lit. Ad
 ### Adding Lights - Manual
 Right-click Hierarchy, Light, Spot Light. Mode: Baked for static, Realtime for moving only. Limit: Max 2 Realtime lights per scene in Main and Level2. All other lights Baked. Dark museum: Lighting, Environment, Source = Color, pick dark grey.
 ### Post Processing - Manual
-Right-click Hierarchy, Volume, Global Volume. Profile, New, save into Assets/Settings. Add Override, Bloom, Vignette, Color Adjustments. Mobile values: Bloom 0.25, Vignette 0.35, Smoothness 0.4, Contrast 10, Saturation 10. Add Global Volume to every scene. Do not use HDR on mobile if frame rate drops. Owner after transfer: Maham.
+Right-click Hierarchy, Volume, Global Volume. Profile, New, save into Assets/Settings. Add Override, Bloom, Vignette, Color Adjustments. Mobile values: Bloom 0.25, Vignette 0.35, Smoothness 0.4, Contrast 10, Saturation 10. Add Global Volume to every scene. Do not use HDR on mobile if frame rate drops. Maham maintains the mobile post-processing settings.
 ### Lightmap Baking - Manual
 Static objects: Contribute GI checked, Static ticked. Lights: Mode = Baked. Window, Rendering, Lighting, Generate Lighting. In 6.6, use Unity Compute Light Baker in Project Settings, Graphics, or Progressive baker. Pick one baker, do not mix mid project. Bake time 1 to 5 minutes. Do not close Unity. Owner Level 1 final bake: Hadia. Owner Level 2 bake: Maham.
 ### Pink Materials
@@ -318,11 +242,11 @@ File, Build Profiles, add scenes in exact order:
 Index 0 MainMenu, 1 Main, 2 GameOver, 3 MissionComplete, 4 Level2.
 Do NOT add PauseMenu, WorldTest, PlayerTest, AITest.
 Check before every APK: Platform Android, Texture Compression ASTC, Scripting Backend IL2CPP, ARM64, Min API 26, Target API Automatic, Orientation Landscape Left, Active Input Handling Both.
-Build equality: Maham builds APK v1 and tests on phone, writes APK v1 build notes with AI draft, reviews own. Ghusharib builds APK v2 and tests on phone, writes APK v2 build notes with AI draft, reviews own. Hadia tests APK on own phone. Building is manual work, testing on phone is manual work. Build notes are AI assisted, still to be done, not skipped.
+Maham owns APK v1, APK v2, Build Profiles, signing and build notes. Hadia verifies scene order and mobile flow before the final build. Both install the same final APK on their own physical Android phone and record their results.
 
-## Script Specifications - Code Is AI, Placement And Testing Is Manual, Still To Be Done
-All scripts use exact method names below. Null-check every singleton. Cache references in Awake or Start. No Find or GetComponent in Update. Manual work is: drag script onto GameObject, assign serialized fields in Inspector, wire UnityEvents, test in Play, tune values in Inspector. AI drafts code, human tests it. Coding is still a to-be-done item, AI assisted, not skipped.
-### Ghusharib - 7 Scripts, AI Drafted, Human Tests
+## Script Specifications and Integration Reference
+These specifications are a reference for existing scripts and follow-up fixes. Preserve the shared interfaces, cache references outside Update, and validate Inspector wiring and UnityEvents in Play Mode. Hadia owns release fixes for World, UI, and Player. Maham owns AI.
+### World and UI Scripts
 GameManager.cs: Assets/Scripts/World/GameManager.cs. Singleton, DontDestroyOnLoad, isGamePaused, isMissionOver. Methods: OnPlayerCaught, OnMissionComplete, LoadMainMenu, LoadLevel, RestartCurrentLevel, PauseGame, ResumeGame, LoadGameOver private.
 MobileInput.cs: Assets/Scripts/World/MobileInput.cs. Static, Horizontal, Vertical, CrouchHeld, InteractPressed, UseTouch, ResetFrame.
 UIManager.cs: Assets/Scripts/UI/UIManager.cs. Canvas version, UpdateDetectionBar width, UpdateObjectiveText, ShowMissionComplete, ShowMissionFailed.
@@ -338,7 +262,7 @@ PlayerHealth.cs: health 100, TakeDamage, OnPlayerCaught.
 ObjectiveManager.cs: Final in Assets/Scripts/Player/ObjectiveManager.cs, collectedObjectives, total 3, OnAllCollected, OnCollected, Collect id.
 PlayerFootsteps.cs: walkSource, sneakSource, stepInterval 0.5, sneakInterval 0.9.
 Pickup.cs: objectiveId, OnCollected, rotationSpeed 45, OnTriggerEnter, rotate in Update.
-Cinemachine Setup, MANDATORY: Hadia owns. Main Camera with CinemachineBrain, GameObject with CinemachineCamera, Follow Player, LookAt Player head, Third Person Follow, Shoulder Offset (0.5, 0.2, 0), Distance 4.5, Vertical Arm 2.5. Test: follows behind, does not clip walls. Ghusharib deletes CameraFollow in same integration commit.
+Cinemachine Setup, MANDATORY: Hadia owns. Main Camera with CinemachineBrain, CinemachineCamera follows Eve. Verify the camera stays upright at spawn, when orbiting, and through doorways.
 ### Maham - 7 Scripts, AI Drafted, Human Tests
 GuardFSM.cs: Patrol, Suspicious, Chase, Search, Return, canSeePlayer, OnPlayerSpotted, read DetectionManager suspicion, no own float.
 GuardVision.cs: viewRadius 15, viewAngle 60, obstacleMask, canSeePlayer, OnPlayerDetected, OverlapSphere, Angle, raycast, crouch multipliers 0.6 and 0.8.
@@ -349,7 +273,7 @@ DetectionManager.cs: Singleton, suspicion 0 to 100, OnSuspicionChanged, AddSuspi
 SecurityCamera.cs: rotationAngle 60, rotationSpeed 30, viewDistance 12, obstacleMask, detectionRate 8, OnPlayerDetected, rotate Y, raycast.
 
 ## Asset Sources - Manual Import And Place, AI Suggests, Human Places
-### Ghusharib
+### Ghusharib’s Original Asset References
 Museum Gallery Interior, aiprintgen.com, Level 1 placeholder, Phase 3 Main Hall visuals only, keep old colliders.
 【entity-POLYGON¦canonical_name=POLYGON】 Starter Pack, 【entity-Unity Asset Store¦canonical_name=Unity】, placeholder props.
 Cartoon FX Remaster Free, 【entity-Unity Asset Store¦canonical_name=Unity】, alarm sparks, dust.
@@ -372,18 +296,19 @@ Freesound.org, alarm plus ambient audio.
 Mixamo: Sign in free 【entity-Adobe¦canonical_name=Adobe】 account, Download FBX for 【entity-Unity¦canonical_name=Unity】, Enable In Place for animations. Each owns importing and placing own assets.
 
 ### Museum Asset Reality
-Path: Assets/Models/Museum/aiprintgen_Museum Gallery Interior 【entity-Unity¦canonical_name=Unity】 3D Asset for Game Levels.fbx. Higher resolution, not yet in Main. Phase 3 Main Hall visuals only, keep old ProBuilder colliders with Mesh Renderer off.
+The imported Museum Gallery Interior model is used as a visual exhibit. The ProBuilder shell supplies collision. See Phase 4 for the new artwork, surface materials, and licensing assignments.
 
-## Phase Plan - Manual Plus AI Assisted, Both To Be Done, None Skipped
-Remaining task counts are intentionally unequal for manual work, to make total equal after sunk work. AI assisted docs are equal: each has 1 summary, 1 diagram or notes set, 7 bugs.
+## Phase Plan
+
+Phases 1–3 record the original milestones and PC integration. Phases 4–5 contain the active assignments for Hadia and Maham.
 
 ### Phase 1, Core, Gate 1 - Manual Plus AI Coding
 | Owner | Manual Plus AI Tasks | Status |
 | :--- | :--- | :--- |
 | Ghusharib | Build Profiles setup, Level 1 geometry, corridor fix, GameManager placement plus AI code test, HUD Canvas placement plus AI code test, Level2 placeholder, integration of Eve | DONE, commit 762e911 |
 | Hadia | Player prefab placement, Mixamo import plus rig, Animator setup Idle Walk Sneak, PlayerTest setup, AI code test | DONE |
-| Maham | Guard prefab placement, Mixamo import plus rig, Animator setup Idle Walk Run, AITest setup with waypoints plus dummy capsule plus camera, AI code test | PENDING |
-Gate 1 for Ghusharib PASSED: Main walkable, managers attached, Build Profiles set. Gate 1 for full team PENDING: Player moves, guard patrols, suspicion rises, HUD updates in Main. That will be Gate 2.
+| Maham | Guard prefab placement, Mixamo import plus rig, Animator setup Idle Walk Run, AITest setup with waypoints plus dummy capsule plus camera, AI code test | Guard patrol and detection verified in the integrated PC baseline. Release tuning is in Phase 4. |
+The original gate covered a walkable Main scene, manager and Build Profile setup, player movement, patrols, detection, and HUD updates. See the Phase 2–3 notes for the integrated Play Mode results.
 
 ### Phase 2, Vertical Slice, Gate 2 - Manual Plus AI
 | Owner | Manual Plus AI Tasks | Done When |
@@ -399,7 +324,7 @@ Gate 2 test: Sneak, collect, open door, reach exit, caught, pause, restart, all 
 | Ghusharib | Integrate Level 2 prefabs into Main, test Main plus Level 2 flow, Guide Maham 30 min on ProBuilder, AI drafts guide steps, Ghusharib reviews and delivers, Build notes for integration, AI drafts, Ghusharib reviews | Guide done, integration done, notes done |
 | Hadia | Mobile joystick wiring in HUD, Timeline cutscene setup for MissionComplete, Exit glow Shader Graph creation, Distraction coin placement plus test, Level 1 final bake, AI code test | Timeline plays, exit glows after 3, throw works, bake done |
 | Maham | Level 2 Lite geometry ProBuilder, Level 2 bake, Alarm glow Shader Graph creation, SoundAlert test, Post-processing tuning plus occlusion, Alarm plus ambient audio placement, Alarm sparks placement, AI code test | Level 2 plays, alarm glows, hearing works, post done |
-Gate 3 test: Game playable on Android phone, Level 2 loads and completes. Each tests on own phone. No video.
+Gate 3 PC integration passed. Android build and phone validation continue in Phase 4.
 
 ### Phase 2–3 integration and build notes
 
@@ -436,7 +361,7 @@ Use Unity 6000.6.2f1. The build scene order is Main Menu, Main, Game Over, Missi
 
 Automated Play Mode checks passed the full pickup-to-exit flow on both levels, including lock and unlock behavior, HUD changes, pause, cover occlusion, detection decay, Game Over, retry, and the Mission Complete Timeline. Both lightmap and occlusion bakes completed. Room regression checks also cover the upright camera at spawn, orbit, and doorway crossings, the console override, and a side-aisle bypass around the Vault sensor.
 
-**Android status** — Touch controls are implemented. An APK and physical-phone results are still pending. The current integration machine has no Unity 6000.6.2f1 Android Build Support module installed and no phone connected through ADB. Maham can make APK v1 on a machine with that editor, Android Build Support, SDK, NDK, and OpenJDK. Switch the build target to Android, retain the five enabled scenes, and verify IL2CPP, ARM64, minimum API 26, Landscape Left, and Active Input Handling set to Both. [Unity Android setup](https://docs.unity.com/en-us/engine/6000.0/manual/platform-specific/android/getting-started/sdksetup)
+**Android status** — Touch controls are implemented. An APK and physical-phone results are still pending. See Phase 4 for the build and test procedure.
 
 #### ProBuilder walkthrough for Maham
 
@@ -445,57 +370,87 @@ Automated Play Mode checks passed the full pickup-to-exit flow on both levels, i
 3. **Minutes 15–23.** Check collider coverage and playtest sight lines. Crouch behind a crate, then step into a clear lane. Watch the suspicion bar and confirm a guard can patrol without stopping against cover.
 4. **Minutes 23–30.** Review which objects contribute to baked lighting and occlusion. Run the bake after static geometry changes. Play from Main Menu and verify pickups, Vault, Exit, and the Next Level transition before handing back changes.
 
-### Phase 4, Android Playtest and Release Readiness
+### Phase 4, Museum Polish and Android Playability
 
-Ghusharib’s core game and scene integration are complete for the PC milestone. The remaining work starts with APK v1 and focuses on phone testing and fixes. The Phase 5 viva work below still applies.
+Use Unity `6000.6.2f1`. Pull `main` and run `git lfs pull` before opening the project. Start a baseline run from `Assets/Scenes/MainMenu.unity`. Use `Main.unity` for Level 1 and `Level2.unity` for Level 2. Test existing behavior before editing so you can isolate regressions.
 
-| Owner | Next work | Done when |
-| :--- | :--- | :--- |
-| Maham | Build and install APK v1. Record its commit, phone model, OS, and build settings. Use both levels to tune the five patrols, camera sweeps, detection, door navigation, and capture. Record sustained frame rate and problem rooms, especially the Gallery and Vault. Profile AI, lighting, or effects if there are slowdowns. Fix and retest AI issues. | APK v1 boots on a real phone and both levels feel fair with touch controls. Guards respect cover and doors, the capture sequence ends in Game Over, and performance findings are recorded. |
-| Hadia | Use APK v1 to complete both levels entirely by touch. Check simultaneous joystick movement and camera orbit, crouch, interact, and coin throw. Check the objective arrow, pickups, camera clearance, and surrender animation on a smaller or notched screen. Check that controls recover after pause and after switching away from the game. Sprint and jump are keyboard-only today. Verify that the touch route remains playable in chases and at every obstacle, and fix any input or camera blockers. | Both levels and retries work with touch alone, buttons are reachable, movement does not stick, and the camera and animations stay readable on the test phone. |
-| Ghusharib | Integrate the verified fixes and review the HUD safe area, Pause, Game Over, restart, and level transitions on-device. Build APK v2 from the agreed commit after v1 blockers are resolved. Retest and record the final build and results. | The final APK installs and completes the release checklist on both test phones. |
+Start with APK v1 and a baseline playtest. Fix gameplay blockers and polish the rooms, then check lighting, navigation, and performance. Finish with APK v2 and final device tests. Coordinate edits to both gameplay scenes and commit the room changes with their materials, prefabs, `.meta` files, and updated bake assets.
 
-Keep the existing Phase 4 bug-fix records for each owner.
+#### Hadia — Reception, Gallery, and Museum Artwork
 
-**Android release check** — Install the same final APK on two physical Android phones. On each, play Main Menu → Level 1 → Level 2 → Mission Complete using touch. Also let a guard catch Eve, confirm hands-up → Game Over → Retry, and verify Pause → Resume and Quit to Menu. Record phone model, OS, build commit, results, and performance issues. Sign off when there are no crashes, softlocks, or touch blockers.
+1. **Plan the room pass.** Search the Hierarchy for `Reception Furnishings`, `Security Desk`, `Gallery Exhibits and Archive`, and `Gallery Cover`. In Reception, add a visitor directory, exhibit notices, and wall trim around the existing desk. Keep Eve’s spawn cover and both approaches to Security. In Gallery, place framed paintings and plaques near the existing stone and metal exhibits. Use different featured works on Level 2’s `East Exhibit Divider` and `West Exhibit Divider`. Keep the archive desk, the documents pickup, and at least one covered approach readable in play.
+2. **Make a reusable painting prefab.** Import an original or licensed image as a Default texture with sRGB enabled and mipmaps on. Start with a 512- or 1024-pixel maximum size and inspect it from Eve’s camera on a phone. Create a quad with the image’s aspect ratio, assign a URP material with the artwork in its Base Map, and build the frame from thin cubes or a lightweight mesh. Remove colliders from the decorative quad and trim. Make a prefab under `Assets/Prefabs/Museum`, place it slightly in front of the wall to avoid flicker, and make material variants for additional paintings. Add a short TextMeshPro plaque where the player can approach it safely. Record the artwork title, creator, item URL, and license. The Met’s Open Access pages mark eligible images with an OA icon. [The Met Open Access](https://www.metmuseum.org/hubs/open-access)
+3. **Paint the walls and tile the floors.** Create room-specific materials in `Assets/Materials` using `Universal Render Pipeline/Lit`. Put the tile image with visible grout in Base Map, set its texture Wrap Mode to Repeat, and adjust Tiling until the tile scale looks consistent from the camera. If the texture set includes a normal map, import it as Normal Map and start with a subtle strength. Assign the finish to `Floor_Entry` or `Floor_Main` through the renderer or ProBuilder material assignment. Use a matte material for the walls and add simple baseboards where they do not intrude into doorways. Check both levels for texture seams, flicker, and low-contrast door prompts. [Unity URP material reference](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/built-in/shaders-in-universalrp/reference/lit-shader)
+4. **Place furniture and lighting.** Reuse current display stands and crates first. Add simple BoxColliders to solid plinths and large display cases. Match the layer of an existing cover prop so guard sight and the camera can respect it. Use baked accent lighting to highlight exhibits and route signs, and keep the palette dark enough to feel like a closed museum. Check visibility from Eve’s camera while standing and crouching.
 
-### Phase 5, Viva Plus Ship - Manual Plus AI Docs, Still To Be Done
-| Owner | Manual Plus AI Tasks | Done When |
-| :--- | :--- | :--- |
-| Ghusharib | Final APK v2 build plus phone test if not done, Live demo in Unity: show Pause plus flow, 1-page summary, AI drafts, Ghusharib reviews, Scene flow diagram, AI drafts, Ghusharib reviews and corrects, Merge VIVA.md, AI helps merge, Ghusharib reviews and merges | Ready to demo live, docs done, merge done |
-| Hadia | Live demo in Unity: show player plus Cinemachine plus Timeline, change walk speed, crouch speed, Cinemachine distance in Inspector and explain, 1-page summary, AI drafts, Hadia reviews | Ready to demo live, docs done |
-| Maham | Live demo in Unity: show guard plus vision plus Level 2, change vision radius 15 to 20 in Inspector and explain, 1-page summary, AI drafts, Maham reviews, FSM diagram, AI drafts, Maham reviews and corrects | Ready to demo live, docs done |
-Gate 5 test: Dry run viva, each changes one value in Inspector and explains result, plus docs reviewed. No video. Docs are AI assisted but still to be done, not skipped.
+#### Hadia — Touch Controls, HUD, Camera, and Scene Flow
+
+1. **Work in the Canvas already in the game.** In both scenes inspect `HUD_Canvas` → `HUD Safe Area`, `Mobile Joystick Zone`, `Mobile Camera Drag Zone`, and `Mobile Actions`. Use the existing `CanvasSafeArea`, `MobileControls`, and `MobileLookZone` components. Adjust anchors and button sizes within the safe area while keeping the joystick zone on the left and clear space for orbit on the right. Check for oversized raycast areas that intercept taps, especially around the action buttons. Put any first-run control hint near the existing objective message and leave the center of the screen clear.
+2. **Test multitouch and interruptions on APK v1.** Walk with one thumb while orbiting with the other. Use Crouch, Interact, and Throw while walking. Release each finger outside its original zone and test that movement and camera input clear. Open Pause while moving, resume, then background and return. If input sticks, trace pointer ownership in `MobileControls.cs` and `MobileLookZone.cs` and reset their active pointers and `MobileInput` state on focus loss as well as scene changes. Verify each button’s existing Inspector binding after edits. Touch is gated by `Application.isMobilePlatform`, so keyboard and mouse Play Mode checks cover layout and gameplay while a real phone covers the touch path.
+3. **Check chase and obstacle traversal.** Attempt the full release route without Shift or Space. Prefer reachable cover and clear bypasses where those solve a blocker. If touch needs sprint, feed a held button into the existing `MobileInput` and `PlayerController` sprint path so it uses the same run animation and noise behavior. Release it on pointer-up, pause, focus loss, and scene changes. Keep crouch, sprint, and stationary hearing behavior consistent.
+4. **Check the guide and camera after moving scenery.** In `Objective Guide` verify the camera reference, the ordered pickups (keycard, documents, artifact), the `Extraction Zone`, and `Objective Route Doorways` in Reception-to-Vault order. Update the marker positions if the doorway route moves. Walk the return route and verify the arrow follows the next doorway back toward Reception. In `Cinemachine Gameplay` keep `UprightGameplayCamera`. Check spawn, tight cover, doorway crossing, and camera recovery near newly placed cases.
+5. **Verify the screens from Main Menu.** Pick up the keycard in Security, documents in Gallery, and artifact in the Vault. Confirm the Vault unlocks on keycard pickup and the exit unlocks only after all three items are collected. Test both `PauseMenu_Canvas` overlays and their Resume, Restart, Quit to Menu, and Mute buttons. Get caught on Level 2 and check Retry stays on Level 2. Complete both levels to verify the Timeline and result buttons. Next Level should appear after Level 1 only.
+
+#### Maham — Security, Vault, and Stealth Tuning
+
+1. **Dress the secure rooms.** Under `Security Control Room`, group equipment racks, screens, and warning labels around the existing `Security Console`. Give `Floor_Corridor` a separate utility tile material. Keep the keycard and the front approach to the console reachable. On Level 2, preserve the mirrored route and the checkpoint camera. Under `Vault Collections`, add metal finish panels, anti-slip floor tiles on `Floor_Vault`, and visual markings around `Vault Floor Sensor`. Keep markings aligned to the trigger and light the `Vault Artifact Display`. Keep both side aisles clear of the sensor. Use thin visual geometry around `Door_Vault` and preserve the hinge, moving door collider, and open swing.
+2. **Verify room interactions.** Check that the `Security Console` is on the existing interaction layer, and check `SecurityOverride` in the Inspector. Its Linked Cameras list should contain the intended room cameras and its Indicator and Offline Material should reflect the offline state. Enter the cameras’ sight, activate the console, then verify those cameras stop adding suspicion and unrelated cameras stay active. At the Vault, compare standing on the sensor, leaving it, and walking each side aisle. Verify the HUD shows the right detection cue and suspicion decays after leaving danger.
+3. **Tune per room before changing the shared guard prefab.** Start in `AITest.unity`, then check the actual instances and checkpoint groups in `Main.unity` and `Level2.unity`. In `GuardVision` adjust one of View Radius, View Angle, or Suspicion Per Second at a time. In `GuardFSM` compare suspicion and chase thresholds and search duration. In `SecurityCamera` check sweep and view angles, rotation speed, and detection rate. Use the selected object’s gizmos to compare the cone against the room. Measure how long a moving player has to react on the same route before and after edits. Verify full-height walls block sight, crouched Eve is protected by intended cover, a coin draws the guard away briefly, and each patrol returns to its route.
+4. **Check capture and audio.** Run past a chasing guard, then repeat with camera or sensor suspicion at its maximum. Eve should stop and surrender, nearby guards should stop, and Game Over should follow. Start the audio pass with `Assets/Audio/Phase` and the scene’s `Museum Room Tone`. Use the existing footstep, alarm, and coin cues. Balance ambience beneath the feedback and check the result on a phone speaker with Mute, Pause, and Retry.
+
+#### Shared — Art Integration and Baking
+
+1. **Integrate one room at a time.** Compare before and after in Game view. Walk every doorway and intended bypass before and after adding solid props. Hadia coordinates shared scene saves. Maham takes an agreed editing window or supplies reusable prefabs and materials for placement. Record new asset sources together with their license and attribution.
+2. **Bake after static layout changes.** Keep the existing lighting settings asset for each scene. Hadia bakes Level 1 lighting and Maham bakes Level 2. In the Lighting window, generate lighting again after changing static meshes or baked lights. Use `Museum Light Probes` to check that Eve and guards stay readable near the new exhibits. If large occluding geometry changes, rebake each affected scene through the Occlusion Culling window and test the gameplay camera through doorways. [Unity Occlusion Culling window](https://docs.unity.com/en-us/engine/6000.6/manual/cameras/occlusion-culling/window)
+3. **Refresh guard paths where colliders move.** Maham opens each affected level, selects `Guard Navigation`, and clicks Bake on the existing NavMesh Surface. The surface uses Physics Colliders, so confirm solid cover is on an included layer and decoration has no accidental collider. Check that the baked path reaches each checkpoint, that guards avoid door collision when a door is closed, and that they can take the intended route when it opens. Save the scene and its updated `GuardNavigation.asset`. [Unity NavMesh Surface reference](https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/NavMeshSurface.html)
+
+#### Maham — Android APK and Performance
+
+1. **Set up the editor.** In Unity Hub add Android Build Support, Android SDK & NDK Tools, and OpenJDK for `6000.6.2f1`. In Unity open File → Build Profiles, add or select the Android profile, and switch to it. Set Export Project and Build App Bundle to Off for a standalone APK. Confirm IL2CPP, ARM64, minimum API 26, Landscape Left, and Active Input Handling Both. Use the scene order in Build Configuration. [Unity Android setup](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/android/getting-started/sdksetup/install-dependencies) · [Unity Android build steps](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/android/building-and-delivering/build-process)
+2. **Build and install APK v1.** Enable USB debugging on your test phone, connect it, accept the debugging prompt, and select it as Run Device. Build and Run, saving the APK under `Builds/Android`. Record the commit, editor version, Android settings, APK filename, and device model. Give Hadia that same APK for baseline tests. If needed, install from the Android SDK with `adb install -r <path-to-apk>`.
+3. **Profile the same route before and after changes.** For a profiling build, use Development Build and Autoconnect Profiler, then Build and Run. In the Unity Profiler compare frame time and memory on the same phone while crossing Reception, panning across the Gallery, approaching the Vault, and retrying. Record spikes and the main contributor. If textures dominate, reduce import sizes or reuse materials. If rendering dominates, start with shadow distance, realtime light count, and expensive effects on the mobile URP settings. Retest the same route after each change. [Unity device profiling](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler/profiling-applications)
+4. **Build the final APK from the agreed commit.** Disable Development Build and Autoconnect Profiler. Keep the application ID and use the same signing key for APK updates. Increment Bundle Version Code and record the version and commit. Keep keys and passwords outside the repository. Share the exact same APK with both testers and record the filename and SHA-256 (PowerShell `Get-FileHash -Algorithm SHA256`) in the build notes.
+
+#### Shared — Final Check on Two Physical Phones
+
+| Check | How to pass |
+| :--- | :--- |
+| Boot and touch | Install the same APK on both phones. Start from Main Menu in landscape. Verify safe areas, two-thumb movement and camera, crouch, interact, throw, and pause. |
+| Both missions | Finish both levels by touch. Verify all three pickups, Vault unlock, objective direction, extraction, the results Timeline, and the Level 1 Next Level button. |
+| Capture and recovery | Deliberately trigger capture. Watch Eve surrender, confirm Game Over, and retry the same level. Try Pause, Resume, Restart, Mute, Quit to Menu, and returning from the Android home screen. |
+| Room and performance | Walk every room, door, and bypass. Check legible signs, tile and wall materials, cover, patrol navigation, camera clearance, audio, and sustained play without blocking stutter. |
+| Evidence | Each tester records phone model, Android version, build commit, pass or fail, and repro steps for any issue. Fix and retest crashes, softlocks, and touch blockers before sign-off. |
+
+### Phase 5, Viva and Release
+
+- **Hadia** draws the scene-flow diagram from Main Menu, through the results and Next Level after Level 1, to the final results after Level 2. Include the in-level pause overlay and the same-level Retry branch. Merge the game overview, artwork credits, player controls, camera, and Timeline explanation into `VIVA.md`. For the live demo, start from Main Menu, show a pickup and its HUD update, then demonstrate Pause and one Cinemachine or player setting.
+- **Maham** adds a diagram for Patrol, Suspicious, Chase, Search, and Return, using the transitions in `GuardFSM.cs`. Include the Android install steps, build settings, APK checksum, and device performance results. In the live demo show line of sight blocked by cover, a coin investigation, the Security Console, and the Level 2 route. Change one Inspector value and explain its effect.
+- **Both** review `VIVA.md` against the final build, confirm the asset credits, and run the live demo from the same release commit.
 
 ## Course Coverage - Manual Systems Plus AI Code
-| Unit | Topic | Covered By Manual Plus AI | Owner |
+This section credits contributions across the project. Current release ownership is in Phases 4–5.
+
+| Unit | Topic | Covered By Manual Plus AI | Contributor |
 | :--- | :--- | :--- | :--- |
 | 1 | Game overview, HUD, difficulty | UI Toolkit, suspicion thresholds, HUD wiring | Ghusharib |
 | 2 | Scenes, GameObjects, Prefabs, ProBuilder, Importing | Level design, prefab placement | All |
 | 3 | URP, Shader Graph, Particles, Lighting, Post-Processing, Sound, UI Toolkit, Animator, Cinemachine, Timeline | All polish systems, manual setup, AI code | All, each owns 1 polish piece |
-| 4 | C# scripting, Physics, Health, Win/Lose | Gameplay placement plus wiring plus testing, code is AI, still to be done | All |
+| 4 | C# scripting, Physics, Health, Win/Lose | Gameplay placement, wiring, and testing | All |
 | 5 | FSM AI, Sensors, Performance | GuardFSM placement, GuardVision placement, SecurityCamera placement, SoundAlert test | Maham |
-| 6 | Building the Project | Final APK build plus phone test plus build notes, AI drafts notes | Ghusharib builds v2, Maham builds v1, all test |
-Shader Graph: Maham alarm glow, Hadia exit glow, 1 each. Ghusharib HUD only.
+| 6 | Building the Project | APK v1 and v2, two physical Android phone checks, and build notes | Maham builds, Hadia and Maham test |
+Shader Graph: Maham maintains the alarm glow and Hadia maintains the exit glow. Hadia maintains the HUD.
 Timeline: Hadia MissionComplete cutscene with Cinemachine. Cinemachine mandatory.
 Sensors: Maham security camera plus hearing.
 
-## Quality Gates - Playable Plus Docs, Both To Be Done
-A task is done only when: It works in owned test scene in Play. It is pushed with Phase commit. It is integrated in Main and works there. No red errors. It matches Shared Contracts names. Owner did own manual work plus AI review. AI docs for that task are reviewed and pushed.
-Final checklist, Phase 5, all tested by playing plus docs reviewed:
-MainMenu to Main to Pause to Resume to GameOver to MainMenu to MissionComplete to Level2, all work
-Collect 3, unlock exit, escape, win
-Suspicion 100, caught, GameOver
-Mobile joystick, crouch, interact, pause work on real phone
-Lights baked, Bloom 0.25, 2 Realtime max
-Audio: UI, footsteps, ambient, alarm, each placed and tuned by owner
-Particles: dust, footsteps, alarm sparks, each placed by owner
-Shader Graph: alarm glow, exit glow, 1 each
-Timeline: MissionComplete cutscene plays with Cinemachine
-Cinemachine camera in Main and Level2, no CameraFollow left
-APK installs and runs on Android, v1 by Maham, v2 by Ghusharib, build notes done for both
-VIVA.md merged, FSM diagram done, Scene flow diagram done, 1-page summaries done, all AI assisted and human reviewed
-Playtest on phone done by each, bugs fixed with AI help
+## Release Quality Gates
+Verify fixes in the relevant test scene and in the integrated levels. Confirm the Unity Console has no new errors, check the shared contracts, and review the corresponding release notes.
+
+- Both levels can be completed by touch. All three pickups are required before extraction, and the Mission Complete Timeline plays on both levels.
+- Pause, Resume, Quit to Menu, and capture → Game Over → same-level Retry work.
+- Both gameplay scenes use the upright Cinemachine rig, updated bakes, and readable alarm and exit effects. Check UI sounds, footsteps, ambient sound, alarm, and particles during play.
+- Review museum art and credits. New props preserve routes, collision, cover, and guard navigation.
+- Maham documents both APKs. Hadia and Maham verify the final APK on two physical Android phones using the Phase 4 test matrix.
+- Hadia merges the reviewed viva, diagrams, summaries, and release notes with Maham’s contributions.
 
 ### Cut List: Do Not Build
 Save / checkpoint with PlayerPrefs, cut to Restart Level only.
@@ -512,19 +467,19 @@ Demo video, cut. Viva uses live demo plus docs, no recorded video.
 Not cut: Coding, diagrams, summaries, guides, build notes, bug fixes, VIVA merge. These are AI assisted but still to be done, not skipped.
 
 ### End Goal
-Polished, mobile-ready 3D stealth game: Full multi-scene flow, dark museum with URP lighting, two Shader Graph emissive materials, post-processing, third-person sneaking player with Mixamo animations and footsteps audio, FSM guards with vision cones and chase, rotating security cameras, working doors, objectives, exit, mobile controls, detection meter, objective counter, pause menu, mission screens, Timeline cutscene with Cinemachine, ambient plus footsteps plus alarm plus UI audio, Android APK, viva ready with live demo plus docs, equal manual plus AI work, not script count.
+Polished, mobile-ready 3D stealth game: Full multi-scene flow, dark museum with URP lighting, two Shader Graph emissive materials, post-processing, third-person sneaking player with Mixamo animations and footsteps audio, FSM guards with vision cones and chase, rotating security cameras, working doors, objectives, exit, mobile controls, detection meter, objective counter, pause menu, mission screens, Timeline cutscene with Cinemachine, ambient plus footsteps plus alarm plus UI audio, Android APK, viva ready with a live demo and reviewed documentation.
 
 ## Troubleshooting Reference - Manual Fixes Plus AI Suggestions
 | Symptom | Cause | Fix In Unity |
 | :--- | :--- | :--- |
 | Push rejected | Local behind remote | git pull --rebase origin main then git push origin main |
 | Upstream gone | Local main points to deleted branch | git branch --set-upstream-to=origin/main main |
-| File too large | LFS missing | Notify Ghusharib |
-| Merge conflict in .unity | Scene edited by two owners | Notify Ghusharib, do not resolve alone |
+| File too large | LFS missing | Check LFS tracking and coordinate with Hadia |
+| Merge conflict in .unity | Scene edited by two owners | Stop and coordinate resolution with Hadia |
 | Missing script reference | Script not pushed or not compiled | Check script pushed and compiled |
 | NullReference on singleton | Instance null | Add null check, assign in Inspector |
-| Scene not in Build Profiles | Scene not added | Notify Ghusharib, check File, Build Profiles |
-| Pause does not load | Pause missing or wrong mode | Check PauseMenu exists and LoadSceneMode.Additive, PauseMenu NOT in build list |
+| Scene not in Build Profiles | Scene not added | Maham checks Build Profiles and confirms scene order with Hadia |
+| Pause does not open | Embedded pause overlay or button is unassigned | In the affected scene, check PauseButton calls PauseMenuController.Pause and the controller references PauseMenu_Canvas |
 | Time does not resume | TimeScale not reset | Check Resume sets Time.timeScale = 1f |
 | UI missing | UIDocument missing | Each scene needs own UIDocument plus PanelSettings, or Canvas active in latest HUD |
 | Player resets on level change | Expected | Each level has own spawn |
@@ -535,8 +490,8 @@ Polished, mobile-ready 3D stealth game: Full multi-scene flow, dark museum with 
 | Guard sees through walls | Obstacle mask or collider missing | Check obstacleMask includes Environment, raycast uses obstacleMask, walls have colliders |
 | Suspicion never decays | Decay missing | Check DetectionManager Update calls ReduceSuspicion when no one sees player |
 | Two suspicion values | GuardFSM has own float | GuardFSM must read DetectionManager.Instance.suspicion, no own float |
-| Two ObjectiveManagers | Placeholder plus full | Delete World placeholder when Hadia version lands, same integration commit |
-| CameraFollow still in Main | Cinemachine not integrated | Hadia delivers Cinemachine, Ghusharib deletes CameraFollow same commit |
+| Two ObjectiveManagers | Obsolete placeholder restored | Hadia removes the obsolete World placeholder and verifies the integrated ObjectiveManager |
+| CameraFollow still in Main | Obsolete camera component restored | Hadia checks the scene uses the integrated Cinemachine rig |
 | Joystick does nothing | Touch flag or wiring missing | Check MobileInput.UseTouch true on Android, HUD PointerDown and PointerUp, PlayerController reads MobileInput first |
 | Build fails on Android | Build list or backend wrong | Check Build Profiles 0 to 4, IL2CPP plus ARM64, Min API 26 |
 | Frame rate low | Too many Realtime lights or Bloom high | Reduce Bloom to 0.25, Realtime lights 2 max, bake lights, turn off HDR, MSAA 2x |
@@ -544,18 +499,18 @@ Polished, mobile-ready 3D stealth game: Full multi-scene flow, dark museum with 
 | Player stays short after crouch | Crouch height not restored | Check PlayerController restores height to 1.8 on crouch release |
 
 ## Viva Reference - Live Demo Plus Docs, Both To Be Done
-Each owner prepares live demo plus docs, own work only, AI assisted docs still to be done:
+Hadia and Maham prepare the live demo and review the release documentation.
 1. Show own system in Play, explain manual work: placing, wiring, tuning, plus AI code review.
 2. Change one value in Inspector and explain result.
 3. Present own 1-page summary, AI drafted, human reviewed.
-4. Present own diagram, AI drafted, human reviewed: Maham FSM diagram, Ghusharib scene flow diagram, Hadia Timeline notes.
+4. Present the diagrams. Maham covers the guard FSM, and Hadia covers scene flow, Cinemachine, and Timeline.
 5. Short answers to:
 Why CharacterController instead of Rigidbody?
 Why FSM instead of behavior trees?
 Why UI Toolkit instead of Canvas in this project? Plus why HUD moved to Canvas in actual implementation?
 Why URP instead of Built-in?
 Why multi-scene instead of single scene?
-Why is PauseMenu loaded additively?
+How does the in-level pause overlay stop and restore input?
 What does Shader Graph do in this project?
 What does Timeline do in this project?
 What is difference between GuardVision and SecurityCamera detection?
@@ -563,11 +518,11 @@ How does crouching affect detection?
 Why Baked lights for mobile?
 How does MobileInput bridge work?
 Why Cinemachine instead of custom CameraFollow? Mandatory question.
-Submit own section to Ghusharib by Phase 5 start for merging into VIVA.md. Ghusharib merges with AI help, reviews and merges. Merging is still to be done, not skipped.
+Maham submits the guard, build, and phone-test notes to Hadia. Hadia reviews and merges both sections into VIVA.md.
 Good answers:
 CharacterController: No physics push, stable on slopes, easy crouch height, no tipping.
-FSM: Simple, readable, matches course, easy to debug, enough for 2 guards plus cameras.
+FSM: Five states make each guard’s behavior readable and easy to debug. The cameras report suspicion through the shared DetectionManager.
 URP: Mobile friendly, Volume post-processing, Shader Graph, future proof, Built-in deprecated.
-Multi-scene: Clean loading, additive Pause, separate test scenes, easy Level2.
+Multi-scene: Gameplay and results load as separate scenes. The in-level pause overlay retains the current level and objectives.
 Baked lights: Static lights baked once, 2 Realtime max, mobile frame rate.
 Cinemachine: Built-in damping, collision, Third Person Follow, Timeline integration, no custom camera bugs, industry standard. CameraFollow was Phase 1 temporary only.
