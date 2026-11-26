@@ -1,0 +1,642 @@
+=== Guard ===
+Active: True
+Tag: Guard Layer: 3
+Pos: (-9.00, 0.00, -52.00) Rot: (0.00, 90.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.70711, 0.00000, 0.70711)
+  x = 0
+  y = 0.7071068
+  z = 0
+  w = 0.7071068
+  m_LocalPosition = (-9.00, 0.00, -52.00)
+  x = -9
+  y = 0
+  z = -52
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: CapsuleCollider
+  m_Material = null
+  m_IncludeLayers = 0
+  m_ExcludeLayers = 0
+  m_LayerOverridePriority = 0
+  m_IsTrigger = False
+  m_ProvidesContacts = False
+  m_Radius = 0.5
+  m_Height = 2
+  m_Direction = Y-Axis
+  m_Center = (0.00, 0.00, 0.00)
+  x = 0
+  y = 0
+  z = 0
+Component: GuardVision
+  m_Script = GuardVision
+  viewRadius = 15
+  viewAngle = 60
+  eyeHeight = 1.6
+  crouchRadiusMultiplier = 0.6
+  crouchAngleMultiplier = 0.8
+  playerMask = 64
+  obstacleMask = 384
+  suspicionPerSecond = 25
+  OnPlayerDetected = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  canSeePlayer = False
+  hasLastSeen = False
+  lastSeenPosition = (0.00, 0.00, 0.00)
+  x = 0
+  y = 0
+  z = 0
+  seenPlayer = null
+Component: GuardPatrol
+  m_Script = GuardPatrol
+  waypoints = [Generic]
+  size = [ArraySize]
+  data = PatrolWaypoint_1
+  data = PatrolWaypoint_2
+  data = PatrolWaypoint_3
+  data = PatrolWaypoint_4
+  patrolSpeed = 1.5
+  waitTime = 2
+  turnSpeed = 3
+  arriveDistance = 0.5
+Component: GuardFSM
+  m_Script = GuardFSM
+  state = Patrol
+  chaseSpeed = 4.5
+  searchSpeed = 2.5
+  returnSpeed = 3
+  suspiciousThreshold = 20
+  chaseThreshold = 50
+  loseSightTime = 3
+  searchDuration = 5
+  lookAroundSpeed = 60
+  catchDistance = 1.2
+  touchDamage = 25
+  touchSuspicion = 30
+  touchCooldown = 1.5
+  OnPlayerSpotted = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  OnStateChanged = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  logStates = True
+Component: GuardAnimation
+  m_Script = GuardAnimation
+  animator = Guard
+  dampTime = 0.1
+Component: Animator
+  m_Avatar = Ch15_nonPBRAvatar
+  m_Controller = GuardAnimator
+  m_CullingMode = Always Animate
+  m_UpdateMode = Normal
+  m_ApplyRootMotion = False
+  m_LinearVelocityBlending = False
+  m_StabilizeFeet = False
+  m_AnimatePhysics = False
+  m_WarningMessage = 
+  m_HasTransformHierarchy = True
+  m_AllowConstantClipSamplingOptimization = True
+  m_KeepAnimatorStateOnDisable = False
+  m_WriteDefaultValuesOnDisable = False
+
+=== DetectionManager ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (-0.57, 0.00, -87.28) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (-0.57, 0.00, -87.28)
+  x = -0.56636
+  y = 0
+  z = -87.27999
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: DetectionManager
+  m_Script = DetectionManager
+  suspicion = 0
+  decayPerSecond = 5
+  decayDelay = 0.1
+  OnSuspicionChanged = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+
+=== UIManager ===
+Active: True
+Tag: Untagged Layer: 5
+Pos: (0.00, 0.00, 0.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (0.00, 0.00, 0.00)
+  x = 0
+  y = 0
+  z = 0
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: UIManager
+  m_Script = UIManager
+  objectiveText = ObjectiveText
+  detectionBarFillRect = DetectionBar_Fill
+  maxBarWidth = 250
+
+=== Eve By J.Gonzales ===
+Active: True
+Tag: Player Layer: 6
+Pos: (0.00, 0.00, 15.00) Rot: (0.00, 180.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 1.00000, 0.00000, 0.00000)
+  x = 0
+  y = 1
+  z = 0
+  w = 0
+  m_LocalPosition = (0.00, 0.00, 15.00)
+  x = 0
+  y = 0
+  z = 15
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: Animator
+  m_Avatar = Eve By J.GonzalesAvatar
+  m_Controller = PlayerAnimator
+  m_CullingMode = Cull Update Transforms
+  m_UpdateMode = Normal
+  m_ApplyRootMotion = False
+  m_LinearVelocityBlending = False
+  m_StabilizeFeet = False
+  m_AnimatePhysics = False
+  m_WarningMessage = 
+  m_HasTransformHierarchy = True
+  m_AllowConstantClipSamplingOptimization = True
+  m_KeepAnimatorStateOnDisable = False
+  m_WriteDefaultValuesOnDisable = False
+Component: CharacterController
+  m_Material = null
+  m_IncludeLayers = 0
+  m_ExcludeLayers = 0
+  m_LayerOverridePriority = 0
+  m_ProvidesContacts = False
+  m_Height = 1.8
+  m_Radius = 0.3
+  m_SlopeLimit = 45
+  m_StepOffset = 0.3
+  m_SkinWidth = 0.08
+  m_MinMoveDistance = 0.001
+  m_Center = (0.00, 0.90, 0.00)
+  x = 0
+  y = 0.9
+  z = 0
+Component: PlayerController
+  m_Script = PlayerController
+  walkSpeed = 3
+  crouchSpeed = 1.5
+  turnSpeed = 10
+  gravity = -20
+  isCrouching = False
+  cameraTransform = null
+Component: PlayerAnimation
+  m_Script = PlayerAnimation
+  speedDampTime = 0.1
+Component: PlayerInteraction
+  m_Script = PlayerInteraction
+  distance = 2
+  interactableLayer = 256
+  rayHeight = 0.5
+  OnInteracted = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+Component: PlayerHealth
+  m_Script = PlayerHealth
+  maxHealth = 100
+  health = 100
+  isCaught = False
+  OnPlayerCaught = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+
+=== Main Camera ===
+Active: True
+Tag: MainCamera Layer: 0
+Pos: (0.00, 3.50, 21.00) Rot: (5.00, 180.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.99905, -0.04362, 0.00000)
+  x = 0
+  y = 0.9990483
+  z = -0.04361941
+  w = 0
+  m_LocalPosition = (0.00, 3.50, 21.00)
+  x = 0
+  y = 3.5
+  z = 21
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: Camera
+  m_ClearFlags = Skybox
+  m_BackGroundColor = RGBA(0.192, 0.302, 0.475, 0.000)
+  m_projectionMatrixMode = 1
+  m_GateFitMode = 2
+  m_FOVAxisMode = 0
+  m_Iso = 200
+  m_ShutterSpeed = 0.005
+  m_Aperture = 16
+  m_FocusDistance = 10
+  m_FocalLength = 50
+  m_BladeCount = 5
+  m_Curvature = (2.00, 11.00)
+  x = 2
+  y = 11
+  m_BarrelClipping = 0.25
+  m_Anamorphism = 0
+  m_SensorSize = (36.00, 24.00)
+  x = 36
+  y = 24
+  m_LensShift = (0.00, 0.00)
+  x = 0
+  y = 0
+  m_NormalizedViewPortRect = [Rect]
+  x = 0
+  y = 0
+  width = 1
+  height = 1
+  near clip plane = 0.3
+  far clip plane = 1000
+  field of view = 60
+  orthographic = False
+  orthographic size = 5
+  m_Depth = -1
+  m_CullingMask = -1
+  m_RenderingPath = Use Graphics Settings
+  m_TargetTexture = null
+  m_TargetDisplay = 0
+  m_TargetEye = 3
+  m_HDR = True
+  m_AllowMSAA = True
+  m_AllowDynamicResolution = False
+  m_ForceIntoRT = False
+  m_OcclusionCulling = True
+  m_StereoConvergence = 10
+  m_StereoSeparation = 0.022
+Component: AudioListener
+Component: UniversalAdditionalCameraData
+  m_Script = UniversalAdditionalCameraData
+  m_RenderShadows = True
+  m_RequiresDepthTextureOption = UsePipelineSettings
+  m_RequiresOpaqueTextureOption = UsePipelineSettings
+  m_CameraType = Base
+  m_Cameras = [Generic]
+  size = [ArraySize]
+  m_RendererIndex = -1
+  m_VolumeLayerMask = 1
+  m_VolumeTrigger = null
+  m_VolumeFrameworkUpdateModeOption = UsePipelineSettings
+  m_RenderPostProcessing = False
+  m_Antialiasing = None
+  m_AntialiasingQuality = High
+  m_StopNaN = False
+  m_Dithering = False
+  m_ClearDepth = True
+  m_AllowXRRendering = True
+  m_AllowHDROutput = True
+  m_UseScreenCoordOverride = False
+  m_ScreenSizeOverride = [Vector4]
+  x = 0
+  y = 0
+  z = 0
+  w = 0
+  m_ScreenCoordScaleBias = [Vector4]
+  x = 0
+  y = 0
+  z = 0
+  w = 0
+  m_RequiresDepthTexture = False
+  m_RequiresColorTexture = False
+  m_TaaSettings = [Generic]
+  m_Quality = High
+  m_FrameInfluence = 0.1
+  m_JitterScale = 1
+  m_MipBias = 0
+  m_VarianceClampScale = 0.9
+  m_ContrastAdaptiveSharpening = 0
+  m_Version = DepthAndOpaqueTextureOptions
+Component: CameraFollow
+  m_Script = CameraFollow
+  target = Eve By J.Gonzales
+  offset = (0.00, 3.50, 6.00)
+  x = 0
+  y = 3.5
+  z = 6
+  smoothSpeed = 5
+  rotationSpeed = 5
+  lookHeight = 1
+
+=== SecurityCamera_MainHall ===
+Active: True
+Tag: Untagged Layer: 7
+Pos: (0.00, 2.70, -51.50) Rot: (30.00, 180.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.96593, -0.25882, 0.00000)
+  x = 0
+  y = 0.9659258
+  z = -0.2588191
+  w = 0
+  m_LocalPosition = (0.00, 2.70, -51.50)
+  x = 0
+  y = 2.7
+  z = -51.5
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: SecurityCamera
+  m_Script = SecurityCamera
+  rotationAngle = 60
+  rotationSpeed = 30
+  viewDistance = 12
+  viewAngle = 60
+  obstacleMask = 1
+  detectionRate = 8
+  OnPlayerDetected = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  canSeePlayer = False
+
+MISSING: Door_Exit
+=== Door_Vault ===
+Active: True
+Tag: Interactable Layer: 8
+Pos: (0.00, 0.00, -80.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (0.00, 0.00, -80.00)
+  x = 0
+  y = 0
+  z = -80
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: DoorController
+  m_Script = DoorController
+  isLocked = False
+  doorPivot = Hinge_Vault
+  openAngle = 90
+  openSpeed = 120
+  OnOpened = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  OnClosed = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+  OnLockedAttempt = [Generic]
+  m_PersistentCalls = [Generic]
+  m_Calls = [Generic]
+  size = [ArraySize]
+Component: BoxCollider
+  m_Material = null
+  m_IncludeLayers = 0
+  m_ExcludeLayers = 0
+  m_LayerOverridePriority = 0
+  m_IsTrigger = True
+  m_ProvidesContacts = False
+  m_Size = (4.00, 4.00, 1.00)
+  x = 4
+  y = 4
+  z = 1
+  m_Center = (0.00, 2.00, 0.00)
+  x = 0
+  y = 2
+  z = 0
+
+=== PatrolWaypoint_1 ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (-9.00, 0.00, -52.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (-9.00, 0.00, -52.00)
+  x = -9
+  y = 0
+  z = -52
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+
+=== PatrolWaypoint_2 ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (9.00, 0.00, -52.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (9.00, 0.00, -52.00)
+  x = 9
+  y = 0
+  z = -52
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+
+=== PatrolWaypoint_3 ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (9.00, 0.00, -68.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (9.00, 0.00, -68.00)
+  x = 9
+  y = 0
+  z = -68
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+
+=== PatrolWaypoint_4 ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (-9.00, 0.00, -68.00) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (-9.00, 0.00, -68.00)
+  x = -9
+  y = 0
+  z = -68
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+
+=== HUD_Canvas ===
+Active: True
+Tag: Untagged Layer: 5
+Pos: (429.40, 216.10, 0.00) Rot: (0.00, 0.00, 0.00) Scale: (0.45, 0.45, 0.45)
+Component: RectTransform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (429.40, 216.10, 0.00)
+  x = 429.4
+  y = 216.1
+  z = 0
+  m_LocalScale = (0.45, 0.45, 0.45)
+  x = 0.4472917
+  y = 0.4472917
+  z = 0.4472917
+  m_ConstrainProportionsScale = False
+  m_AnchorMin = (0.00, 0.00)
+  x = 0
+  y = 0
+  m_AnchorMax = (0.00, 0.00)
+  x = 0
+  y = 0
+  m_AnchoredPosition = (429.40, 216.10)
+  x = 429.4
+  y = 216.1
+  m_SizeDelta = (1920.00, 966.26)
+  x = 1920
+  y = 966.2598
+  m_Pivot = (0.50, 0.50)
+  x = 0.5
+  y = 0.5
+Component: Canvas
+  m_RenderMode = Screen Space - Overlay
+  m_Camera = null
+  m_PlaneDistance = 100
+  m_PixelPerfect = False
+  m_ReceivesEvents = True
+  m_OverrideSorting = False
+  m_OverridePixelPerfect = False
+  m_SortingBucketNormalizedSize = 0
+  m_VertexColorAlwaysGammaSpace = False
+  m_UseReflectionProbes = False
+  m_AdditionalShaderChannelsFlag = EnumIndex=-1
+  m_UpdateRectTransformForStandalone = Enabled
+Component: CanvasScaler
+  m_Script = CanvasScaler
+  m_UiScaleMode = ScaleWithScreenSize
+  m_ReferencePixelsPerUnit = 100
+  m_ScaleFactor = 1
+  m_ReferenceResolution = (1920.00, 1080.00)
+  x = 1920
+  y = 1080
+  m_ScreenMatchMode = MatchWidthOrHeight
+  m_MatchWidthOrHeight = 0
+  m_PhysicalUnit = Points
+  m_FallbackScreenDPI = 96
+  m_DefaultSpriteDPI = 96
+  m_DynamicPixelsPerUnit = 1
+  m_PresetInfoIsWorld = False
+Component: GraphicRaycaster
+  m_Script = GraphicRaycaster
+  m_IgnoreReversedGraphics = True
+  m_BlockingObjects = None
+  m_BlockingMask = -1
+
+=== PauseMenuController ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (76.53, 0.00, -361.44) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (76.53, 0.00, -361.44)
+  x = 76.53339
+  y = -1E-05
+  z = -361.4389
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: PauseMenuController
+  m_Script = PauseMenuController
+  pauseMenuCanvas = PauseMenu_Canvas
+
+=== ObjectiveManager ===
+Active: True
+Tag: Untagged Layer: 0
+Pos: (-6.89, 3.54, -19.85) Rot: (0.00, 0.00, 0.00) Scale: (1.00, 1.00, 1.00)
+Component: Transform
+  m_LocalRotation = (0.00000, 0.00000, 0.00000, 1.00000)
+  x = 0
+  y = 0
+  z = 0
+  w = 1
+  m_LocalPosition = (-6.89, 3.54, -19.85)
+  x = -6.89277
+  y = 3.54299
+  z = -19.85
+  m_LocalScale = (1.00, 1.00, 1.00)
+  x = 1
+  y = 1
+  z = 1
+  m_ConstrainProportionsScale = False
+Component: ObjectiveManager
+  m_Script = ObjectiveManager
+  totalObjectives = 1
+  completedObjectives = 0
+

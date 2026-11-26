@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 6869336335600855419}
   - component: {fileID: 3643828552158818619}
   - component: {fileID: 5782588703449247044}
+  - component: {fileID: 8636425194436221100}
   m_Layer: 3
   m_Name: Guard
   m_TagString: Guard
@@ -215,8 +216,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a6afdd0bbe73fd49acee0dc44e7fb74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardAnimation
-  animator: {fileID: 0}
+  animator: {fileID: 8636425194436221100}
   dampTime: 0.1
+--- !u!95 &8636425194436221100
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5207546924445455707}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1d8c995e2d3778541b771a0ac7e16d79, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &6903101036727483439
 PrefabInstance:
   m_ObjectHideFlags: 0

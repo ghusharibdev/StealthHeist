@@ -9,6 +9,7 @@ public class DetectionManager : MonoBehaviour
     public float decayPerSecond = 5f;
     public float decayDelay = 0.1f;
 
+    [Header("Legacy - Ignored By UIManager, Kept For Compatibility")]
     public UnityEvent<float> OnSuspicionChanged;
 
     private float lastSeenTime = -999f;
@@ -22,9 +23,11 @@ public class DetectionManager : MonoBehaviour
             return;
         }
         Instance = this;
+        suspicion = 0f;
+        caught = false;
+        lastSeenTime = -999f;
     }
 
-    // Callers pass rate * Time.deltaTime (e.g. guard: 25 * Time.deltaTime)
     public void AddSuspicion(float amount)
     {
         if (caught) return;
@@ -49,7 +52,6 @@ public class DetectionManager : MonoBehaviour
 
     private void Update()
     {
-        // nobody saw the player recently -> decay 5 per second
         if (!caught && Time.time - lastSeenTime > decayDelay && suspicion > 0f)
             ReduceSuspicion(decayPerSecond * Time.deltaTime);
     }
@@ -60,7 +62,6 @@ public class DetectionManager : MonoBehaviour
         OnSuspicionChanged?.Invoke(suspicion);
     }
 
-    // Right-click the component header in Inspector to test without a guard
     [ContextMenu("Test Add 30")]
     private void TestAdd() { AddSuspicion(30f); }
 }

@@ -4,16 +4,17 @@ using UnityEngine.Events;
 public class SecurityCamera : MonoBehaviour
 {
     [Header("Rotation")]
-    public float rotationAngle = 60f;   // total sweep
-    public float rotationSpeed = 30f;   // degrees per second
+    public float rotationAngle = 60f;
+    public float rotationSpeed = 30f;
 
     [Header("Vision")]
     public float viewDistance = 12f;
     public float viewAngle = 60f;
-    public LayerMask obstacleMask;      // Environment only
+    public LayerMask obstacleMask;
 
     [Header("Detection")]
-    public float detectionRate = 8f;    // suspicion per second
+    public float detectionRate = 8f;
+    [Header("Legacy - Ignored, Do Not Wire")]
     public UnityEvent<float> OnPlayerDetected;
 
     [Header("State (read only)")]
@@ -69,16 +70,11 @@ public class SecurityCamera : MonoBehaviour
         return true;
     }
 
+    // Direct call, same fix as GuardVision. Ignores OnPlayerDetected.
     private void ReportDetection(float amount)
     {
-        if (OnPlayerDetected != null && OnPlayerDetected.GetPersistentEventCount() > 0)
-        {
-            OnPlayerDetected.Invoke(amount);
-        }
-        else if (DetectionManager.Instance != null)
-        {
+        if (DetectionManager.Instance != null)
             DetectionManager.Instance.AddSuspicion(amount);
-        }
     }
 
     private void OnDrawGizmosSelected()

@@ -11,11 +11,12 @@ public class GuardVision : MonoBehaviour
     public float crouchAngleMultiplier = 0.8f;
 
     [Header("Masks")]
-    public LayerMask playerMask;    // Player layer (if left empty, tag Player is used)
-    public LayerMask obstacleMask;  // Environment + Interactable, NOT Player
+    public LayerMask playerMask;
+    public LayerMask obstacleMask;
 
     [Header("Detection")]
     public float suspicionPerSecond = 25f;
+    [Header("Legacy - Ignored, Do Not Wire")]
     public UnityEvent<float> OnPlayerDetected;
 
     [Header("State (read only)")]
@@ -82,17 +83,13 @@ public class GuardVision : MonoBehaviour
         return cachedPlayer != null && cachedPlayer.isCrouching;
     }
 
-    // Wired event if set in Inspector, otherwise calls DetectionManager directly.
+    // Direct call. OnPlayerDetected is ignored on purpose.
+    // Previous code used OnPlayerDetected if it had any entry, so one
+    // Static 0 wiring in Inspector made it call AddSuspicion(0) forever.
     public void ReportDetection(float amount)
     {
-        if (OnPlayerDetected != null && OnPlayerDetected.GetPersistentEventCount() > 0)
-        {
-            OnPlayerDetected.Invoke(amount);
-        }
-        else if (DetectionManager.Instance != null)
-        {
+        if (DetectionManager.Instance != null)
             DetectionManager.Instance.AddSuspicion(amount);
-        }
     }
 
     private void OnDrawGizmosSelected()
