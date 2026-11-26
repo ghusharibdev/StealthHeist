@@ -401,6 +401,30 @@ Gate 2 test: Sneak, collect, open door, reach exit, caught, pause, restart, all 
 | Maham | Level 2 Lite geometry ProBuilder, Level 2 bake, Alarm glow Shader Graph creation, SoundAlert test, Post-processing tuning plus occlusion, Alarm plus ambient audio placement, Alarm sparks placement, AI code test | Level 2 plays, alarm glows, hearing works, post done |
 Gate 3 test: Game playable on Android phone, Level 2 loads and completes. Each tests on own phone. No video.
 
+### Phase 2–3 integration and build notes
+
+The current vertical slice starts in Main Menu. Both levels require a keycard, an artifact, and documents. The keycard unlocks the Vault. The third pickup unlocks the Exit by the entrance. Open the Exit and cross the extraction zone to finish the level. Level 1 continues to Level 2. Level 2 is the final mission.
+
+- PC controls use WASD to move, Shift to sprint, C or Ctrl to crouch, Space to jump, E to interact, and Q to toss a coin. Hold the right mouse button and move the mouse to orbit the camera. The Pause button opens the overlay.
+- Android uses a floating joystick and on-screen Crouch, Interact, Throw, and Pause controls. Drag the right side to orbit the camera. The HUD follows the screen safe area.
+- Level 2 reuses the ProBuilder shell and adds two dividers, a revised pickup route, two guards, and two security cameras. The imported museum model is a visual exhibit in the hall. The existing shell supplies the room collision.
+- Both levels have baked lightmaps, light probes, and occlusion data. A shared Shader Graph supplies separate Exit and Alarm glow materials. Mission Complete plays a two-shot Cinemachine Timeline before showing its buttons.
+
+#### Build and integration check
+
+Use Unity 6000.6.2f1. The build scene order is Main Menu, Main, Game Over, Mission Complete, then Level 2. Start a Play Mode check in Main Menu so the persistent GameManager handles scene transitions.
+
+Automated Play Mode checks passed the full pickup-to-exit flow on both levels, including lock and unlock behavior, HUD changes, pause, cover occlusion, detection decay, Game Over, retry, and the Mission Complete Timeline. Both lightmap and occlusion bakes completed.
+
+For Android, add Android Build Support in Unity Hub for this exact editor, including SDK, NDK, and OpenJDK if they are unavailable. Use the Android profile with IL2CPP, ARM64, API 26 or newer, and Landscape Left. Install the APK on a phone and check the safe area, two-finger joystick and action input, pause and resume, and a complete run through both levels.
+
+#### ProBuilder walkthrough for Maham
+
+1. **Minutes 0–5.** Open Level 2 and identify the reused gallery shell, the entry and vault openings, and the two new divider meshes. Keep ProBuilder object scale at (1, 1, 1).
+2. **Minutes 5–15.** Move a divider in a scratch copy of the scene. Use face or edge editing to resize it. In top view, check the patrol paths and verify that Eve can pass on both sides.
+3. **Minutes 15–23.** Check collider coverage and playtest sight lines. Crouch behind a crate, then step into a clear lane. Watch the suspicion bar and confirm a guard can patrol without stopping against cover.
+4. **Minutes 23–30.** Review which objects contribute to baked lighting and occlusion. Run the bake after static geometry changes. Play from Main Menu and verify pickups, Vault, Exit, and the Next Level transition before handing back changes.
+
 ### Phase 4, Polish Plus Performance, No New Features - Manual Plus AI Bug Fix, Still To Be Done
 | Owner | Manual Plus AI Tasks | Done When |
 | :--- | :--- | :--- |

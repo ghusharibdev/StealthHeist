@@ -16,6 +16,8 @@ public class GuardVision : MonoBehaviour
 
     [Header("Detection")]
     public float suspicionPerSecond = 25f;
+    [SerializeField] private float sprintHearDistance = 6f;
+    [SerializeField] private float hearingSuspicionPerSecond = 10f;
     [Header("Legacy - Ignored, Do Not Wire")]
     public UnityEvent<float> OnPlayerDetected;
 
@@ -39,7 +41,13 @@ public class GuardVision : MonoBehaviour
         {
             Collider col = hits[i];
             if (!col.CompareTag("Player")) continue;
-            if (!CanSee(col)) continue;
+            if (!CanSee(col))
+            {
+                if (cachedPlayer != null && cachedPlayer.IsSprinting && !cachedPlayer.IsCrouching &&
+                    (col.transform.position - transform.position).sqrMagnitude <= sprintHearDistance * sprintHearDistance)
+                    ReportDetection(hearingSuspicionPerSecond * Time.deltaTime);
+                continue;
+            }
 
             canSeePlayer = true;
             hasLastSeen = true;
@@ -80,7 +88,7 @@ public class GuardVision : MonoBehaviour
             cachedCol = col;
             cachedPlayer = col.GetComponentInParent<PlayerController>();
         }
-        return cachedPlayer != null && cachedPlayer.isCrouching;
+        return cachedPlayer != null && cachedPlayer.IsCrouching;
     }
 
     // Direct call. OnPlayerDetected is ignored on purpose.

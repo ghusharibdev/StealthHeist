@@ -26,6 +26,8 @@ public class PauseMenuController : MonoBehaviour
         if (restoreInteraction)
             playerInteraction.enabled = false;
 
+        FindAnyObjectByType<MobileControls>(FindObjectsInactive.Include)?.Release();
+        MobileInput.ResetFrame();
         Time.timeScale = 0f;
         if (GameManager.Instance != null)
             GameManager.Instance.isGamePaused = true;

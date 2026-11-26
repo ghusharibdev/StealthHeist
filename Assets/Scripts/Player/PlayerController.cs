@@ -3,85 +3,96 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Speeds")]
     public float walkSpeed = 3f;
     public float crouchSpeed = 1.5f;
+    public float sprintSpeed = 5f;
     public float turnSpeed = 10f;
-
-    [Header("Physics")]
-    public float gravity = -20f;
-
-    [Header("State")]
-    public bool isCrouching;
-
-    [Header("References")]
+    public float gravity = -19.62f;
     public Transform cameraTransform;
+    public bool isCrouching;
+    [SerializeField] private float jumpHeight = 0.75f;
+    [SerializeField] private float crouchHeight = 1.1f;
+    [SerializeField] private LayerMask postureObstacles = Physics.DefaultRaycastLayers;
+
+    public bool IsCrouching => isCrouching;
+    public bool IsSprinting { get; private set; }
 
     private CharacterController controller;
-    private PlayerHealth health; // NEW
+    private PlayerHealth health;
     private float verticalVelocity;
+    private float standHeight;
+    private Vector3 standCenter;
+    private bool crouchRequested;
 
-    void Awake()
+    private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        health = GetComponent<PlayerHealth>(); // NEW
+        health = GetComponent<PlayerHealth>();
+        standHeight = controller.height;
+        standCenter = controller.center;
+        crouchRequested = isCrouching;
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
     }
 
-    void Update()
+    private void Update()
     {
-        // NEW: when caught, ignore input but keep gravity running
-        bool caught = health != null && health.isCaught;
+        if (Time.timeScale == 0f)
+            return;
 
-        Vector2 input = caught ? Vector2.zero : ReadMoveInput();
-        if (!caught) HandleCrouch();
-        Move(input);
-    }
-
-    // All input lives here, so it is easy to change later.
-    Vector2 ReadMoveInput()
-    {
-        return new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
-    }
-
-    void HandleCrouch()
-    {
-        if (Input.GetKeyDown(KeyCode.LeftShift))
-            isCrouching = !isCrouching;
-    }
-
-    void Move(Vector2 input)
-    {
-        Vector3 forward = Vector3.forward;
-        Vector3 right = Vector3.right;
-        if (cameraTransform != null)
+        bool canControl = (health == null || !health.isCaught) &&
+            (GameManager.Instance == null || !GameManager.Instance.isMissionOver);
+        bool touch = MobileInput.UseTouch;
+        Vector2 input = Vector2.zero;
+        if (canControl)
         {
-            forward = cameraTransform.forward;
-            right = cameraTransform.right;
-            forward.y = 0f;
-            right.y = 0f;
-            forward.Normalize();
-            right.Normalize();
+            input = touch ? new Vector2(MobileInput.Horizontal, MobileInput.Vertical)
+                : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            if (!touch && (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl) ||
+                Input.GetKeyDown(KeyCode.RightControl)))
+                crouchRequested = !crouchRequested;
+            SetCrouch(touch ? MobileInput.CrouchHeld : crouchRequested);
         }
 
-        Vector3 direction = forward * input.y + right * input.x;
-        if (direction.magnitude > 1f) direction.Normalize();
+        var forward = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
+        forward.y = 0f;
+        forward.Normalize();
+        var right = Vector3.Cross(Vector3.up, forward);
+        var direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
 
-        float speed = isCrouching ? crouchSpeed : walkSpeed;
-        Vector3 horizontalMove = direction * speed;
-
-        if (direction.sqrMagnitude > 0.001f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
-        }
+        bool moving = direction.sqrMagnitude > 0.001f;
+        IsSprinting = canControl && moving && !isCrouching && controller.isGrounded &&
+            !touch && Input.GetKey(KeyCode.LeftShift);
+        if (moving)
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
+                turnSpeed * Time.deltaTime);
 
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
-        verticalVelocity += gravity * Time.deltaTime;
+        if (controller.isGrounded && canControl && !isCrouching && !touch && Input.GetKeyDown(KeyCode.Space))
+            verticalVelocity = Mathf.Sqrt(-2f * gravity * jumpHeight);
 
-        Vector3 velocity = horizontalMove + Vector3.up * verticalVelocity;
-        controller.Move(velocity * Time.deltaTime);
+        verticalVelocity += gravity * Time.deltaTime;
+        float speed = isCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
+        controller.Move((direction * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+    }
+
+    private void SetCrouch(bool requested)
+    {
+        if (requested == isCrouching)
+            return;
+
+        if (!requested)
+        {
+            float radius = Mathf.Max(0.05f, controller.radius - controller.skinWidth);
+            Vector3 head = transform.TransformPoint(standCenter + Vector3.up * (standHeight * 0.5f - radius));
+            if (Physics.CheckSphere(head, radius, postureObstacles, QueryTriggerInteraction.Ignore))
+                return;
+        }
+
+        isCrouching = requested;
+        float height = isCrouching ? crouchHeight : standHeight;
+        controller.height = height;
+        controller.center = standCenter + Vector3.down * ((standHeight - height) * 0.5f);
     }
 }

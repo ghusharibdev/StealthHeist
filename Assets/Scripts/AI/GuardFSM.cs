@@ -38,6 +38,8 @@ public class GuardFSM : MonoBehaviour
     private GuardVision vision;
     private GuardPatrol patrol;
     private float lostSightTimer;
+    private float investigationUntil;
+    private Vector3 investigationPosition;
     private float searchTimer;
     private float lastTouchTime = -999f;
     private Transform cachedPlayerT;
@@ -55,6 +57,16 @@ public class GuardFSM : MonoBehaviour
         return DetectionManager.Instance != null ? DetectionManager.Instance.suspicion : 0f;
     }
 
+    public void InvestigateNoise(Vector3 position)
+    {
+        if (state == GuardState.Chase || (vision.canSeePlayer && Suspicion() >= chaseThreshold))
+            return;
+
+        investigationPosition = position;
+        investigationUntil = Time.time + 3f;
+        SetState(GuardState.Suspicious);
+    }
+
     private void Update()
     {
         float s = Suspicion();
@@ -68,10 +80,20 @@ public class GuardFSM : MonoBehaviour
                 break;
 
             case GuardState.Suspicious:
+                if (sees && s >= chaseThreshold)
+                {
+                    investigationUntil = 0f;
+                    SetState(GuardState.Chase);
+                    break;
+                }
+                if (Time.time < investigationUntil)
+                {
+                    patrol.MoveToward(investigationPosition, searchSpeed);
+                    break;
+                }
                 patrol.Stop();
                 if (vision.hasLastSeen) patrol.FaceToward(vision.lastSeenPosition);
-                if (sees && s >= chaseThreshold) SetState(GuardState.Chase);
-                else if (s < suspiciousThreshold) SetState(GuardState.Patrol);
+                if (s < suspiciousThreshold) SetState(GuardState.Patrol);
                 break;
 
             case GuardState.Chase:
@@ -106,7 +128,7 @@ public class GuardFSM : MonoBehaviour
 
     private void TryTouchPlayer()
     {
-        if (vision.seenPlayer == null) return;
+        if (!vision.canSeePlayer || vision.seenPlayer == null) return;
         if (Time.time - lastTouchTime < touchCooldown) return;
 
         Vector3 a = transform.position;

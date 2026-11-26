@@ -427,6 +427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4464379feafdb84286f72778211dc3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  uiClick: {fileID: 8300000, guid: bc33ecc8bcfb9cf45aedf9fdd6644e13, type: 3}
   isGamePaused: 0
   isMissionOver: 0
 --- !u!4 &767929225

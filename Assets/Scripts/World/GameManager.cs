@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
+    [SerializeField] private AudioClip uiClick;
+    private AudioSource uiAudio;
     public bool isGamePaused;
     public bool isMissionOver;
     public string CurrentLevel { get; private set; } = "Main";
@@ -19,13 +22,32 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        uiAudio = gameObject.AddComponent<AudioSource>();
+        uiAudio.playOnAwake = false;
+        SceneManager.sceneLoaded += WireMenuAudio;
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
+        {
+            SceneManager.sceneLoaded -= WireMenuAudio;
             Instance = null;
+        }
     }
+
+    private void WireMenuAudio(Scene scene, LoadSceneMode mode)
+    {
+        MobileInput.Reset();
+        if (uiClick == null)
+            return;
+
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var button in root.GetComponentsInChildren<Button>(true))
+                button.onClick.AddListener(PlayUiClick);
+    }
+
+    private void PlayUiClick() => uiAudio.PlayOneShot(uiClick, 0.8f);
 
     public void OnPlayerCaught()
     {
