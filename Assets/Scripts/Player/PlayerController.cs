@@ -60,22 +60,34 @@ public class PlayerController : MonoBehaviour
         var right = Vector3.Cross(Vector3.up, forward);
         var direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
 
+        bool sprint = !touch && canControl && Input.GetKey(KeyCode.LeftShift);
+        bool jump = !touch && canControl && Input.GetKeyDown(KeyCode.Space);
+        Move(direction, sprint, jump);
+    }
+
+    private void Move(Vector3 direction, bool sprint, bool jump)
+    {
         bool moving = direction.sqrMagnitude > 0.001f;
-        IsSprinting = canControl && moving && !isCrouching && controller.isGrounded &&
-            !touch && Input.GetKey(KeyCode.LeftShift);
+        bool canSprint = sprint && moving && !isCrouching && controller.isGrounded;
         if (moving)
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
                 turnSpeed * Time.deltaTime);
 
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
-        if (controller.isGrounded && canControl && !isCrouching && !touch && Input.GetKeyDown(KeyCode.Space))
+        if (controller.isGrounded && !isCrouching && jump)
             verticalVelocity = Mathf.Sqrt(-2f * gravity * jumpHeight);
 
         verticalVelocity += gravity * Time.deltaTime;
-        float speed = isCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
+        float speed = isCrouching ? crouchSpeed : canSprint ? sprintSpeed : walkSpeed;
         controller.Move((direction * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+        Vector3 horizontalVelocity = controller.velocity;
+        horizontalVelocity.y = 0f;
+        IsSprinting = canSprint && horizontalVelocity.sqrMagnitude > 0.01f;
     }
+
+    private void OnDisable() => IsSprinting = false;
 
     private void SetCrouch(bool requested)
     {
