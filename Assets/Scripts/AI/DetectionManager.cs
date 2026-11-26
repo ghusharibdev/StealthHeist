@@ -72,11 +72,15 @@ public class DetectionManager : MonoBehaviour
         if (suspicion >= 100f)
         {
             caught = true;
-            if (GameManager.Instance != null)
-                GameManager.Instance.OnPlayerCaught();
-            else
+            if (!GameManager.RequestCapture())
                 Debug.Log("Player caught (no GameManager in this scene)");
         }
+    }
+
+    public void LockCapture()
+    {
+        caught = true;
+        SetSuspicion(100f);
     }
 
     public void ReduceSuspicion(float amount)

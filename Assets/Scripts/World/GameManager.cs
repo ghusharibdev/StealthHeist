@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -8,6 +9,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private AudioClip uiClick;
     private AudioSource uiAudio;
+    private Coroutine captureSequence;
     public bool isGamePaused;
     public bool isMissionOver;
     public string CurrentLevel { get; private set; } = "Main";
@@ -49,14 +51,59 @@ public class GameManager : MonoBehaviour
 
     private void PlayUiClick() => uiAudio.PlayOneShot(uiClick, 0.8f);
 
-    public void OnPlayerCaught()
+    public void OnPlayerCaught() => RequestCapture();
+
+    public static bool RequestCapture(GuardFSM captor = null)
+    {
+        string level = SceneManager.GetActiveScene().name;
+        if (level != "Main" && level != "Level2")
+            return false;
+
+        // Match the menu flow when testing a gameplay scene directly in the editor.
+        if (Instance == null)
+        {
+            var manager = new GameObject("GameManager").AddComponent<GameManager>();
+            manager.CurrentLevel = level;
+        }
+
+        Instance.BeginCapture(captor);
+        return true;
+    }
+
+    private void BeginCapture(GuardFSM captor)
     {
         if (isMissionOver)
             return;
 
         ResumeGame();
+        Time.timeScale = 1f;
         isMissionOver = true;
-        Invoke(nameof(LoadGameOver), 1.5f);
+        MobileInput.Reset();
+
+        var player = FindAnyObjectByType<PlayerHealth>();
+        foreach (var guard in FindObjectsByType<GuardFSM>())
+            guard.HaltForCapture(guard == captor && player != null ? player.transform : null);
+        if (player != null)
+        {
+            player.OnCaught();
+            if (player.TryGetComponent<PlayerController>(out var movement))
+                movement.enabled = false;
+            if (player.TryGetComponent<PlayerInteraction>(out var interaction))
+                interaction.enabled = false;
+            if (player.TryGetComponent<PlayerAnimation>(out var animation))
+                animation.Surrender(captor != null ? captor.transform : null);
+        }
+
+        DetectionManager.Instance?.LockCapture();
+        UIManager.Instance?.ShowMessage("Caught · Surrendering");
+        captureSequence = StartCoroutine(FinishCapture());
+    }
+
+    private IEnumerator FinishCapture()
+    {
+        yield return new WaitForSecondsRealtime(1.75f);
+        captureSequence = null;
+        LoadScene("GameOver", missionOver: true);
     }
 
     public void OnMissionComplete()
@@ -95,14 +142,13 @@ public class GameManager : MonoBehaviour
             FindAnyObjectByType<PauseMenuController>()?.Resume();
     }
 
-    private void LoadGameOver()
-    {
-        LoadScene("GameOver", missionOver: true);
-    }
-
     private void LoadScene(string sceneName, bool missionOver = false)
     {
-        CancelInvoke(nameof(LoadGameOver));
+        if (captureSequence != null)
+        {
+            StopCoroutine(captureSequence);
+            captureSequence = null;
+        }
         Time.timeScale = 1f;
         isGamePaused = false;
         isMissionOver = missionOver;

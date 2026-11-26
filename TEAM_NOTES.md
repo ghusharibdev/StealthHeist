@@ -151,8 +151,8 @@ Maham: Sunk Low, Remaining Manual Highest, AI docs: 1-page summary plus FSM diag
 | Level2.unity | Level 2 Lite | 4 |
 | PauseMenu.unity | Overlay, not in build list | Not in build list |
 Test scenes WorldTest, PlayerTest, AITest are dev only, never in Build Profiles.
-Level2 placeholder added in Phase 1 by Ghusharib. Full Level2 geometry is Phase 3 by Maham.
-Pause: Not yet made, scene only has Global Volume. Pause must be overlay in Main: PauseMenu_Canvas, Panel, PausedTitle, Resume/Restart/Quit buttons, PauseMenuController.cs. This is Phase 2 for Ghusharib.
+Level 2 grew from the Phase 1 placeholder into a playable level with its own layout and patrol difficulty.
+Pause is an overlay in Main and Level 2, with Resume, Restart, Quit to Menu, and Mute.
 
 ### Scene Flow
 MainMenu to Start to Main. Main to Pause to PauseMenu overlay. Pause to Resume to Main. Pause to Quit to MainMenu. Main to Caught to GameOver. GameOver to Restart to Main. GameOver to Menu to MainMenu. Main to All objectives plus exit to MissionComplete. MissionComplete to Next to Level2. MissionComplete to Replay to Main. MissionComplete to Menu to MainMenu. Level2 to Caught to GameOver. Level2 to All objectives plus exit to MissionComplete.
@@ -388,7 +388,7 @@ Gate 1 for Ghusharib PASSED: Main walkable, managers attached, Build Profiles se
 ### Phase 2, Vertical Slice, Gate 2 - Manual Plus AI
 | Owner | Manual Plus AI Tasks | Done When |
 | :--- | :--- | :--- |
-| Ghusharib | Vault fix DONE, HUD DONE, Pause overlay in Main REMAINING, GameOver plus MissionComplete wiring REMAINING, Integration of Phase 2 prefabs REMAINING, Delete CameraFollow when Cinemachine lands REMAINING, Delete World ObjectiveManager placeholder when Hadia version lands REMAINING | Full flow works on PC, no duplicate GameManager, no CameraFollow |
+| Ghusharib | Vault, HUD, Pause, Game Over, Mission Complete, and prefab integration are complete for PC. Cinemachine replaced CameraFollow and the full ObjectiveManager replaced the placeholder. | Passed in Unity Play Mode on both levels |
 | Hadia | Pickup placement 3 in Main, ObjectiveManager placement plus wiring to HUD, PlayerController test fix in PlayerTest, Cinemachine setup in PlayerTest and Main, Prop placement 6 plus cover validation plus DustMotes plus FootstepFX placement, AI code test for each | Collect 3, text updates, footsteps play, Cinemachine follows, cover blocks vision |
 | Maham | Guard prefab plus Animator placement in AITest and Main, Waypoint placement in Main, DetectionManager placement plus wiring to HUD, Door placement exit plus vault plus wiring, SecurityCamera placement plus rotation tuning, AI code test for each | Doors lock unlock, camera detects, guard chases, suspicion decays |
 Gate 2 test: Sneak, collect, open door, reach exit, caught, pause, restart, all work in Play. Camera is Cinemachine.
@@ -427,7 +427,8 @@ The current vertical slice starts in Main Menu. Both levels require a keycard, a
 - The HUD objective arrow follows the camera heading and displays the current destination and distance. It directs Eve through the next doorway until she reaches the objective’s room, skips pickups already collected, and switches to the Exit after all three items are secured.
 - Each level has five guards. Reception, Security, and the Vault each have one guard. The Gallery has two patrols covering its north and south sections. Level 2 has faster reactions and stronger perception.
 - Guards have wider cones, longer sight and sprint-hearing ranges, and lower chase thresholds in the deeper rooms. They investigate sprint noise and check a standing player’s exposed head above low cover. Crouching still reduces visibility, and solid walls block sight and attenuate footsteps. The covered spawn gives Eve room to watch the entrance patrol.
-- Camera counts remain two in Level 1 and four in Level 2.
+- Camera counts are two in Level 1 and four in Level 2.
+- Guard contact during a chase, full suspicion, or zero health starts a hands-up surrender. Patrols stop, Eve holds position, and Game Over opens after 1.75 seconds. Retry resets the same level.
 
 #### Build and integration check
 
@@ -435,7 +436,7 @@ Use Unity 6000.6.2f1. The build scene order is Main Menu, Main, Game Over, Missi
 
 Automated Play Mode checks passed the full pickup-to-exit flow on both levels, including lock and unlock behavior, HUD changes, pause, cover occlusion, detection decay, Game Over, retry, and the Mission Complete Timeline. Both lightmap and occlusion bakes completed. Room regression checks also cover the upright camera at spawn, orbit, and doorway crossings, the console override, and a side-aisle bypass around the Vault sensor.
 
-For Android, add Android Build Support in Unity Hub for this exact editor, including SDK, NDK, and OpenJDK if they are unavailable. Use the Android profile with IL2CPP, ARM64, API 26 or newer, and Landscape Left. Install the APK on a phone and check the safe area, two-finger joystick and action input, pause and resume, and a complete run through both levels.
+**Android status** — Touch controls are implemented. An APK and physical-phone results are still pending. The current integration machine has no Unity 6000.6.2f1 Android Build Support module installed and no phone connected through ADB. Maham can make APK v1 on a machine with that editor, Android Build Support, SDK, NDK, and OpenJDK. Switch the build target to Android, retain the five enabled scenes, and verify IL2CPP, ARM64, minimum API 26, Landscape Left, and Active Input Handling set to Both. [Unity Android setup](https://docs.unity.com/en-us/engine/6000.0/manual/platform-specific/android/getting-started/sdksetup)
 
 #### ProBuilder walkthrough for Maham
 
@@ -444,13 +445,19 @@ For Android, add Android Build Support in Unity Hub for this exact editor, inclu
 3. **Minutes 15–23.** Check collider coverage and playtest sight lines. Crouch behind a crate, then step into a clear lane. Watch the suspicion bar and confirm a guard can patrol without stopping against cover.
 4. **Minutes 23–30.** Review which objects contribute to baked lighting and occlusion. Run the bake after static geometry changes. Play from Main Menu and verify pickups, Vault, Exit, and the Next Level transition before handing back changes.
 
-### Phase 4, Polish Plus Performance, No New Features - Manual Plus AI Bug Fix, Still To Be Done
-| Owner | Manual Plus AI Tasks | Done When |
+### Phase 4, Android Playtest and Release Readiness
+
+Ghusharib’s core game and scene integration are complete for the PC milestone. The remaining work starts with APK v1 and focuses on phone testing and fixes. The Phase 5 viva work below still applies.
+
+| Owner | Next work | Done when |
 | :--- | :--- | :--- |
-| Ghusharib | Play on phone, tune HUD plus Pause, Final APK v2 build plus phone test, Build notes for APK v2, AI drafts, Ghusharib reviews, Fix 7 bugs in World/UI with AI help, AI suggests fix, Ghusharib tests fix in Unity | APK installs, no crash, frame rate stable, bugs fixed, notes done |
-| Hadia | Play on phone, tune player plus camera plus particles plus audio, Prop variety placement, Fix 7 bugs in Player with AI help, AI suggests fix, Hadia tests fix in Unity | No animation pop, audio not clipping, bugs fixed |
-| Maham | Play on phone, tune guard plus cameras plus doors plus detection, Guard difficulty tuning in Inspector, Patrol route tuning, APK v1 build plus phone test, Build notes for APK v1, AI drafts, Maham reviews, Fix 7 bugs in AI with AI help, AI suggests fix, Maham tests fix in Unity | Guards feel fair, APK v1 tested, bugs fixed, notes done |
-Gate 4 test: Full flow on 2 real phones, no red errors, no crash on scene change. Each tests on own phone. Bug fixes are still to be done, AI assisted, not skipped.
+| Maham | Build and install APK v1. Record its commit, phone model, OS, and build settings. Use both levels to tune the five patrols, camera sweeps, detection, door navigation, and capture. Record sustained frame rate and problem rooms, especially the Gallery and Vault. Profile AI, lighting, or effects if there are slowdowns. Fix and retest AI issues. | APK v1 boots on a real phone and both levels feel fair with touch controls. Guards respect cover and doors, the capture sequence ends in Game Over, and performance findings are recorded. |
+| Hadia | Use APK v1 to complete both levels entirely by touch. Check simultaneous joystick movement and camera orbit, crouch, interact, and coin throw. Check the objective arrow, pickups, camera clearance, and surrender animation on a smaller or notched screen. Check that controls recover after pause and after switching away from the game. Sprint and jump are keyboard-only today. Verify that the touch route remains playable in chases and at every obstacle, and fix any input or camera blockers. | Both levels and retries work with touch alone, buttons are reachable, movement does not stick, and the camera and animations stay readable on the test phone. |
+| Ghusharib | Integrate the verified fixes and review the HUD safe area, Pause, Game Over, restart, and level transitions on-device. Build APK v2 from the agreed commit after v1 blockers are resolved. Retest and record the final build and results. | The final APK installs and completes the release checklist on both test phones. |
+
+Keep the existing Phase 4 bug-fix records for each owner.
+
+**Android release check** — Install the same final APK on two physical Android phones. On each, play Main Menu → Level 1 → Level 2 → Mission Complete using touch. Also let a guard catch Eve, confirm hands-up → Game Over → Retry, and verify Pause → Resume and Quit to Menu. Record phone model, OS, build commit, results, and performance issues. Sign off when there are no crashes, softlocks, or touch blockers.
 
 ### Phase 5, Viva Plus Ship - Manual Plus AI Docs, Still To Be Done
 | Owner | Manual Plus AI Tasks | Done When |

@@ -125,6 +125,12 @@ public class GuardPatrol : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
     }
 
+    public void StopForCapture()
+    {
+        CurrentSpeed = 0f;
+        if (agent != null) agent.enabled = false;
+    }
+
     public void Stop()
     {
         if (agent != null && agent.isOnNavMesh)

@@ -104,8 +104,9 @@ public class GuardFSM : MonoBehaviour
                 break;
 
             case GuardState.Chase:
-                patrol.MoveToward(vision.lastSeenPosition, chaseSpeed);
                 TryTouchPlayer();
+                if (!enabled) break;
+                patrol.MoveToward(vision.lastSeenPosition, chaseSpeed);
                 if (sees) lostSightTimer = 0f;
                 else lostSightTimer += Time.deltaTime;
                 if (lostSightTimer >= loseSightTime) SetState(GuardState.Search);
@@ -143,6 +144,9 @@ public class GuardFSM : MonoBehaviour
         a.y = 0f; b.y = 0f;
         if (Vector3.Distance(a, b) > catchDistance) return;
 
+        if (GameManager.RequestCapture(this))
+            return;
+
         lastTouchTime = Time.time;
 
         if (vision.seenPlayer != cachedPlayerT)
@@ -152,6 +156,18 @@ public class GuardFSM : MonoBehaviour
         }
         if (cachedHealth != null) cachedHealth.TakeDamage(touchDamage);
         vision.ReportDetection(touchSuspicion);
+    }
+
+    public void HaltForCapture(Transform subject)
+    {
+        patrol.StopForCapture();
+        if (subject != null)
+        {
+            var direction = subject.position - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
+        }
+        enabled = false;
     }
 
     private void SetState(GuardState next)

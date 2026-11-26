@@ -11,9 +11,5 @@ public class LevelManager : MonoBehaviour
     public void LoadMain() { LoadScene("Main"); }
     public void LoadLevel2() { LoadScene("Level2"); }
 
-    public void OnPlayerCaught()
-    {
-        if (GameManager.Instance != null)
-            GameManager.Instance.OnPlayerCaught();
-    }
+    public void OnPlayerCaught() => GameManager.RequestCapture();
 }
