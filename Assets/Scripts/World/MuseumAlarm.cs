@@ -17,7 +17,7 @@ public class MuseumAlarm : MonoBehaviour
     private void Update()
     {
         float suspicion = DetectionManager.Instance != null ? DetectionManager.Instance.suspicion : 0f;
-        if (!activeAlarm && suspicion >= 50f)
+        if (!activeAlarm && suspicion >= DetectionManager.AlarmThreshold)
         {
             activeAlarm = true;
             if (siren != null)

@@ -7,6 +7,9 @@ public class DetectionManager : MonoBehaviour
 {
     public static DetectionManager Instance;
 
+    // Shared alarm threshold: MuseumAlarm sounds here and the run summary latches its alarm flag here.
+    public const float AlarmThreshold = 50f;
+
     [Range(0f, 100f)] public float suspicion;
     public float decayPerSecond = 5f;
     public float decayDelay = 0.1f;
@@ -99,6 +102,7 @@ public class DetectionManager : MonoBehaviour
     {
         suspicion = Mathf.Clamp(value, 0f, 100f);
         OnSuspicionChanged?.Invoke(suspicion);
+        GameManager.Instance?.RecordSuspicion(suspicion);
     }
 
     [ContextMenu("Test Add 30")]

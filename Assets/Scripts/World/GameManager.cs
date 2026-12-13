@@ -14,6 +14,17 @@ public class GameManager : MonoBehaviour
     public bool isMissionOver;
     public string CurrentLevel { get; private set; } = "Main";
 
+    // Survives scene changes: kept on Retry, Replay and Next Level. Direct level starts use Normal.
+    public Difficulty SelectedDifficulty { get; private set; } = Difficulty.Normal;
+    // Live totals for the attempt in progress (HUD reads Score from here).
+    public AttemptRecord CurrentAttempt { get; private set; }
+    // Snapshot of the last extracted run, for the MissionComplete results screen.
+    public RunSummary LastRunSummary { get; private set; }
+
+    private bool appInBackground;
+
+    public static bool IsGameplayLevel(string sceneName) => sceneName == "Main" || sceneName == "Level2";
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -27,6 +38,7 @@ public class GameManager : MonoBehaviour
         uiAudio = gameObject.AddComponent<AudioSource>();
         uiAudio.playOnAwake = false;
         SceneManager.sceneLoaded += WireMenuAudio;
+        SceneManager.sceneLoaded += BeginAttemptOnLevelLoad;
     }
 
     private void OnDestroy()
@@ -34,8 +46,72 @@ public class GameManager : MonoBehaviour
         if (Instance == this)
         {
             SceneManager.sceneLoaded -= WireMenuAudio;
+            SceneManager.sceneLoaded -= BeginAttemptOnLevelLoad;
             Instance = null;
         }
+    }
+
+    // Pressing Play on Main or Level2 directly skips MainMenu, so create the manager and start an attempt here.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureForDirectLevelStart()
+    {
+        string level = SceneManager.GetActiveScene().name;
+        if (Instance != null || !IsGameplayLevel(level))
+            return;
+
+        new GameObject("GameManager").AddComponent<GameManager>().StartAttempt(level);
+    }
+
+    private void Update()
+    {
+        // Active time excludes pause (timeScale 0), Android background, and the capture or extraction sequence.
+        if (CurrentAttempt != null && !isMissionOver && !isGamePaused && !appInBackground && Time.timeScale > 0f)
+            CurrentAttempt.AddActiveTime(Time.deltaTime);
+    }
+
+    private void OnApplicationPause(bool paused) => appInBackground = paused;
+
+    // ---------- Difficulty and attempt state ----------
+
+    public void SetDifficulty(Difficulty difficulty) => SelectedDifficulty = difficulty;
+
+    // For menu buttons wired in the Inspector: 0 = Easy, 1 = Normal, 2 = Hard.
+    public void SetDifficultyIndex(int index) =>
+        SelectedDifficulty = (Difficulty)Mathf.Clamp(index, (int)Difficulty.Easy, (int)Difficulty.Hard);
+
+    private void BeginAttemptOnLevelLoad(Scene scene, LoadSceneMode mode)
+    {
+        // Additive scenes (the future shared pause screen) belong to the current attempt.
+        if (mode == LoadSceneMode.Single && IsGameplayLevel(scene.name))
+            StartAttempt(scene.name);
+    }
+
+    private void StartAttempt(string level)
+    {
+        CurrentLevel = level;
+        CurrentAttempt = new AttemptRecord(level, SelectedDifficulty);
+        appInBackground = false;
+
+        // ObjectiveManager.Awake has already run when sceneLoaded fires, so its Instance is this level's.
+        var objectives = ObjectiveManager.Instance;
+        if (objectives != null)
+            objectives.OnCollected.AddListener(RecordObjective);
+    }
+
+    private void RecordObjective(string id) => CurrentAttempt?.RecordObjective(id);
+
+    // Called by optional loot cases. Returns false if the case already paid this attempt.
+    public bool RecordLoot(string id, int value, bool premium) =>
+        CurrentAttempt != null && !isMissionOver && CurrentAttempt.RecordLoot(id, value, premium);
+
+    // Called by the vault terminal when the sensor bypass succeeds.
+    public void RecordBypass() => CurrentAttempt?.RecordBypass();
+
+    // Called by DetectionManager whenever suspicion changes.
+    public void RecordSuspicion(float suspicion)
+    {
+        if (!isMissionOver)
+            CurrentAttempt?.RecordSuspicion(suspicion);
     }
 
     private void WireMenuAudio(Scene scene, LoadSceneMode mode)
@@ -56,15 +132,12 @@ public class GameManager : MonoBehaviour
     public static bool RequestCapture(GuardFSM captor = null)
     {
         string level = SceneManager.GetActiveScene().name;
-        if (level != "Main" && level != "Level2")
+        if (!IsGameplayLevel(level))
             return false;
 
         // Match the menu flow when testing a gameplay scene directly in the editor.
         if (Instance == null)
-        {
-            var manager = new GameObject("GameManager").AddComponent<GameManager>();
-            manager.CurrentLevel = level;
-        }
+            new GameObject("GameManager").AddComponent<GameManager>().StartAttempt(level);
 
         Instance.BeginCapture(captor);
         return true;
@@ -111,6 +184,12 @@ public class GameManager : MonoBehaviour
         if (isMissionOver)
             return;
 
+        // Award extraction and freeze the results before the scene change.
+        if (CurrentAttempt != null)
+        {
+            CurrentAttempt.RecordExtraction();
+            LastRunSummary = CurrentAttempt.Snapshot();
+        }
         LoadScene("MissionComplete", missionOver: true);
     }
 
