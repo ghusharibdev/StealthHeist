@@ -1,46 +1,56 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
+// Physical distraction coin. Launched with AddForce, bounces on its Physics Material,
+// and makes one noise on its first impact even if it keeps bouncing.
+[RequireComponent(typeof(Rigidbody))]
 public class CoinDistraction : MonoBehaviour
 {
     [SerializeField] private AudioClip impact;
+    [Tooltip("Hadia's Audio Mixer SFX group. Leave empty until the mixer exists.")]
+    [SerializeField] private AudioMixerGroup sfxGroup;
     [SerializeField] private float hearRadius = 6f;
-    private Vector3 start;
-    private Vector3 landing;
-    private float elapsed;
-    private bool flying;
-    private const float FlightTime = 0.45f;
+    [SerializeField] private float flightTime = 0.5f;
+    [SerializeField] private float lifetime = 4f;
 
-    public void Launch(Vector3 origin, Vector3 destination)
+    private Rigidbody body;
+    private bool resolved;
+
+    private void Awake() => body = GetComponent<Rigidbody>();
+
+    // Solve the launch velocity for a ballistic arc that lands at destination after flightTime.
+    public void Launch(Vector3 origin, Vector3 destination, Collider[] ignore)
     {
-        start = origin;
-        landing = destination;
-        elapsed = 0f;
-        flying = true;
+        foreach (var other in ignore)
+            foreach (var mine in GetComponentsInChildren<Collider>())
+                Physics.IgnoreCollision(mine, other);
+
+        Vector3 velocity = (destination - origin) / flightTime - 0.5f * Physics.gravity * flightTime;
+        body.AddForce(velocity, ForceMode.VelocityChange);
+        body.AddTorque(Random.onUnitSphere * 10f, ForceMode.VelocityChange);
+        Destroy(gameObject, lifetime);
     }
 
-    private void Update()
+    private void OnCollisionEnter(Collision collision)
     {
-        if (!flying)
+        if (resolved)
             return;
+        resolved = true;
 
-        elapsed += Time.deltaTime;
-        float progress = Mathf.Clamp01(elapsed / FlightTime);
-        transform.position = Vector3.Lerp(start, landing, progress) +
-            Vector3.up * (Mathf.Sin(progress * Mathf.PI) * 0.65f);
-        transform.Rotate(0f, 300f * Time.deltaTime, 450f * Time.deltaTime);
-        if (progress < 1f)
-            return;
-
-        flying = false;
-        transform.rotation = Quaternion.identity;
+        Vector3 point = collision.GetContact(0).point;
         foreach (var guard in FindObjectsByType<GuardFSM>())
         {
-            if ((guard.transform.position - landing).sqrMagnitude <= hearRadius * hearRadius)
-                guard.InvestigateNoise(landing);
+            if ((guard.transform.position - point).sqrMagnitude <= hearRadius * hearRadius)
+                guard.InvestigateNoise(point);
         }
 
-        if (impact != null)
-            AudioSource.PlayClipAtPoint(impact, landing, 0.6f);
-        Destroy(gameObject, 3f);
+        if (impact == null)
+            return;
+        var source = gameObject.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = sfxGroup;
+        source.spatialBlend = 1f;
+        source.minDistance = 1f;
+        source.maxDistance = 20f;
+        source.PlayOneShot(impact, 0.6f);
     }
 }

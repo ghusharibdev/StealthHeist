@@ -57,6 +57,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             null => "",
             SecurityOverride terminal => terminal.IsUsed ? "" : "Disable security cameras",
+            VaultBypassTerminal bypass => bypass.IsAvailable ? "Bypass vault sensor" : "",
             DoorController door => door.isLocked ? "Check locked door" : "Use door",
             _ => "Interact"
         };
