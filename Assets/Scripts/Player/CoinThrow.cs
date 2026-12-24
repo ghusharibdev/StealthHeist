@@ -33,6 +33,7 @@ public class CoinThrow : MonoBehaviour
                 QueryTriggerInteraction.Ignore))
             destination = floor.point + Vector3.up * 0.06f;
 
-        Instantiate(coinPrefab, origin, Quaternion.identity).Launch(origin, destination);
+        Instantiate(coinPrefab, origin, Quaternion.identity)
+            .Launch(origin, destination, GetComponentsInChildren<Collider>());
     }
 }
