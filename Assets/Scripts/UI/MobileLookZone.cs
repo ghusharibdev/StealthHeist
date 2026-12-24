@@ -9,21 +9,44 @@ public class MobileLookZone : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (activePointer == int.MinValue && Time.timeScale > 0f)
+        if (activePointer == int.MinValue && MobileInput.CanUseControls)
+        {
             activePointer = eventData.pointerId;
+            MobileInput.LookHeld = true;
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (eventData.pointerId == activePointer && Time.timeScale > 0f && Screen.width > 0)
+        if (eventData.pointerId == activePointer && MobileInput.CanUseControls && Screen.width > 0)
+        {
+            MobileInput.LookHeld = true;
             MobileInput.LookYaw += eventData.delta.x * 260f / Screen.width;
+        }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
         if (eventData.pointerId == activePointer)
-            activePointer = int.MinValue;
+        {
+            Release();
+        }
     }
 
-    private void OnDisable() => activePointer = int.MinValue;
+    public void Release()
+    {
+        activePointer = int.MinValue;
+        MobileInput.LookHeld = false;
+        MobileInput.LookYaw = 0f;
+    }
+
+    private void Update()
+    {
+        if (!MobileInput.CanUseControls)
+            Release();
+    }
+
+    private void OnDisable() => Release();
+    private void OnApplicationFocus(bool focused) { if (!focused) Release(); }
+    private void OnApplicationPause(bool paused) { if (paused) Release(); }
 }

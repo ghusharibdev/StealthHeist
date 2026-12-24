@@ -278,6 +278,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraHeading
   player: {fileID: 266025358}
   mouseSensitivity: 4
+  turnSmoothTime: 0.18
+  orbitReturnDelay: 0.25
 --- !u!1 &203844586
 GameObject:
   m_ObjectHideFlags: 0
@@ -889,6 +891,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 961739753}
+    - target: {fileID: 5517169352227402800, guid: c97df86550c309249b57e96f60c098a5, type: 3}
+      propertyPath: cameraHeading
+      value:
+      objectReference: {fileID: 198178711}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

@@ -13,3 +13,11 @@
 *.slnx
 *.user
 .DS_Store
+
+# Local Codex data and Android build cache
+.codex/
+.utmp/
+
+# Unity crash-recovery scene copies
+/Assets/_Recovery/
+/Assets/_Recovery.meta

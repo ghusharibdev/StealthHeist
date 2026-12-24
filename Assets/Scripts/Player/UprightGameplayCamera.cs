@@ -10,10 +10,12 @@ public sealed class UprightGameplayCamera : CinemachineExtension
     [SerializeField, Range(0, 45)] private float downwardPitch = 14f;
     [SerializeField, Min(0.01f)] private float radius = 0.20f;
     [SerializeField, Min(0.01f)] private float recoveryTime = 0.23f;
+    [SerializeField, Min(0f)] private float followSmoothTime = 0.08f;
     [SerializeField] private LayerMask obstacles;
 
     private float armLength;
     private float recoveryDelay;
+    private Vector3 smoothedFocus;
 
     protected override void PostPipelineStageCallback(CinemachineVirtualCameraBase camera, CinemachineCore.Stage stage,
         ref CameraState state, float deltaTime)
@@ -25,7 +27,16 @@ public sealed class UprightGameplayCamera : CinemachineExtension
         // A close wall can never move the camera past its aim point and invert the view.
         var target = camera.Follow;
         var rotation = Quaternion.Euler(downwardPitch, target.eulerAngles.y, 0f);
-        var focus = target.position + Vector3.up * focusHeight;
+        var desiredFocus = target.position + Vector3.up * focusHeight;
+        bool reset = !camera.PreviousStateIsValid || deltaTime < 0f ||
+            (desiredFocus - smoothedFocus).sqrMagnitude > 25f;
+        if (reset || followSmoothTime <= 0f)
+            smoothedFocus = desiredFocus;
+        else if (deltaTime > 0f)
+            smoothedFocus = Vector3.Lerp(smoothedFocus, desiredFocus,
+                1f - Mathf.Exp(-deltaTime / followSmoothTime));
+
+        var focus = smoothedFocus;
         var offset = rotation * new Vector3(shoulder, 0f, -distance);
         float desiredLength = offset.magnitude;
         Vector3 direction = offset / desiredLength;
@@ -35,7 +46,7 @@ public sealed class UprightGameplayCamera : CinemachineExtension
                 QueryTriggerInteraction.Ignore))
             clearance = Mathf.Max(0.025f, hit.distance - 0.035f);
 
-        if (!camera.PreviousStateIsValid || deltaTime < 0f)
+        if (reset)
         {
             armLength = clearance;
             recoveryDelay = 0f;

@@ -58,6 +58,7 @@ public class PlayerInteraction : MonoBehaviour
             null => "",
             SecurityOverride terminal => terminal.IsUsed ? "" : "Disable security cameras",
             DoorController door => door.isLocked ? "Check locked door" : "Use door",
+            LootCase loot => loot.CanInteract ? "Open optional loot case" : "",
             _ => "Interact"
         };
         string control = MobileInput.UseTouch ? "Tap Interact" : "E";
@@ -66,7 +67,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Interact(IInteractable target)
     {
-        if (target == null)
+        if (target == null || !MobileInput.CanUseControls)
             return;
 
         target.Interact();

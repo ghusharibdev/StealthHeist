@@ -5,10 +5,17 @@ public static class MobileInput
     public static float Horizontal;
     public static float Vertical;
     public static bool CrouchHeld;
+    public static bool SprintHeld;
     public static bool InteractPressed;
     public static bool ThrowPressed;
     public static float LookYaw;
+    public static bool LookHeld;
     public static bool UseTouch => Application.isMobilePlatform;
+    public static bool CanUseControls => Time.timeScale > 0f &&
+        (GameManager.Instance == null || !GameManager.Instance.isMissionOver);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetForPlay() => Reset();
 
     public static bool ConsumeInteract()
     {
@@ -35,12 +42,20 @@ public static class MobileInput
     {
         InteractPressed = ThrowPressed = false;
         LookYaw = 0f;
+        LookHeld = false;
     }
 
     public static void Reset()
     {
-        Horizontal = Vertical = 0f;
         CrouchHeld = false;
+        ReleaseHeldControls();
+    }
+
+    // Interruptions release fingers without making Eve stand up from cover.
+    public static void ReleaseHeldControls()
+    {
+        Horizontal = Vertical = 0f;
+        SprintHeld = false;
         ResetFrame();
     }
 }

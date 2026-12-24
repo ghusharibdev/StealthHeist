@@ -1,0 +1,20 @@
+Footstep sound credits
+
+Creator: Kenney
+Pack: Impact Sounds 1.0
+Original source: https://kenney.nl/assets/impact-sounds
+License: Creative Commons Zero (CC0 1.0 Universal)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-20
+
+Included unmodified recordings:
+footstep_concrete_000.ogg
+footstep_concrete_001.ogg
+footstep_concrete_002.ogg
+footstep_concrete_003.ogg
+footstep_concrete_004.ogg
+
+Download mirror:
+https://cc0-sounds.exi.software/collection/kenney_impactsounds/
+
+Playback volume and pitch are adjusted in PlayerFootsteps; original files are unchanged.

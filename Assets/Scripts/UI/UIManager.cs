@@ -11,8 +11,14 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TMP_Text message;
     [SerializeField] private TMP_Text detectionStatus;
     [SerializeField] private TMP_Text interactionHint;
+    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private TMP_Text healthText;
+    [SerializeField] private TMP_Text scoreText;
     private Image detectionFill;
     private float messageUntil;
+    private int displayedHealth = -1;
+    private int displayedMaxHealth = -1;
+    private int displayedScore = -1;
 
     private void Awake()
     {
@@ -20,6 +26,9 @@ public class UIManager : MonoBehaviour
         detectionFill = detectionBarFillRect != null ? detectionBarFillRect.GetComponent<Image>() : null;
         UpdateObjectiveText(0, ObjectiveManager.TotalObjectives);
         UpdateDetectionBar(0);
+        if (playerHealth == null)
+            playerHealth = FindAnyObjectByType<PlayerHealth>();
+        UpdateVitals();
     }
 
     private void OnDestroy()
@@ -30,6 +39,7 @@ public class UIManager : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateVitals();
         var detection = DetectionManager.Instance;
         if (detection != null)
         {
@@ -49,6 +59,32 @@ public class UIManager : MonoBehaviour
         }
         if (message != null && message.gameObject.activeSelf && Time.unscaledTime >= messageUntil)
             message.gameObject.SetActive(false);
+    }
+
+    private void UpdateVitals()
+    {
+        if (healthText != null && playerHealth != null)
+        {
+            float maximum = Mathf.Max(1f, playerHealth.maxHealth);
+            float current = Mathf.Clamp(playerHealth.health, 0f, maximum);
+            int hp = Mathf.CeilToInt(current);
+            int maxHp = Mathf.CeilToInt(maximum);
+            if (hp != displayedHealth || maxHp != displayedMaxHealth)
+            {
+                healthText.text = $"HP: {hp} / {maxHp}";
+                displayedHealth = hp;
+                displayedMaxHealth = maxHp;
+            }
+            healthText.color = current <= maximum * 0.25f ? new Color(1f, 0.35f, 0.3f) : Color.white;
+        }
+
+        int score = GameManager.Instance != null && GameManager.Instance.CurrentAttempt != null
+            ? GameManager.Instance.CurrentAttempt.Score : 0;
+        if (scoreText != null && score != displayedScore)
+        {
+            scoreText.text = "Score: " + score;
+            displayedScore = score;
+        }
     }
 
     public void UpdateDetectionBar(float value)

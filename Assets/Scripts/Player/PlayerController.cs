@@ -9,6 +9,7 @@ public class PlayerController : MonoBehaviour
     public float turnSpeed = 10f;
     public float gravity = -19.62f;
     public Transform cameraTransform;
+    [SerializeField] private CameraHeading cameraHeading;
     public bool isCrouching;
     [SerializeField] private float jumpHeight = 0.75f;
     [SerializeField] private float crouchHeight = 1.1f;
@@ -31,6 +32,9 @@ public class PlayerController : MonoBehaviour
         standHeight = controller.height;
         standCenter = controller.center;
         crouchRequested = isCrouching;
+        // Apply the capsule dimensions even if the prefab starts crouched.
+        isCrouching = false;
+        SetCrouch(crouchRequested);
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
     }
@@ -54,13 +58,15 @@ public class PlayerController : MonoBehaviour
             SetCrouch(touch ? MobileInput.CrouchHeld : crouchRequested);
         }
 
-        var forward = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
+        var forward = cameraHeading != null
+            ? cameraHeading.GetMovementForward(input.sqrMagnitude > 0.001f)
+            : cameraTransform != null ? cameraTransform.forward : Vector3.forward;
         forward.y = 0f;
         forward.Normalize();
         var right = Vector3.Cross(Vector3.up, forward);
         var direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
 
-        bool sprint = !touch && canControl && Input.GetKey(KeyCode.LeftShift);
+        bool sprint = canControl && (touch ? MobileInput.SprintHeld : Input.GetKey(KeyCode.LeftShift));
         bool jump = !touch && canControl && Input.GetKeyDown(KeyCode.Space);
         Move(direction, sprint, jump);
     }
@@ -87,7 +93,11 @@ public class PlayerController : MonoBehaviour
         IsSprinting = canSprint && horizontalVelocity.sqrMagnitude > 0.01f;
     }
 
-    private void OnDisable() => IsSprinting = false;
+    private void OnDisable()
+    {
+        IsSprinting = false;
+        cameraHeading?.ResetMovementHeading();
+    }
 
     private void SetCrouch(bool requested)
     {
@@ -97,9 +107,18 @@ public class PlayerController : MonoBehaviour
         if (!requested)
         {
             float radius = Mathf.Max(0.05f, controller.radius - controller.skinWidth);
-            Vector3 head = transform.TransformPoint(standCenter + Vector3.up * (standHeight * 0.5f - radius));
-            if (Physics.CheckSphere(head, radius, postureObstacles, QueryTriggerInteraction.Ignore))
-                return;
+            // Check the space added above the crouched capsule, ignoring our own colliders.
+            // A head-only sphere misses low beams between crouching and standing height.
+            float bottom = standCenter.y - standHeight * 0.5f;
+            Vector3 lower = transform.TransformPoint(new Vector3(standCenter.x,
+                bottom + controller.height - radius, standCenter.z));
+            Vector3 upper = transform.TransformPoint(standCenter + Vector3.up * (standHeight * 0.5f - radius));
+            foreach (Collider obstacle in Physics.OverlapCapsule(lower, upper, radius,
+                postureObstacles, QueryTriggerInteraction.Ignore))
+            {
+                if (obstacle != controller && !obstacle.transform.IsChildOf(transform))
+                    return;
+            }
         }
 
         isCrouching = requested;

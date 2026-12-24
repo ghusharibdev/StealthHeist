@@ -9,22 +9,52 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     [SerializeField] private GameObject actionButtons;
     [SerializeField] private Image crouchButton;
     [SerializeField] private float radius = 84f;
+    [SerializeField, Range(0f, 0.5f)] private float deadZone = 0.1f;
     private int pointer = int.MinValue;
     private Vector2 origin;
+    private bool drawnCrouch;
 
     private void Awake()
     {
-        actionButtons.SetActive(MobileInput.UseTouch);
-        baseRing.gameObject.SetActive(false);
+        if (actionButtons != null)
+            actionButtons.SetActive(MobileInput.UseTouch);
+        if (baseRing != null)
+            baseRing.gameObject.SetActive(false);
         gameObject.SetActive(MobileInput.UseTouch);
     }
 
     private void OnEnable() => DrawCrouch();
     private void OnDisable() => Release();
 
+    private void Update()
+    {
+        if (!MobileInput.CanUseControls)
+            Release();
+        if (drawnCrouch != MobileInput.CrouchHeld)
+            DrawCrouch();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused)
+            Interrupt();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            Interrupt();
+    }
+
+    private void Interrupt()
+    {
+        Release();
+        MobileInput.ReleaseHeldControls();
+    }
+
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (pointer != int.MinValue || Time.timeScale == 0f)
+        if (pointer != int.MinValue || !MobileInput.CanUseControls || baseRing == null || stick == null)
             return;
 
         pointer = eventData.pointerId;
@@ -35,13 +65,18 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (eventData.pointerId != pointer || Time.timeScale == 0f)
+        if (eventData.pointerId != pointer || !MobileInput.CanUseControls)
             return;
 
-        Vector2 delta = Vector2.ClampMagnitude(LocalPoint(eventData) - origin, radius);
+        float movementRadius = Mathf.Max(1f, radius);
+        Vector2 delta = Vector2.ClampMagnitude(LocalPoint(eventData) - origin, movementRadius);
         stick.anchoredPosition = delta;
-        MobileInput.Horizontal = delta.x / radius;
-        MobileInput.Vertical = delta.y / radius;
+        Vector2 input = delta / movementRadius;
+        float magnitude = input.magnitude;
+        input = magnitude <= deadZone ? Vector2.zero : input.normalized *
+            Mathf.Clamp01((magnitude - deadZone) / (1f - deadZone));
+        MobileInput.Horizontal = input.x;
+        MobileInput.Vertical = input.y;
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -56,22 +91,35 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         MobileInput.Horizontal = MobileInput.Vertical = 0f;
         if (baseRing != null)
         {
-            stick.anchoredPosition = Vector2.zero;
+            if (stick != null)
+                stick.anchoredPosition = Vector2.zero;
             baseRing.gameObject.SetActive(false);
         }
     }
 
     public void ToggleCrouch()
     {
+        if (!MobileInput.CanUseControls)
+            return;
         MobileInput.CrouchHeld = !MobileInput.CrouchHeld;
         DrawCrouch();
     }
 
-    public void Interact() => MobileInput.InteractPressed = true;
-    public void Throw() => MobileInput.ThrowPressed = true;
+    public void Interact()
+    {
+        if (MobileInput.CanUseControls)
+            MobileInput.InteractPressed = true;
+    }
+
+    public void Throw()
+    {
+        if (MobileInput.CanUseControls)
+            MobileInput.ThrowPressed = true;
+    }
 
     private void DrawCrouch()
     {
+        drawnCrouch = MobileInput.CrouchHeld;
         if (crouchButton != null)
             crouchButton.color = MobileInput.CrouchHeld ? new Color(0.12f, 0.32f, 0.28f, 0.95f) : Color.white;
     }
