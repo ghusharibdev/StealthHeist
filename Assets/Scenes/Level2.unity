@@ -6999,7 +6999,7 @@ MonoBehaviour:
   accessChance: 0.6
   cursorSpeed: 450
   accessToBypass: 3
-  bypassDuration: 20
+  bypassDuration: 60
 --- !u!65 &336752959
 BoxCollider:
   m_ObjectHideFlags: 0

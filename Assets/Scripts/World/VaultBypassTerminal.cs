@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public enum PacketType { Access, Security }
 
 // Optional Level 2 hack beside the Security Console. Catch green access packets, avoid black
-// security packets. Three greens disable the vault floor sensor for 20 gameplay seconds.
+// security packets. Three greens disable the vault floor sensor for 60 gameplay seconds.
 // The panel UI is built in code, so the only wiring is the sensor and the console light.
 public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
 {
@@ -30,7 +30,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
     [SerializeField] private int accessToBypass = 3;
 
     [Header("Bypass")]
-    [SerializeField] private float bypassDuration = 20f;
+    [SerializeField] private float bypassDuration = 60f;
 
     private const int PointsPerAccess = 10;
     private const int IntegrityLoss = 20;
