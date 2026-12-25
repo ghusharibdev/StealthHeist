@@ -24,11 +24,6 @@
                         <ui:Button name="replay" text="Replay" />
                         <ui:Button name="main-menu" text="Main Menu" />
                     </ui:VisualElement>
-                    <ui:Label text="Music: The Rise of the Mech Beings — Eric Matyas" class="music-credit" />
-                    <ui:Label text="www.soundimage.org" class="music-credit" />
-                    <ui:Label text="Sprint/Hand/Throw icons: Lorc &amp; Delapouite — game-icons.net" class="music-credit" />
-                    <ui:Label text="CC BY 3.0 — creativecommons.org/licenses/by/3.0" class="music-credit" />
-                    <ui:Label text="Crouch icon: Leremy — flaticon.com" class="music-credit" />
                 </ui:VisualElement>
             </ui:ScrollView>
         </ui:VisualElement>

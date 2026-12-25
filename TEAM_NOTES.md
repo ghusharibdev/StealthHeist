@@ -33,7 +33,7 @@ Physics.Raycast and OverlapSphere, guard vision, interaction, camera.
 Animator plus Mixamo.
 SceneManager loads gameplay and results scenes. Pause uses a Canvas overlay inside each gameplay scene.
 Git plus 【entity-GitHub¦canonical_name=GitHub】 with LFS.
-Input: Active Input Handling = Both. Legacy Input.GetAxis plus MobileInput bridge.
+Input: Active Input Handling = Input System Package (New). GameplayInput reads desktop keyboard/mouse; MobileInput supplies touch joystick/actions through InputSystemUIInputModule pointer events.
 
 ## Repo Layout
 Assets/Scripts/World/ GameManager attempt state and level security (Maham), MobileInput (Hadia)
@@ -251,7 +251,7 @@ Select material, Shader, Universal Render Pipeline/Lit.
 
 The production scene list is `MainMenu`, `Main`, `GameOver`, `MissionComplete`, and `Level2`, in that order. An AR scene belongs in the build list if the viewer uses a separate scene. Keep `MainMenu` at index 0.
 
-For the Android APK, use IL2CPP, ARM64, Landscape Left, Active Input Handling Both, and minimum API 26 as the baseline. Validate the final Android profile and ARCore requirements in Unity. Maham owns the build and signing checklist and captures rendering, CPU, and memory results. Hadia verifies touch and the AR viewer.
+For the Android APK, use IL2CPP, ARM64, Landscape Left, Active Input Handling Input System Package (New), and minimum API 26 as the baseline. Validate the final Android profile and ARCore requirements in Unity. Maham owns the build and signing checklist and captures rendering, CPU, and memory results. Hadia verifies touch and the AR viewer.
 
 ## Script Specifications and Integration Reference
 Use these references with the current C# files. Preserve the shared interfaces and validate Inspector wiring and UnityEvents in Play Mode. Follow the release ownership table for changes that span World, UI, Player, and AI.
@@ -390,6 +390,12 @@ Work in the existing game scenes in Unity `6000.6.2f1`. Pull `main` and fetch th
 
 #### Hadia implementation handoff
 
+**2026-12-25 results cleanup:** Mission Complete shows only mission information, player score/performance, and navigation. Music and icon attribution moved to a separate Main Menu > Credits panel, created automatically without scene wiring. Android C# compilation passed; phone layout and Credits navigation still need a visual check.
+
+**2026-12-25 distraction correction:** The coin prefab hearing radius is now 10m. Guard investigations use reachable NavMesh points and continue through travel/arrival instead of ending after three seconds; brief looking-around and return-to-patrol follow, with a 15-second safety limit. Repeated noises do not reset an active investigation and an active chase keeps priority. See [coin distraction check](HADIA_COIN_DISTRACTION_FIX.md); production-room and phone checks remain pending. AR remains Hadia's next new feature.
+
+**2026-12-25 input fix:** Gameplay polling now uses the installed new Input System through GameplayInput. Old Input API calls were removed from player movement, interaction, coin throwing, camera orbit, and the vault terminal, matching Active Input Handling = New and the existing production UI modules. Touch controls retain their MobileInput bridge. See [input mismatch fix/checks](HADIA_INPUT_FIX.md); regression checks on both levels and the phone remain pending.
+
 **2026-12-25 icon controls:** MobileActionPanel now loads optional Sprint/Crouch/Interact/Throw sprites from `Resources/MobileIcons`, replaces labels when each sprite is present, and preserves safe positioning and toggle highlights. A dedicated PNG importer handles Sprite settings. Recommended Game-icons.net artwork and CC BY attribution are documented in [mobile icon setup](HADIA_MOBILE_ICONS.md). All four PNGs are imported. Hand was renamed Interact, metadata names were aligned with the original GUIDs preserved, and import settings normalize the supplied monochrome masks. Crouch uses the Leremy/Flaticon alternative with updated attribution. Phone recognition/appearance checks remain pending.
 
 **2026-12-25 mobile UI update:** Main and Level2 have a styled, adaptive two-by-two action panel within the safe area, with extra edge padding and controls above the camera-drag target. Mobile Sprint is now a one-tap toggle; crouch and interruptions cancel it. Hadia imported both Kenney Voiceover Pack lines: `Resources/Audio/mission_failed` plays on Game Over and `Resources/Audio/mission_completed` plays on Mission Complete for either level. Both play once and honor Mute. See [mobile UI and voice setup](HADIA_MOBILE_UI_AND_VOICE.md); final Android clipping/readability and device voice playback checks remain pending.
@@ -400,7 +406,7 @@ Work in the existing game scenes in Unity `6000.6.2f1`. Pull `main` and fetch th
 
 The merge retains the completed player and UI work: crouch and standing clearance,
 camera follow/orbit corrections, replacement footsteps, standing locomotion Blend
-Tree, mobile pointer handling and held Sprint, difficulty
+Tree, mobile pointer handling and toggle Sprint, difficulty
 selection, HP/score HUD, reusable optional loot case, and UI Toolkit results.
 Guides: [Step 4](HADIA_STEP_4.md), [Step 5](HADIA_STEP_5.md),
 [Step 6](HADIA_STEP_6.md), [Step 7](HADIA_STEP_7.md), and [Step 8](HADIA_STEP_8.md).

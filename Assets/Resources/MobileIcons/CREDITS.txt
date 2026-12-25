@@ -15,4 +15,4 @@ Use subject to the Flaticon free license and required creator attribution.
 
 Source PNGs are preserved. Unity's import settings render monochrome shapes white
 and use existing alpha or the white-on-black mask for transparency. UI resizes
-and tints the sprites. The results screen credits both sources and creators.
+and tints the sprites. Main Menu > Credits lists both sources and creators.

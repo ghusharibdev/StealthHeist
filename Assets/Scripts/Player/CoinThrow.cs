@@ -10,7 +10,7 @@ public class CoinThrow : MonoBehaviour
 
     private void Update()
     {
-        bool requested = MobileInput.ConsumeThrow() || Input.GetKeyDown(KeyCode.Q);
+        bool requested = MobileInput.ConsumeThrow() || GameplayInput.ThrowPressed;
         if (requested && Time.timeScale > 0f &&
             (GameManager.Instance == null || !GameManager.Instance.isMissionOver))
             Throw();

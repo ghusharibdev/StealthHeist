@@ -66,6 +66,25 @@ public class GuardPatrol : MonoBehaviour
         }
     }
 
+    // Coins can hit a wall or prop instead of the floor. Use a nearby reachable
+    // point on this guard's NavMesh rather than sending its agent into geometry.
+    public bool TryGetInvestigationPoint(Vector3 sound, out Vector3 point)
+    {
+        point = sound;
+        point.y = transform.position.y;
+        if (agent == null || !agent.isOnNavMesh)
+            return true; // Preserve collider-aware movement in unbaked test scenes.
+
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        if (!NavMesh.SamplePosition(sound, out var hit, 2f, filter))
+            return false;
+        var path = new NavMeshPath();
+        if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
+            return false;
+        point = hit.position;
+        return true;
+    }
+
     // Returns true when arrived
     public bool MoveToward(Vector3 target, float speed)
     {

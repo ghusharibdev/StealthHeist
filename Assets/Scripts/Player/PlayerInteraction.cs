@@ -22,7 +22,7 @@ public class PlayerInteraction : MonoBehaviour
 
         var target = FindTarget();
         UpdateHint(target);
-        if (requested || Input.GetKeyDown(KeyCode.E))
+        if (requested || GameplayInput.InteractPressed)
             Interact(target);
     }
 

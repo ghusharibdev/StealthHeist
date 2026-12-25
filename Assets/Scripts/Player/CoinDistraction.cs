@@ -9,7 +9,7 @@ public class CoinDistraction : MonoBehaviour
     [SerializeField] private AudioClip impact;
     [Tooltip("Hadia's Audio Mixer SFX group. Leave empty until the mixer exists.")]
     [SerializeField] private AudioMixerGroup sfxGroup;
-    [SerializeField] private float hearRadius = 6f;
+    [SerializeField, Min(0.1f)] private float hearRadius = 10f;
     [SerializeField] private float flightTime = 0.5f;
     [SerializeField] private float lifetime = 4f;
 

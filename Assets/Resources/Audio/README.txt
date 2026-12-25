@@ -4,7 +4,7 @@ Creator: Eric Matyas
 Source: https://soundimage.org/dark-ominous/
 Attribution requirements: https://soundimage.org/attribution-info/
 Downloaded and imported by Hadia, 25 December 2026.
-The required creator and website credit appears on the in-game results screen.
+The creator and website credit appears in Main Menu > Credits.
 Use is subject to the creator's license and attribution terms.
 
 GameManager automatically loads Resources/Audio/HeistLoop at runtime.

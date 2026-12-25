@@ -122,7 +122,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
 
         // Resuming from pause re-enables movement, so hold the player still every frame.
         SetPlayerControl(false);
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (GameplayInput.EscapePressed)
         {
             Close();
             return;
@@ -155,8 +155,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
     private void MoveCursor(float dt)
     {
         // Keyboard (WASD / arrows) on PC, the on-screen joystick on touch.
-        var input = new Vector2(Input.GetAxisRaw("Horizontal") + MobileInput.Horizontal,
-            Input.GetAxisRaw("Vertical") + MobileInput.Vertical);
+        var input = GameplayInput.Movement + new Vector2(MobileInput.Horizontal, MobileInput.Vertical);
         input = Vector2.ClampMagnitude(input, 1f);
 
         Vector2 limit = PanelSize * 0.5f - Vector2.one * (CursorSize * 0.5f);

@@ -35,9 +35,9 @@ public class CameraHeading : MonoBehaviour
 
         IsManualOrbit = MobileInput.UseTouch
             ? MobileInput.LookHeld || Mathf.Abs(yaw) > 0.0001f
-            : Input.GetMouseButton(1);
+            : GameplayInput.OrbitHeld;
         if (!MobileInput.UseTouch && IsManualOrbit)
-            yaw += Input.GetAxisRaw("Mouse X") * mouseSensitivity;
+            yaw += GameplayInput.OrbitDelta * mouseSensitivity;
 
         if (IsManualOrbit)
         {

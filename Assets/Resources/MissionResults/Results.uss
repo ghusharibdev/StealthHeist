@@ -23,4 +23,3 @@
 .compact .results-scroll { margin-left: 0; margin-top: 30%; }
 .compact .stat { width: 50%; }
 .compact .actions { flex-direction: column; }
-.music-credit { font-size: 16px; color: rgb(169, 188, 187); white-space: normal; margin-top: 4px; }

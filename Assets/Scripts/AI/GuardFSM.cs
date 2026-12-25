@@ -23,6 +23,10 @@ public class GuardFSM : MonoBehaviour
     public float searchDuration = 5f;
     public float lookAroundSpeed = 60f;
 
+    [Header("Noise investigation")]
+    [SerializeField, Min(1f)] private float investigationTravelTimeout = 15f;
+    [SerializeField, Min(0.1f)] private float noiseLookDuration = 2f;
+
     [Header("Touch")]
     public float catchDistance = 1.2f;
     public float touchDamage = 25f;
@@ -40,6 +44,8 @@ public class GuardFSM : MonoBehaviour
     private float lostSightTimer;
     private float investigationUntil;
     private Vector3 investigationPosition;
+    private bool investigatingNoise;
+    private float noiseLookRemaining;
     private float lastLocalEvidence = float.NegativeInfinity;
     private float searchTimer;
     private float lastTouchTime = -999f;
@@ -60,12 +66,18 @@ public class GuardFSM : MonoBehaviour
 
     public void InvestigateNoise(Vector3 position)
     {
-        if (state == GuardState.Chase || Time.time < investigationUntil ||
+        if (!isActiveAndEnabled || Time.timeScale <= 0f ||
+            (GameManager.Instance != null && GameManager.Instance.isMissionOver) ||
+            state == GuardState.Chase || investigatingNoise ||
             (vision.canSeePlayer && Suspicion() >= chaseThreshold))
             return;
 
-        investigationPosition = position;
-        investigationUntil = Time.time + 3f;
+        if (!patrol.TryGetInvestigationPoint(position, out investigationPosition))
+            return;
+        investigatingNoise = true;
+        investigationUntil = Time.time + investigationTravelTimeout;
+        noiseLookRemaining = noiseLookDuration;
+        lastLocalEvidence = Time.time;
         SetState(GuardState.Suspicious);
     }
 
@@ -92,9 +104,21 @@ public class GuardFSM : MonoBehaviour
                     SetState(GuardState.Chase);
                     break;
                 }
-                if (Time.time < investigationUntil)
+                if (investigatingNoise)
                 {
-                    patrol.MoveToward(investigationPosition, searchSpeed);
+                    if (Time.time >= investigationUntil)
+                    {
+                        patrol.Stop();
+                        SetState(GuardState.Return);
+                    }
+                    else if (patrol.MoveToward(investigationPosition, searchSpeed))
+                    {
+                        // The search time starts on arrival, not while walking there.
+                        transform.Rotate(0f, lookAroundSpeed * Time.deltaTime, 0f);
+                        noiseLookRemaining -= Time.deltaTime;
+                        if (noiseLookRemaining <= 0f)
+                            SetState(GuardState.Return);
+                    }
                     break;
                 }
                 patrol.Stop();
@@ -173,6 +197,11 @@ public class GuardFSM : MonoBehaviour
     private void SetState(GuardState next)
     {
         if (next == state) return;
+        if (next != GuardState.Suspicious)
+        {
+            investigatingNoise = false;
+            investigationUntil = 0f;
+        }
         state = next;
         lostSightTimer = 0f;
         searchTimer = 0f;

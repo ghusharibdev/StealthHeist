@@ -51,9 +51,8 @@ public class PlayerController : MonoBehaviour
         if (canControl)
         {
             input = touch ? new Vector2(MobileInput.Horizontal, MobileInput.Vertical)
-                : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-            if (!touch && (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl) ||
-                Input.GetKeyDown(KeyCode.RightControl)))
+                : GameplayInput.Movement;
+            if (!touch && GameplayInput.CrouchPressed)
                 crouchRequested = !crouchRequested;
             SetCrouch(touch ? MobileInput.CrouchHeld : crouchRequested);
         }
@@ -66,8 +65,8 @@ public class PlayerController : MonoBehaviour
         var right = Vector3.Cross(Vector3.up, forward);
         var direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f);
 
-        bool sprint = canControl && (touch ? MobileInput.SprintHeld : Input.GetKey(KeyCode.LeftShift));
-        bool jump = !touch && canControl && Input.GetKeyDown(KeyCode.Space);
+        bool sprint = canControl && (touch ? MobileInput.SprintHeld : GameplayInput.SprintHeld);
+        bool jump = !touch && canControl && GameplayInput.JumpPressed;
         Move(direction, sprint, jump);
     }
 

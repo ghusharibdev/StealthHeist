@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Credits.uss" />
+    <ui:VisualElement name="credits-safe-area" class="credits-safe-area">
+        <ui:Button name="open-credits" text="Credits" class="open-credits" />
+        <ui:VisualElement name="credits-panel" class="credits-panel">
+            <ui:ScrollView class="credits-card">
+                <ui:Label text="CREDITS" class="credits-title" />
+                <ui:Label text="Music: The Rise of the Mech Beings — Eric Matyas" />
+                <ui:Label text="www.soundimage.org" />
+                <ui:Label text="Sprint and Interact icons: Lorc. Throw icon: Delapouite." />
+                <ui:Label text="game-icons.net — CC BY 3.0" />
+                <ui:Label text="creativecommons.org/licenses/by/3.0" />
+                <ui:Label text="Icons resized and tinted; monochrome masks normalized for display." />
+                <ui:Label text="Crouch icon: Leremy — flaticon.com" />
+                <ui:Label text="Interface sounds and mission voices: Kenney — kenney.nl (CC0)" />
+                <ui:Button name="close-credits" text="Back" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
