@@ -39,6 +39,10 @@ public class GuardVision : MonoBehaviour
         canSeePlayer = false;
         CanHearPlayer = false;
 
+        // The player is frozen while hacking the vault terminal, so guards ignore them until it closes.
+        if (VaultBypassTerminal.IsHacking)
+            return;
+
         float radius = Mathf.Max(viewRadius, sprintHearDistance);
         var candidates = playerMask.value == 0
             ? Physics.OverlapSphere(transform.position, radius, Physics.AllLayers, QueryTriggerInteraction.Ignore)

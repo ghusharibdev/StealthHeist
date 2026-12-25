@@ -419,7 +419,7 @@ Play Mode or device sign-off.
 #### Maham
 
 - [ ] **Presets, AI, and scoring.** Check Easy, Normal, and Hard from Main Menu. Easy disables two guards, Normal uses the scene's five guards, and Hard adds a Gallery rover and stronger detection. Check that a guard patrols, reacts to sight or sound, and returns to patrol. Verify that the three required pickups and extraction produce 350 points and that Retry starts a fresh attempt.
-- [ ] **Physics, health, Visual Scripting, and Terrain.** Verify that a coin's first impact triggers one sound and investigation cue, the Vault sensor deals damage and zero health leads to Game Over, and the Level 2 terminal's light changes when the bypass starts and expires. Check that the 20-second bypass restores the sensor and that the outdoor Terrain path reaches the Level 2 extraction trigger after all three pickups.
+- [ ] **Physics, health, Visual Scripting, and Terrain.** Verify that a coin's first impact triggers one sound and investigation cue, the Vault sensor deals damage and zero health leads to Game Over, and the Level 2 terminal's light changes when the bypass starts and expires. Check that the 60-second bypass restores the sensor and that the outdoor Terrain path reaches the Level 2 extraction trigger after all three pickups.
 - [ ] **Optimization.** Profile one repeatable route on an Android phone. Record CPU frame time, rendering cost, and memory. Make one change based on the measurements and rerun the same route on the same phone. Save the before and after values.
 - [ ] **Build.** Produce the final Android APK with the production scenes and AR settings. Record the commit used for the build and provide the tested APK.
 

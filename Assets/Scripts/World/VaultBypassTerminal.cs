@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public enum PacketType { Access, Security }
 
 // Optional Level 2 hack beside the Security Console. Catch green access packets, avoid black
-// security packets. Three greens disable the vault floor sensor for 20 gameplay seconds.
+// security packets. Three greens disable the vault floor sensor for 60 gameplay seconds.
 // The panel UI is built in code, so the only wiring is the sensor and the console light.
 public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
 {
@@ -30,7 +30,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
     [SerializeField] private int accessToBypass = 3;
 
     [Header("Bypass")]
-    [SerializeField] private float bypassDuration = 20f;
+    [SerializeField] private float bypassDuration = 60f;
 
     private const int PointsPerAccess = 10;
     private const int IntegrityLoss = 20;
@@ -60,6 +60,19 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
 
     public bool IsAvailable => !completed && !open;
 
+    // True while the hack panel is open. The player is frozen during the mini-game,
+    // so guards and security cameras ignore them until it closes (see GuardVision, SecurityCamera).
+    public static bool IsHacking { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => IsHacking = false;
+
+    private void OnDisable()
+    {
+        if (open)
+            IsHacking = false;
+    }
+
     public void Interact()
     {
         if (!IsAvailable)
@@ -67,6 +80,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
         BuildUi();
         ResetAttempt();
         open = true;
+        IsHacking = true;
         panel.gameObject.SetActive(true);
         SetPlayerControl(false);
         MobileInput.ResetFrame();
@@ -77,6 +91,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
         if (!open)
             return;
         open = false;
+        IsHacking = false;
         ResetAttempt();
         panel.gameObject.SetActive(false);
         SetPlayerControl(true);
