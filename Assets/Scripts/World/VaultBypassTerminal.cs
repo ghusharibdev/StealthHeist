@@ -60,6 +60,19 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
 
     public bool IsAvailable => !completed && !open;
 
+    // True while the hack panel is open. The player is frozen during the mini-game,
+    // so guards and security cameras ignore them until it closes (see GuardVision, SecurityCamera).
+    public static bool IsHacking { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => IsHacking = false;
+
+    private void OnDisable()
+    {
+        if (open)
+            IsHacking = false;
+    }
+
     public void Interact()
     {
         if (!IsAvailable)
@@ -67,6 +80,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
         BuildUi();
         ResetAttempt();
         open = true;
+        IsHacking = true;
         panel.gameObject.SetActive(true);
         SetPlayerControl(false);
         MobileInput.ResetFrame();
@@ -77,6 +91,7 @@ public sealed class VaultBypassTerminal : MonoBehaviour, IInteractable
         if (!open)
             return;
         open = false;
+        IsHacking = false;
         ResetAttempt();
         panel.gameObject.SetActive(false);
         SetPlayerControl(true);

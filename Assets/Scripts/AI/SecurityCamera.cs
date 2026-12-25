@@ -34,7 +34,8 @@ public class SecurityCamera : MonoBehaviour
     {
         Sweep();
         FindPlayerIfNeeded();
-        canSeePlayer = player != null && CanSeePlayer();
+        // Cameras keep sweeping but ignore the player while they hack the vault terminal.
+        canSeePlayer = player != null && !VaultBypassTerminal.IsHacking && CanSeePlayer();
 
         if (canSeePlayer) ReportDetection(detectionRate * Time.deltaTime);
     }
