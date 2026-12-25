@@ -3,42 +3,28 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Image))]
-public sealed class MobileSprintButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+public sealed class MobileSprintButton : MonoBehaviour, IPointerClickHandler
 {
-    private int activePointer = int.MinValue;
     private Image feedback;
     private Color restingColor;
 
     private void Awake()
     {
         feedback = GetComponent<Image>();
-        restingColor = feedback.color;
-    }
-
-    public void OnPointerDown(PointerEventData eventData)
-    {
-        if (activePointer != int.MinValue || !MobileInput.CanUseControls || MobileInput.CrouchHeld)
-            return;
-        activePointer = eventData.pointerId;
-        MobileInput.SprintHeld = true;
+        restingColor = MobileActionPanel.RestingColor;
         Draw();
     }
 
-    public void OnPointerUp(PointerEventData eventData)
+    public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.pointerId == activePointer)
-            Release();
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (eventData.pointerId == activePointer)
-            Release();
+        if (eventData.button != PointerEventData.InputButton.Left || !MobileInput.CanUseControls || MobileInput.CrouchHeld)
+            return;
+        MobileInput.SprintHeld = !MobileInput.SprintHeld;
+        Draw();
     }
 
     public void Release()
     {
-        activePointer = int.MinValue;
         MobileInput.SprintHeld = false;
         Draw();
     }
@@ -46,7 +32,7 @@ public sealed class MobileSprintButton : MonoBehaviour, IPointerDownHandler, IPo
     private void Draw()
     {
         if (feedback != null)
-            feedback.color = MobileInput.SprintHeld ? new Color(0.12f, 0.55f, 0.38f, 0.95f) : restingColor;
+            feedback.color = MobileInput.SprintHeld ? MobileActionPanel.ActiveColor : restingColor;
     }
 
     private void Update()

@@ -19,7 +19,13 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         if (actionButtons != null)
             actionButtons.SetActive(MobileInput.UseTouch);
         if (baseRing != null)
+        {
+            if (baseRing.TryGetComponent<Image>(out var ringImage))
+                ringImage.color = new Color(0.06f, 0.13f, 0.18f, 0.75f);
             baseRing.gameObject.SetActive(false);
+        }
+        if (stick != null && stick.TryGetComponent<Image>(out var stickImage))
+            stickImage.color = new Color(0.35f, 0.88f, 0.74f, 0.95f);
         gameObject.SetActive(MobileInput.UseTouch);
     }
 
@@ -102,6 +108,8 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         if (!MobileInput.CanUseControls)
             return;
         MobileInput.CrouchHeld = !MobileInput.CrouchHeld;
+        if (MobileInput.CrouchHeld)
+            MobileInput.SprintHeld = false;
         DrawCrouch();
     }
 
@@ -121,7 +129,7 @@ public class MobileControls : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     {
         drawnCrouch = MobileInput.CrouchHeld;
         if (crouchButton != null)
-            crouchButton.color = MobileInput.CrouchHeld ? new Color(0.12f, 0.32f, 0.28f, 0.95f) : Color.white;
+            crouchButton.color = MobileInput.CrouchHeld ? MobileActionPanel.ActiveColor : MobileActionPanel.RestingColor;
     }
 
     private Vector2 LocalPoint(PointerEventData data)

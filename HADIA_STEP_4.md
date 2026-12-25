@@ -1,3 +1,5 @@
+> Superseded presentation (2026-12-24): the completion Timeline has been removed from the scene at Hadia's request. Results now appear immediately beside standing Eve. Follow [the current music/results guide](HADIA_MUSIC_AND_RESULTS.md); do not run the old Step 4 reveal setup command. The remaining text below records the earlier implementation.
+
 # Hadia — Step 4 animation setup and checks
 
 The gameplay Animator now uses a `Speed` Blend Tree: Idle at 0, Walking at 3,

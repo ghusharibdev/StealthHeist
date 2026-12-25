@@ -260,7 +260,7 @@ Use these references with the current C# files. Preserve the shared interfaces a
 MobileInput.cs: Assets/Scripts/World/MobileInput.cs. Static, Horizontal, Vertical, CrouchHeld, InteractPressed, UseTouch, ResetFrame.
 UIManager.cs: Assets/Scripts/UI/UIManager.cs. Canvas version, UpdateDetectionBar width, UpdateObjectiveText, ShowMissionComplete, ShowMissionFailed.
 MainMenuController.cs: StartGame Load Main, QuitGame Application.Quit.
-`GameOverController.cs` retries the current level. `MissionCompleteController.cs` plays the reveal and handles Next Level, Replay, and Menu. `PauseMenuController.cs` controls the Canvas overlay in each gameplay scene.
+`GameOverController.cs` retries the current level. `MissionCompleteController.cs` immediately shows standing Eve and the UI Toolkit results, and handles Next Level, Replay, and Menu. `PauseMenuController.cs` controls the Canvas overlay in each gameplay scene.
 ### Hadia - 7 Scripts, AI Drafted, Human Tests
 PlayerController.cs: CharacterController, walk 3, sneak 1.5, gravity -19.62, IsCrouching, Space Jump, Shift Sprint, C Ctrl Crouch, height 1.8 restore.
 PlayerInteraction.cs: distance 2.5, interactableLayer, OnInteracted, IInteractable interface in same file.
@@ -384,15 +384,23 @@ Work in the existing game scenes in Unity `6000.6.2f1`. Pull `main` and fetch th
 #### Hadia
 
 - [x] **Difficulty implementation.** Main Menu has Easy, Normal, and Hard controls, defaults to Normal, and passes the choice through `GameManager.SetDifficulty` before loading Level 1. The merged `LevelSecurity` applies that choice. Combined Play Mode and phone checks remain pending. See [Step 6](HADIA_STEP_6.md).
-- [x] **UI Toolkit and score implementation.** MissionComplete creates the UXML/USS results panel after the existing Timeline, reads `GameManager.LastRunSummary`, and connects Next Level, Replay, and Menu. Next Level appears after Level 1 only. Isolated results checks passed before integration; real extraction and phone checks on the merged version remain pending. See [Step 8](HADIA_STEP_8.md).
-- [ ] **Music.** Add one original or licensed looping background track using an AudioSource during gameplay. Check that the alarm, footsteps, and coin cue are audible over it.
+- [x] **UI Toolkit and score implementation.** MissionComplete immediately shows standing Eve and the UXML/USS results board, reads `GameManager.LastRunSummary`, and connects Next Level, Replay, and Menu. Next Level appears after Level 1 only. Isolated results checks passed before integration; real extraction and phone checks on the merged version remain pending. See [Step 8](HADIA_STEP_8.md).
+- [ ] **Music phone mix and sign-off.** Hadia imported Eric Matyas's looping The Rise of the Mech Beings as `Resources/Audio/HeistLoop.ogg`. GameManager loads it automatically through GameplayMusic, with quiet playback, pause/background handling, alarm ducking, and silence outside gameplay. The results board includes the in-game attribution. Import is complete; listen to the loop and verify alarm/footstep/coin balance on the phone. See [music and simplified results setup](HADIA_MUSIC_AND_RESULTS.md).
 - [ ] **AR.** Add a View Artifact action to Mission Complete. On a supported Android phone, use AR Foundation and ARCore to detect a surface and place one artifact with a tap. Return to the results on Close. Check that results and replay remain usable if AR is unavailable or camera access is denied.
 
 #### Hadia implementation handoff
 
+**2026-12-25 icon controls:** MobileActionPanel now loads optional Sprint/Crouch/Interact/Throw sprites from `Resources/MobileIcons`, replaces labels when each sprite is present, and preserves safe positioning and toggle highlights. A dedicated PNG importer handles Sprite settings. Recommended Game-icons.net artwork and CC BY attribution are documented in [mobile icon setup](HADIA_MOBILE_ICONS.md). All four PNGs are imported. Hand was renamed Interact, metadata names were aligned with the original GUIDs preserved, and import settings normalize the supplied monochrome masks. Crouch uses the Leremy/Flaticon alternative with updated attribution. Phone recognition/appearance checks remain pending.
+
+**2026-12-25 mobile UI update:** Main and Level2 have a styled, adaptive two-by-two action panel within the safe area, with extra edge padding and controls above the camera-drag target. Mobile Sprint is now a one-tap toggle; crouch and interruptions cancel it. Hadia imported both Kenney Voiceover Pack lines: `Resources/Audio/mission_failed` plays on Game Over and `Resources/Audio/mission_completed` plays on Mission Complete for either level. Both play once and honor Mute. See [mobile UI and voice setup](HADIA_MOBILE_UI_AND_VOICE.md); final Android clipping/readability and device voice playback checks remain pending.
+
+**2026-12-25 feedback audio:** Guard sight, capture, and successful required-objective pickups now use three short Kenney Interface Sounds cues. GameManager owns the shared sources; warning reports are throttled across guards and capture plays once per attempt. The old looping siren is muted while alarm visuals and detection rules remain active. See [feedback sound checks](HADIA_FEEDBACK_SOUNDS.md); listening and phone balance remain pending.
+
+**2026-12-24 presentation change:** At Hadia's request, the MissionComplete scene no longer contains its Timeline director, moving reveal actor component, or sweep cameras. A fixed camera shows Eve standing beside the immediate score board. Old reveal assets remain archived but are unused by this scene.
+
 The merge retains the completed player and UI work: crouch and standing clearance,
 camera follow/orbit corrections, replacement footsteps, standing locomotion Blend
-Tree, reveal-only root motion, mobile pointer handling and held Sprint, difficulty
+Tree, mobile pointer handling and held Sprint, difficulty
 selection, HP/score HUD, reusable optional loot case, and UI Toolkit results.
 Guides: [Step 4](HADIA_STEP_4.md), [Step 5](HADIA_STEP_5.md),
 [Step 6](HADIA_STEP_6.md), [Step 7](HADIA_STEP_7.md), and [Step 8](HADIA_STEP_8.md).
@@ -405,7 +413,7 @@ work are retained; they do not expand the completion checklist.
 
 Cross-check the merged difficulty menu/presets, touch Throw/physical coin,
 terminal and loot interaction prompts, both scene HUDs, outdoor Level 2 extraction,
-and reveal/results navigation. Compilation and structural checks do not replace
+and immediate results navigation. Compilation and structural checks do not replace
 Play Mode or device sign-off.
 
 #### Maham
@@ -425,7 +433,7 @@ Hadia and Maham can use one ARCore-capable phone for the final APK check. Start 
 | :--- | :--- | :--- |
 | 1. Gameplay, HUD, difficulty, and planning | Two levels, playable character, objective HUD, scoring, presets, and team plan. | Select a difficulty from Main Menu and show the final score. |
 | 2. Scenes, objects, and assets | Scenes, hierarchies, prefabs, imported assets, ProBuilder rooms, and outdoor Terrain. | Walk the Level 2 Terrain extraction path in the game. |
-| 3. Graphics, audio, UI, and animation | URP, Shader Graph, particles, lighting, post-processing, game sounds, Animator, Cinemachine, and Timeline. | Play the music and show the UI Toolkit score panel after the existing Timeline. |
+| 3. Graphics, audio, UI, and animation | URP, Shader Graph, particles, lighting, post-processing, game sounds, Animator, Cinemachine, and Timeline. | Play the music and show the UI Toolkit score board with standing Eve. |
 | 4. C#, Visual Scripting, movement, physics, and win/lose | C# events, physical coin, health damage, capture and extraction, and the terminal with random spawning and a Script Machine graph. | Demonstrate coin impact, zero-health capture, and the bypass light and timer. |
 | 5. Enemy AI and optimization | Guard sensors, FSM, NavMesh, baked lighting and occlusion, and mobile URP settings. | Show guard behavior and the before and after phone performance measurements. |
 | 6. Build, testing, feedback, and AR | Android project and production scenes configured. | Provide the tested APK and phone test record. Place the artifact in AR and return to results. |
@@ -437,7 +445,7 @@ Hadia and Maham can use one ARCore-capable phone for the final APK check. Start 
 - Additive Pause, a full HUD conversion, extra HUD readouts, Blend Trees, and scripted root motion.
 - Audio Mixer overhaul, extra cutscenes, a recorded demo, and a required second phone.
 
-Use the current Canvas HUD and pause overlays, Animator states, Timeline, guard roster, and room assets. Fix issues that block the existing gameplay or the course checks.
+Use the current Canvas HUD and pause overlays, Animator states, standing-player results, guard roster, and room assets. Fix issues that block the existing gameplay or the course checks.
 
 ## Troubleshooting Reference - Manual Fixes Plus AI Suggestions
 | Symptom | Cause | Fix In Unity |
@@ -451,7 +459,7 @@ Use the current Canvas HUD and pause overlays, Animator states, Timeline, guard 
 | Scene not in Build Profiles | Scene not added | Maham checks the active scene list and verifies the launch order |
 | Pause does not open | Pause action or Canvas reference is missing | Check the pause button binding and the overlay in each gameplay scene. |
 | Time does not resume | TimeScale not reset | Check Resume sets Time.timeScale = 1f |
-| Score panel missing | UI Toolkit binding is missing | Check the `UIDocument`, UXML, PanelSettings, and when the reveal enables results. |
+| Score panel missing | UI Toolkit binding is missing | Check the `UIDocument`, UXML, PanelSettings, and MissionCompleteController. Results now appear immediately. |
 | Player resets on level change | Expected | Each level has own spawn |
 | Pink materials | Wrong shader | Change to Universal Render Pipeline/Lit |
 | IInteractable not found | Interface missing | Ensure PlayerInteraction.cs includes IInteractable, DoorController implements it |
@@ -470,4 +478,4 @@ Use the current Canvas HUD and pause overlays, Animator states, Timeline, guard 
 
 ## Viva Reference
 
-Hadia shows difficulty, the UI Toolkit score panel and Timeline, music, and AR from the final APK. Maham shows guard behavior, the coin, the terminal and its Visual Scripting graph, and the Level 2 Terrain exit. Use the phone test record and profiling measurements as release evidence.
+Hadia shows difficulty, the UI Toolkit score board, music, and AR from the final APK. Maham shows guard behavior, the coin, the terminal and its Visual Scripting graph, and the Level 2 Terrain exit. Use the phone test record and profiling measurements as release evidence.

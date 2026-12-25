@@ -1,0 +1,11 @@
+Kenney Interface Sounds 1.0
+Creator: Kenney (www.kenney.nl)
+License: Creative Commons Zero (CC0)
+Source: https://kenney.nl/assets/interface-sounds
+
+GuardSpotted.ogg: error_001.ogg
+PlayerCaught.ogg: error_003.ogg
+ObjectiveCollected.ogg: confirmation_001.ogg
+
+Copied from the pack imported by Hadia. No new audio was generated.
+See KENNEY_LICENSE.txt for the original license notice.

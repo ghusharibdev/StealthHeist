@@ -1,24 +1,26 @@
-.overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(6, 12, 16, 0.88); color: rgb(236, 242, 240); }
+.overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(6, 12, 16, 0.15); color: rgb(236, 242, 240); }
 .safe-area { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.results-scroll { flex-grow: 1; padding: 16px; }
+.results-scroll { flex-grow: 1; margin-left: 38%; padding: 16px; }
 .results-scroll .unity-scroll-view__content-container { align-items: center; }
-.card { width: 94%; max-width: 1000px; padding: 20px 30px; background-color: rgb(20, 31, 36); border-radius: 12px; border-width: 1px; border-color: rgb(57, 82, 82); }
+.card { width: 100%; max-width: 800px; padding: 18px 22px; background-color: rgb(20, 31, 36); border-radius: 12px; border-width: 1px; border-color: rgb(57, 82, 82); }
 .eyebrow { font-size: 16px; color: rgb(127, 219, 187); -unity-font-style: bold; }
-.title { font-size: 34px; -unity-font-style: bold; white-space: normal; }
+.title { font-size: 30px; -unity-font-style: bold; white-space: normal; }
 .mission { font-size: 16px; color: rgb(169, 188, 187); margin-top: 3px; }
 .score-block { margin-top: 12px; padding: 10px 16px; background-color: rgb(12, 23, 27); border-radius: 6px; }
 .caption { font-size: 16px; color: rgb(169, 188, 187); }
 .score { font-size: 46px; -unity-font-style: bold; color: rgb(127, 219, 187); }
 .stats { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
-.stat { width: 33%; padding: 7px 4px; }
+.stat { width: 50%; padding: 7px 4px; }
 .value { font-size: 21px; -unity-font-style: bold; white-space: normal; }
 .bonus { margin-top: 8px; font-size: 19px; white-space: normal; color: rgb(205, 208, 198); }
 .earned { color: rgb(127, 219, 187); }
 .actions { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
-.actions Button { flex-grow: 1; min-width: 190px; min-height: 62px; margin: 4px; font-size: 22px; background-color: rgb(44, 61, 68); color: rgb(245, 248, 247); border-width: 1px; border-color: rgb(94, 119, 122); border-radius: 6px; }
+.actions Button { flex-grow: 1; min-width: 140px; min-height: 62px; margin: 4px; font-size: 20px; background-color: rgb(44, 61, 68); color: rgb(245, 248, 247); border-width: 1px; border-color: rgb(94, 119, 122); border-radius: 6px; }
 .actions Button:hover, .actions Button:focus { background-color: rgb(63, 88, 94); border-color: rgb(127, 219, 187); }
 .actions Button:active { background-color: rgb(28, 101, 77); }
 .actions .primary { background-color: rgb(30, 111, 83); }
 .compact .card { padding: 18px; }
+.compact .results-scroll { margin-left: 0; margin-top: 30%; }
 .compact .stat { width: 50%; }
 .compact .actions { flex-direction: column; }
+.music-credit { font-size: 16px; color: rgb(169, 188, 187); white-space: normal; margin-top: 4px; }

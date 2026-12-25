@@ -5,6 +5,7 @@ public static class MobileInput
     public static float Horizontal;
     public static float Vertical;
     public static bool CrouchHeld;
+    // Kept under the original name for controller compatibility; mobile uses a tap toggle.
     public static bool SprintHeld;
     public static bool InteractPressed;
     public static bool ThrowPressed;

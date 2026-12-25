@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private AudioClip uiClick;
     private AudioSource uiAudio;
+    private GameplayFeedback feedback;
     private Coroutine captureSequence;
     public bool isGamePaused;
     public bool isMissionOver;
@@ -37,6 +38,10 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         uiAudio = gameObject.AddComponent<AudioSource>();
         uiAudio.playOnAwake = false;
+        if (!TryGetComponent<GameplayMusic>(out _))
+            gameObject.AddComponent<GameplayMusic>();
+        if (!TryGetComponent(out feedback))
+            feedback = gameObject.AddComponent<GameplayFeedback>();
         SceneManager.sceneLoaded += WireMenuAudio;
         SceneManager.sceneLoaded += BeginAttemptOnLevelLoad;
     }
@@ -91,6 +96,7 @@ public class GameManager : MonoBehaviour
         CurrentLevel = level;
         CurrentAttempt = new AttemptRecord(level, SelectedDifficulty);
         appInBackground = false;
+        feedback?.ResetForAttempt();
 
         // ObjectiveManager.Awake has already run when sceneLoaded fires, so its Instance is this level's.
         var objectives = ObjectiveManager.Instance;
@@ -98,7 +104,13 @@ public class GameManager : MonoBehaviour
             objectives.OnCollected.AddListener(RecordObjective);
     }
 
-    private void RecordObjective(string id) => CurrentAttempt?.RecordObjective(id);
+    private void RecordObjective(string id)
+    {
+        if (CurrentAttempt != null && CurrentAttempt.RecordObjective(id))
+            feedback?.PlayObjective();
+    }
+
+    public void ReportGuardSight() => feedback?.ReportGuardSight();
 
     // Called by optional loot cases. Returns false if the case already paid this attempt.
     public bool RecordLoot(string id, int value, bool premium) =>
@@ -155,6 +167,7 @@ public class GameManager : MonoBehaviour
         ResumeGame();
         Time.timeScale = 1f;
         isMissionOver = true;
+        feedback?.PlayCaught();
         MobileInput.Reset();
 
         var player = FindAnyObjectByType<PlayerHealth>();

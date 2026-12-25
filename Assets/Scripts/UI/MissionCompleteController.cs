@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Playables;
 using UnityEngine.UIElements;
 
 public class MissionCompleteController : MonoBehaviour
 {
     [SerializeField] private GameObject nextLevelButton;
 
-    [SerializeField] private PlayableDirector reveal;
+    [SerializeField] private Animator standingPlayer;
     [SerializeField] private GameObject resultsCanvas;
 
     private UIDocument document;
@@ -16,6 +15,13 @@ public class MissionCompleteController : MonoBehaviour
 
     private void Start()
     {
+        // A quiet standing pose replaces the old walking/camera Timeline.
+        if (standingPlayer != null)
+        {
+            standingPlayer.applyRootMotion = false;
+            standingPlayer.Play("Base Layer.Idle", 0, 0f);
+            standingPlayer.Update(0f);
+        }
         var layout = Resources.Load<VisualTreeAsset>("MissionResults/Results");
         var panel = Resources.Load<PanelSettings>("MissionResults/ResultsPanel");
         if (layout != null && panel != null)
@@ -42,14 +48,23 @@ public class MissionCompleteController : MonoBehaviour
                 nextLevelButton.SetActive(GameManager.Instance != null && GameManager.Instance.CurrentLevel == "Main");
         }
 
-        if (reveal != null && reveal.playableAsset != null)
-        {
-            reveal.stopped += OnRevealFinished;
-            ShowResults(false);
-            reveal.Play();
-        }
-        else
-            ShowResults(true);
+        ShowResults(true);
+        PlayCompletionVoice();
+    }
+
+    private void PlayCompletionVoice()
+    {
+        var voice = Resources.Load<AudioClip>("Audio/mission_completed");
+        if (voice == null)
+            return;
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f;
+        source.priority = 24;
+        source.volume = 0.65f;
+        source.clip = voice;
+        source.Play();
     }
 
     private void Update()
@@ -60,8 +75,6 @@ public class MissionCompleteController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (reveal != null)
-            reveal.stopped -= OnRevealFinished;
         if (results != null)
         {
             results.Next.clicked -= NextLevel;
@@ -69,8 +82,6 @@ public class MissionCompleteController : MonoBehaviour
             results.Menu.clicked -= GoToMenu;
         }
     }
-
-    private void OnRevealFinished(PlayableDirector director) => ShowResults(true);
 
     private void ShowResults(bool visible)
     {

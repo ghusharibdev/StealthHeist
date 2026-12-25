@@ -1,3 +1,5 @@
+> Updated 2026-12-25: mobile Sprint now uses one-tap ON/OFF, and the action buttons have a responsive dark/teal layout. Follow [the current mobile UI/voice guide](HADIA_MOBILE_UI_AND_VOICE.md). The hold-to-sprint instructions below describe the earlier version.
+
 # Hadia — Step 5 mobile controls
 
 Both Main and Level2 now have a **Sprint** button above Crouch, inside the

@@ -4,6 +4,7 @@ public class MuseumAlarm : MonoBehaviour
 {
     [SerializeField] private Renderer beacon;
     [SerializeField] private Light alarmLight;
+    [Tooltip("Legacy looping siren: muted; short spotting/capture cues now come from GameManager.")]
     [SerializeField] private AudioSource siren;
     [SerializeField] private ParticleSystem sparks;
     [SerializeField] private Color glow = new(1f, 0.09f, 0.025f);
@@ -12,7 +13,16 @@ public class MuseumAlarm : MonoBehaviour
     private bool activeAlarm;
     private bool emittedSparks;
 
-    private void Awake() => properties = new MaterialPropertyBlock();
+    private void Awake()
+    {
+        properties = new MaterialPropertyBlock();
+        if (siren != null)
+        {
+            siren.Stop();
+            siren.playOnAwake = false;
+            siren.enabled = false;
+        }
+    }
 
     private void Update()
     {
@@ -20,14 +30,10 @@ public class MuseumAlarm : MonoBehaviour
         if (!activeAlarm && suspicion >= DetectionManager.AlarmThreshold)
         {
             activeAlarm = true;
-            if (siren != null)
-                siren.Play();
         }
         else if (activeAlarm && suspicion < 20f)
         {
             activeAlarm = false;
-            if (siren != null)
-                siren.Stop();
         }
 
         float pulse = activeAlarm ? 1.4f + 1.8f * Mathf.PingPong(Time.time * 1.45f, 1f) : 0.2f;

@@ -57,7 +57,11 @@ public class DetectionManager : MonoBehaviour
 
         switch (cue)
         {
-            case DetectionCue.Guard: lastGuardSight = Time.time; break;
+            case DetectionCue.Guard:
+                lastGuardSight = Time.time;
+                if (amount > 0f)
+                    GameManager.Instance?.ReportGuardSight();
+                break;
             case DetectionCue.Camera: lastCameraSight = Time.time; break;
             case DetectionCue.FloorSensor: lastFloorSensor = Time.time; break;
             case DetectionCue.Sprint: lastSprintHeard = Time.time; break;
