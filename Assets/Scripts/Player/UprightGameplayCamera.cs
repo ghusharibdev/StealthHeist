@@ -9,8 +9,8 @@ public sealed class UprightGameplayCamera : CinemachineExtension
     [SerializeField] private float shoulder = 0.38f;
     [SerializeField, Range(0, 45)] private float downwardPitch = 14f;
     [SerializeField, Min(0.01f)] private float radius = 0.20f;
-    [SerializeField, Min(0.01f)] private float recoveryTime = 0.23f;
-    [SerializeField, Min(0f)] private float followSmoothTime = 0.08f;
+    [SerializeField, Min(0.01f)] private float recoveryTime = 0.38f;
+    [SerializeField, Min(0f)] private float followSmoothTime = 0.14f;
     [SerializeField] private LayerMask obstacles;
 
     private float armLength;

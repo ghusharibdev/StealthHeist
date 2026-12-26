@@ -12,17 +12,17 @@ public class PlayerAnimation : MonoBehaviour
     private CharacterController controller;
     private Animator animator;
     private PlayerController player;
-    private Transform head;
     private bool surrendering;
-    private float surrenderStarted;
     private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
+    private static readonly int SurrenderState = Animator.StringToHash("Base Layer.Surrender");
+
+    public float CaptureDuration { get; private set; } = 1.75f;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
         player = GetComponent<PlayerController>();
-        if (animator.isHuman) head = animator.GetBoneTransform(HumanBodyBones.Head);
     }
 
     private void Update()
@@ -40,7 +40,6 @@ public class PlayerAnimation : MonoBehaviour
         if (surrendering) return;
 
         surrendering = true;
-        surrenderStarted = Time.unscaledTime;
         if (captor != null)
         {
             var direction = captor.position - transform.position;
@@ -51,29 +50,18 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetFloat(Speed, 0f);
         animator.SetBool(IsCrouching, false);
         animator.SetBool(IsSprinting, false);
+        animator.applyRootMotion = false;
+        if (animator.isHuman && animator.HasState(0, SurrenderState))
+        {
+            foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                if (clip.name == "Surrender")
+                    CaptureDuration = Mathf.Max(CaptureDuration, clip.length + 0.35f);
+            animator.CrossFadeInFixedTime(SurrenderState, 0.2f, 0, 0f);
+            return;
+        }
+
+        Debug.LogWarning("Surrender animation is missing; using standing idle for capture.", this);
         if (animator.HasState(0, Idle))
             animator.CrossFadeInFixedTime(Idle, 0.16f, 0);
-    }
-
-    private void OnAnimatorIK(int layer)
-    {
-        if (!surrendering || layer != 0 || head == null)
-            return;
-
-        float t = Mathf.Clamp01((Time.unscaledTime - surrenderStarted) / 0.32f);
-        float weight = Mathf.SmoothStep(0f, 1f, t);
-        RaiseHand(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, -1f, weight);
-        RaiseHand(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, 1f, weight);
-    }
-
-    private void RaiseHand(AvatarIKGoal hand, AvatarIKHint elbow, float side, float weight)
-    {
-        Vector3 center = head.position;
-        Vector3 lateral = transform.right * side;
-        Vector3 forward = transform.forward;
-        animator.SetIKPositionWeight(hand, weight);
-        animator.SetIKPosition(hand, center + lateral * 0.38f + Vector3.up * 0.15f + forward * 0.15f);
-        animator.SetIKHintPositionWeight(elbow, weight);
-        animator.SetIKHintPosition(elbow, center + lateral * 0.50f - Vector3.up * 0.30f - forward * 0.06f);
     }
 }

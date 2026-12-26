@@ -5,7 +5,7 @@
         <ui:VisualElement name="credits-panel" class="credits-panel">
             <ui:ScrollView class="credits-card">
                 <ui:Label text="CREDITS" class="credits-title" />
-                <ui:Label text="Music: The Rise of the Mech Beings — Eric Matyas" />
+                <ui:Label text="Music: Dark Things — Eric Matyas" />
                 <ui:Label text="www.soundimage.org" />
                 <ui:Label text="Sprint and Interact icons: Lorc. Throw icon: Delapouite." />
                 <ui:Label text="game-icons.net — CC BY 3.0" />

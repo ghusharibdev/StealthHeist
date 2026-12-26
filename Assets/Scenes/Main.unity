@@ -24438,9 +24438,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraHeading
   player: {fileID: 1321969842}
-  mouseSensitivity: 4
-  turnSmoothTime: 0.18
-  orbitReturnDelay: 0.25
+  mouseSensitivity: 3
+  turnSmoothTime: 0.4
+  maxTurnSpeed: 120
+  orbitReturnDelay: 0.6
 --- !u!1 &1138084851
 GameObject:
   m_ObjectHideFlags: 0
@@ -43697,8 +43698,8 @@ MonoBehaviour:
   shoulder: 0.38
   downwardPitch: 14
   radius: 0.2
-  recoveryTime: 0.23
-  followSmoothTime: 0.08
+  recoveryTime: 0.38
+  followSmoothTime: 0.14
   obstacles:
     serializedVersion: 2
     m_Bits: 385

@@ -142,7 +142,7 @@ Guard sees player: AddSuspicion 25 per second.
 Camera sees player: AddSuspicion 8 per second.
 No one sees player: ReduceSuspicion 5 per second.
 Guard hearing: Sprint within 6m, AddSuspicion 10 per second, only if player not crouching and moving.
-Suspicion 0 to 49: Patrol, bar green to yellow. 50 to 99: Suspicious, bar orange, alarm light glows. At 100 suspicion, Eve surrenders and Game Over opens after 1.75 seconds.
+Suspicion 0 to 49: Patrol, bar green to yellow. 50 to 99: Suspicious, bar orange, alarm light glows. At 100 suspicion, Eve plays the full surrender and kneeling animation; Game Over follows after approximately 5.3 seconds.
 
 ### Door And Objective Specification
 Objectives: 3 Pickups, IDs: Key1, Artifact, Document. Each Trigger collider, rotation 45 deg per sec, emissive material.
@@ -360,7 +360,7 @@ Start the game from Main Menu. Both levels require the keycard, artifact, and do
 - Each level has five guards. Reception, Security, and the Vault each have one guard. The Gallery has two patrols covering its north and south sections. Level 2 has faster reactions and stronger perception.
 - Guards have wider cones, longer sight and sprint-hearing ranges, and lower chase thresholds in the deeper rooms. They investigate sprint noise and check a standing player’s exposed head above low cover. Crouching still reduces visibility, and solid walls block sight and attenuate footsteps. The covered spawn gives Eve room to watch the entrance patrol.
 - Camera counts are two in Level 1 and four in Level 2.
-- Guard contact during a chase, full suspicion, or zero health starts a hands-up surrender. Patrols stop, Eve holds position, and Game Over opens after 1.75 seconds. Retry resets the same level.
+- Guard contact during a chase, full suspicion, or zero health starts the full hands-up surrender and kneeling animation. Patrols stop, Eve's player object holds position, and Game Over opens after the clip completes (approximately 5.3 seconds). Retry resets the same level.
 
 #### Build and integration check
 
@@ -385,10 +385,18 @@ Work in the existing game scenes in Unity `6000.6.2f1`. Pull `main` and fetch th
 
 - [x] **Difficulty implementation.** Main Menu has Easy, Normal, and Hard controls, defaults to Normal, and passes the choice through `GameManager.SetDifficulty` before loading Level 1. The merged `LevelSecurity` applies that choice. Combined Play Mode and phone checks remain pending. See [Step 6](HADIA_STEP_6.md).
 - [x] **UI Toolkit and score implementation.** MissionComplete immediately shows standing Eve and the UXML/USS results board, reads `GameManager.LastRunSummary`, and connects Next Level, Replay, and Menu. Next Level appears after Level 1 only. Isolated results checks passed before integration; real extraction and phone checks on the merged version remain pending. See [Step 8](HADIA_STEP_8.md).
-- [ ] **Music phone mix and sign-off.** Hadia imported Eric Matyas's looping The Rise of the Mech Beings as `Resources/Audio/HeistLoop.ogg`. GameManager loads it automatically through GameplayMusic, with quiet playback, pause/background handling, alarm ducking, and silence outside gameplay. The results board includes the in-game attribution. Import is complete; listen to the loop and verify alarm/footstep/coin balance on the phone. See [music and simplified results setup](HADIA_MUSIC_AND_RESULTS.md).
+- [ ] **Music phone mix and sign-off.** Hadia imported Eric Matyas's looping Dark Things as `Resources/Audio/Dark-Things.ogg`, replacing the previous track on 27 December. GameManager loads it automatically through GameplayMusic, with quiet playback, pause/background handling, alarm ducking, and silence outside gameplay. Main Menu > Credits includes the in-game attribution. Import is complete; listen to the loop and verify alarm/footstep/coin balance on the phone. See [music and simplified results setup](HADIA_MUSIC_AND_RESULTS.md).
 - [ ] **AR.** Add a View Artifact action to Mission Complete. On a supported Android phone, use AR Foundation and ARCore to detect a surface and place one artifact with a tap. Return to the results on Close. Check that results and replay remain usable if AR is unavailable or camera access is denied.
 
 #### Hadia implementation handoff
+
+**2026-12-27 full surrender animation:** Hadia imported MotionSmith_surrender_hands_up_take1.fbx. The shared player controller now plays its complete Humanoid surrender and kneeling clip (about 4.97s), with the old procedural hand IK removed. Game Over waits for the clip plus 0.35s instead of cutting it off at 1.75s. The source FBX and full frame range are retained; root motion is baked/disabled to keep the player object in place. Android C# compilation and 28 isolated native Play Mode checks passed. See [surrender setup and checks](HADIA_SURRENDER.md). Production-room and phone visual checks remain pending.
+
+**2026-12-27 music replacement:** GameplayMusic now loads Hadia's imported Dark-Things.ogg in both levels. The old HeistLoop.ogg was deleted and its importer metadata moved to the new track where possible to preserve the audio GUID. Main Menu credits and the music guide now name Dark Things by Eric Matyas. OGG header, credits UXML, and Android C# compilation were checked; listening and loop balance remain phone checks. The surrender clip was subsequently imported and connected as recorded above.
+
+**2026-12-27 gameplay brightness:** The shared GameplayVolume profile now applies +0.35 stops of post exposure and reduces vignette intensity from 0.16 to 0.12. Its global volumes cover every room in Main and Level2, including the outdoor extraction path. Existing lightmaps and room lights are retained, so no lighting bake or manual scene setup is needed. Both scene references and enabled camera post-processing were checked; phone brightness/readability still needs a visual check.
+
+**2026-12-27 camera smoothing:** Both gameplay scenes now use gentler automatic yaw recentering (0.4s smoothing, 120 degrees/second limit), a 0.6s delay after manual orbit, 0.14s position following, and 0.38s recovery after wall obstruction. Mouse and touch orbit sensitivity are reduced. Initial spawn framing and immediate wall collision retraction remain intact. Android C# compilation passed; visual checks of sharp turns, stopping, touch orbit, and doorways on both levels remain pending.
 
 **2026-12-25 results cleanup:** Mission Complete shows only mission information, player score/performance, and navigation. Music and icon attribution moved to a separate Main Menu > Credits panel, created automatically without scene wiring. Android C# compilation passed; phone layout and Credits navigation still need a visual check.
 

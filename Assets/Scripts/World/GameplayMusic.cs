@@ -18,7 +18,7 @@ public sealed class GameplayMusic : MonoBehaviour
     private void Awake()
     {
         if (track == null)
-            track = Resources.Load<AudioClip>("Audio/HeistLoop");
+            track = Resources.Load<AudioClip>("Audio/Dark-Things");
         source = gameObject.AddComponent<AudioSource>();
         source.clip = track;
         source.playOnAwake = false;
@@ -28,7 +28,7 @@ public sealed class GameplayMusic : MonoBehaviour
         source.priority = 200; // Gameplay effects have priority over this bed.
         source.volume = 0f;
         if (track == null)
-            Debug.LogWarning("Gameplay music: import an audio clip named HeistLoop into Assets/Resources/Audio. See HADIA_MUSIC_AND_RESULTS.md.", this);
+            Debug.LogWarning("Gameplay music: import Dark-Things.ogg into Assets/Resources/Audio. See HADIA_MUSIC_AND_RESULTS.md.", this);
     }
 
     private void Update()

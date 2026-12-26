@@ -21,7 +21,7 @@ public class MobileLookZone : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
         if (eventData.pointerId == activePointer && MobileInput.CanUseControls && Screen.width > 0)
         {
             MobileInput.LookHeld = true;
-            MobileInput.LookYaw += eventData.delta.x * 260f / Screen.width;
+            MobileInput.LookYaw += eventData.delta.x * 180f / Screen.width;
         }
     }
 

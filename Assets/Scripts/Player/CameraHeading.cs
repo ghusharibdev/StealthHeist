@@ -4,9 +4,10 @@ using UnityEngine;
 public class CameraHeading : MonoBehaviour
 {
     [SerializeField] private Transform player;
-    [SerializeField] private float mouseSensitivity = 4f;
-    [SerializeField, Min(0.01f)] private float turnSmoothTime = 0.18f;
-    [SerializeField, Min(0f)] private float orbitReturnDelay = 0.25f;
+    [SerializeField] private float mouseSensitivity = 3f;
+    [SerializeField, Min(0.01f)] private float turnSmoothTime = 0.4f;
+    [SerializeField, Min(1f)] private float maxTurnSpeed = 120f;
+    [SerializeField, Min(0f)] private float orbitReturnDelay = 0.6f;
 
     public bool IsManualOrbit { get; private set; }
 
@@ -66,7 +67,7 @@ public class CameraHeading : MonoBehaviour
             return;
 
         float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, player.eulerAngles.y,
-            ref turnVelocity, turnSmoothTime, Mathf.Infinity, Time.deltaTime);
+            ref turnVelocity, turnSmoothTime, maxTurnSpeed, Time.deltaTime);
         if (Mathf.Abs(Mathf.DeltaAngle(yaw, player.eulerAngles.y)) < 0.05f)
         {
             yaw = player.eulerAngles.y;

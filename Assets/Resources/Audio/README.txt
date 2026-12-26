@@ -1,13 +1,13 @@
-Gameplay music: HeistLoop.ogg
-Original title: The Rise of the Mech Beings (looping)
+Gameplay music: Dark-Things.ogg
+Original title: Dark Things (looping)
 Creator: Eric Matyas
 Source: https://soundimage.org/dark-ominous/
 Attribution requirements: https://soundimage.org/attribution-info/
-Downloaded and imported by Hadia, 25 December 2026.
+Downloaded and imported by Hadia; replaced the previous track on 27 December 2026.
 The creator and website credit appears in Main Menu > Credits.
 Use is subject to the creator's license and attribution terms.
 
-GameManager automatically loads Resources/Audio/HeistLoop at runtime.
+GameManager automatically loads Resources/Audio/Dark-Things at runtime.
 No manual AudioSource or Inspector assignment is required.
 
 Result-screen voices, imported by Hadia:

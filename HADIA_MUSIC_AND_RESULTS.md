@@ -9,20 +9,21 @@
 - The same completion scene serves both levels. Next Level appears after Main
   only; Replay and Main Menu keep their existing behavior.
 - GameManager creates one GameplayMusic component automatically. It loads
-  `Resources/Audio/HeistLoop`, uses a looping 2D AudioSource at 0.09 volume,
+  `Resources/Audio/Dark-Things`, uses a looping 2D AudioSource at 0.09 volume,
   fades in, pauses with Pause/background/focus loss, stops outside gameplay,
   and reduces its level to 35% while the alarm is active. Existing Mute applies.
 - No music object needs to be added to either gameplay scene. Do not add another
   source or another GameManager, and do not run the old Step 4 Reveal setup menu.
 
-## Imported music (25 December 2026)
+## Current music (27 December 2026)
 
-Hadia selected **The Rise of the Mech Beings (looping)** by Eric Matyas and
-imported it as `Assets/Resources/Audio/HeistLoop.ogg`. The file is present with an
+Hadia selected **Dark Things (looping)** by Eric Matyas and
+imported it as `Assets/Resources/Audio/Dark-Things.ogg`. The old music file was
+deleted. The current file is present with an
 OGG header and its Unity importer metadata. It matches the Resources path used
 by GameplayMusic. No further clip assignment is needed.
 
-The in-game results board now credits the track, Eric Matyas, and
+Main Menu > Credits lists the track, Eric Matyas, and
 www.soundimage.org. Source and attribution information are recorded in
 `Assets/Resources/Audio/README.txt`.
 
@@ -33,7 +34,7 @@ then Apply. Keep the original OGG extension.
 ## Test before your next build
 
 1. Start Main from MainMenu. Listen for at least a minute so you hear a loop join.
-   Check that the transition is unobtrusive; the generated track's seam still
+   Check that the transition is unobtrusive; the new track's seam still
    needs a listening check on the actual game/phone.
 2. Walk, sprint, and throw a coin. Their cues should remain audible above music.
 3. Trigger an alarm: the music should become quieter. It recovers when suspicion

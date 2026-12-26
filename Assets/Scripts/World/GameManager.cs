@@ -171,6 +171,7 @@ public class GameManager : MonoBehaviour
         MobileInput.Reset();
 
         var player = FindAnyObjectByType<PlayerHealth>();
+        float captureDuration = 1.75f;
         foreach (var guard in FindObjectsByType<GuardFSM>())
             guard.HaltForCapture(guard == captor && player != null ? player.transform : null);
         if (player != null)
@@ -181,17 +182,20 @@ public class GameManager : MonoBehaviour
             if (player.TryGetComponent<PlayerInteraction>(out var interaction))
                 interaction.enabled = false;
             if (player.TryGetComponent<PlayerAnimation>(out var animation))
+            {
                 animation.Surrender(captor != null ? captor.transform : null);
+                captureDuration = animation.CaptureDuration;
+            }
         }
 
         DetectionManager.Instance?.LockCapture();
         UIManager.Instance?.ShowMessage("Caught · Surrendering");
-        captureSequence = StartCoroutine(FinishCapture());
+        captureSequence = StartCoroutine(FinishCapture(captureDuration));
     }
 
-    private IEnumerator FinishCapture()
+    private IEnumerator FinishCapture(float duration)
     {
-        yield return new WaitForSecondsRealtime(1.75f);
+        yield return new WaitForSecondsRealtime(duration);
         captureSequence = null;
         LoadScene("GameOver", missionOver: true);
     }
