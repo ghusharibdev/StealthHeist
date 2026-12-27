@@ -8,14 +8,15 @@ public class CameraHeading : MonoBehaviour
     [SerializeField, Min(0.01f)] private float turnSmoothTime = 0.4f;
     [SerializeField, Min(1f)] private float maxTurnSpeed = 120f;
     [SerializeField, Min(0f)] private float orbitReturnDelay = 0.6f;
+    [SerializeField, Min(0f)] private float stopRecenterDelay = 0.5f;
 
     public bool IsManualOrbit { get; private set; }
 
     private CharacterController playerBody;
     private float turnVelocity;
     private float lastManualOrbit = float.NegativeInfinity;
-    private Vector3 movementForward;
-    private bool movementHeadingValid;
+    private float lastMovingTime = float.NegativeInfinity;
+    private bool movementInputActive;
     private bool recenterRequested;
 
     private void Awake()
@@ -55,19 +56,34 @@ public class CameraHeading : MonoBehaviour
             return;
 
         transform.position = player.position;
-        if (IsManualOrbit || Time.time - lastManualOrbit < orbitReturnDelay || playerBody == null ||
+        if (IsManualOrbit || playerBody == null ||
             (GameManager.Instance != null && GameManager.Instance.isMissionOver))
+        {
+            turnVelocity = 0f;
             return;
+        }
 
         Vector3 velocity = playerBody.velocity;
         velocity.y = 0f;
-        if (velocity.sqrMagnitude >= 0.01f)
+        bool isMoving = movementInputActive || velocity.sqrMagnitude >= 0.01f;
+        if (isMoving)
+        {
+            // Keep the camera heading steady while moving so diagonal and multi-key
+            // movement always matches the screen. Recenter only after stopping.
+            lastMovingTime = Time.time;
+            turnVelocity = 0f;
             recenterRequested = true;
-        if (!recenterRequested)
+            return;
+        }
+
+        if (!recenterRequested ||
+            Time.time - lastMovingTime < stopRecenterDelay ||
+            Time.time - lastManualOrbit < orbitReturnDelay)
             return;
 
+        float dt = Mathf.Min(Time.deltaTime, 0.05f);
         float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, player.eulerAngles.y,
-            ref turnVelocity, turnSmoothTime, maxTurnSpeed, Time.deltaTime);
+            ref turnVelocity, turnSmoothTime, maxTurnSpeed, dt);
         if (Mathf.Abs(Mathf.DeltaAngle(yaw, player.eulerAngles.y)) < 0.05f)
         {
             yaw = player.eulerAngles.y;
@@ -79,24 +95,12 @@ public class CameraHeading : MonoBehaviour
 
     public Vector3 GetMovementForward(bool moving)
     {
-        if (!moving)
-        {
-            ResetMovementHeading();
-            return transform.forward;
-        }
-
-        // Keep held movement steady while automatic follow turns the camera behind Eve.
-        // Otherwise camera-relative left/right movement would continually turn in circles.
-        if (!movementHeadingValid || IsManualOrbit)
-        {
-            movementForward = transform.forward;
-            movementHeadingValid = true;
-        }
-        return movementForward;
+        movementInputActive = moving;
+        return transform.forward;
     }
 
     public void ResetMovementHeading()
     {
-        movementHeadingValid = false;
+        movementInputActive = false;
     }
 }
