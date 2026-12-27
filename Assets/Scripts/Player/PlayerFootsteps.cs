@@ -15,9 +15,9 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField, Min(0.01f)] private float minimumSpeed = 0.15f;
 
     [Header("Sound levels")]
-    [SerializeField, Range(0f, 1f)] private float walkVolume = 0.22f;
-    [SerializeField, Range(0f, 1f)] private float sprintVolume = 0.32f;
-    [SerializeField, Range(0f, 1f)] private float crouchVolume = 0.07f;
+    [SerializeField, Range(0f, 1f)] private float walkVolume = 0.7f;
+    [SerializeField, Range(0f, 1f)] private float sprintVolume = 0.95f;
+    [SerializeField, Range(0f, 1f)] private float crouchVolume = 0.3f;
     [SerializeField, Range(0f, 0.2f)] private float pitchVariation = 0.04f;
 
     private CharacterController controller;

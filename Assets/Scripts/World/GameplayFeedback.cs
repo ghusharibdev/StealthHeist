@@ -62,7 +62,7 @@ public sealed class GameplayFeedback : MonoBehaviour
         if (!fresh || now < nextWarning)
             return;
         nextWarning = now + 3f;
-        Play(alertSource, spotted, 0.22f);
+        Play(alertSource, spotted, 0.85f);
     }
 
     public void PlayCaught()
@@ -72,14 +72,14 @@ public sealed class GameplayFeedback : MonoBehaviour
         capturePlayed = true;
         alertSource.Stop();
         pickupSource.Stop();
-        Play(alertSource, captured, 0.30f);
+        Play(alertSource, captured, 0.95f);
     }
 
     public void PlayObjective()
     {
         if (!CanPlay || capturePlayed || (GameManager.Instance != null && GameManager.Instance.isMissionOver))
             return;
-        Play(pickupSource, objective, 0.26f);
+        Play(pickupSource, objective, 0.65f);
     }
 
     private static void Play(AudioSource source, AudioClip clip, float volume)

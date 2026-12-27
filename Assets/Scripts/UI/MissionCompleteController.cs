@@ -62,7 +62,7 @@ public class MissionCompleteController : MonoBehaviour
         source.loop = false;
         source.spatialBlend = 0f;
         source.priority = 24;
-        source.volume = 0.65f;
+        source.volume = 1f;
         source.clip = voice;
         source.Play();
     }

@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 public sealed class GameplayMusic : MonoBehaviour
 {
     [SerializeField] private AudioClip track;
-    [SerializeField, Range(0f, 1f)] private float volume = 0.09f;
-    [SerializeField, Range(0f, 1f)] private float alarmMultiplier = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float volume = 0.45f;
+    [SerializeField, Range(0f, 1f)] private float alarmMultiplier = 0.45f;
     private AudioSource source;
     private bool suspended;
     private bool background;
@@ -66,7 +66,7 @@ public sealed class GameplayMusic : MonoBehaviour
         else if (suspicion < 20f)
             alarmActive = false;
         float target = volume * (alarmActive ? alarmMultiplier : 1f);
-        source.volume = Mathf.MoveTowards(source.volume, target, Time.unscaledDeltaTime * 0.12f);
+        source.volume = Mathf.MoveTowards(source.volume, target, Time.unscaledDeltaTime * 0.45f);
     }
 
     private void OnApplicationPause(bool paused) => background = paused;

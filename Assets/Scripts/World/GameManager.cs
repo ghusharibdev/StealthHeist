@@ -143,7 +143,7 @@ public class GameManager : MonoBehaviour
     public void PlayUiClick()
     {
         if (uiAudio != null && uiClick != null)
-            uiAudio.PlayOneShot(uiClick, 0.8f);
+            uiAudio.PlayOneShot(uiClick, 1f);
     }
 
     public void OnPlayerCaught() => RequestCapture();

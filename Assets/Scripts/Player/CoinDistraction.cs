@@ -51,8 +51,8 @@ public class CoinDistraction : MonoBehaviour
         var source = gameObject.AddComponent<AudioSource>();
         source.outputAudioMixerGroup = sfxGroup;
         source.spatialBlend = 1f;
-        source.minDistance = 1f;
+        source.minDistance = 3f;
         source.maxDistance = 20f;
-        source.PlayOneShot(impact, 0.6f);
+        source.PlayOneShot(impact, 1f);
     }
 }

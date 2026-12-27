@@ -23,7 +23,7 @@ RenderSettings:
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 1
+  m_AmbientIntensity: 1.25
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
@@ -32968,9 +32968,9 @@ MonoBehaviour:
   sprintStepDistance: 1.6
   crouchStepDistance: 1.35
   minimumSpeed: 0.15
-  walkVolume: 0.22
-  sprintVolume: 0.32
-  crouchVolume: 0.07
+  walkVolume: 0.7
+  sprintVolume: 0.95
+  crouchVolume: 0.3
   pitchVariation: 0.04
 --- !u!82 &1321969848
 AudioSource:
@@ -48265,7 +48265,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 75482d84fece6cd4990d59f4bcdae072, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.3
+  m_Volume: 0.55
   m_Pitch: 1
   Loop: 1
   Mute: 0
