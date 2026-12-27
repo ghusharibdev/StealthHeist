@@ -64,7 +64,8 @@ public class GuardFSM : MonoBehaviour
         return DetectionManager.Instance != null ? DetectionManager.Instance.suspicion : 0f;
     }
 
-    public void InvestigateNoise(Vector3 position)
+    // Louder distractions (coins) can ask for a longer look around than the default.
+    public void InvestigateNoise(Vector3 position, float minLookDuration = 0f)
     {
         if (!isActiveAndEnabled || Time.timeScale <= 0f ||
             (GameManager.Instance != null && GameManager.Instance.isMissionOver) ||
@@ -76,7 +77,7 @@ public class GuardFSM : MonoBehaviour
             return;
         investigatingNoise = true;
         investigationUntil = Time.time + investigationTravelTimeout;
-        noiseLookRemaining = noiseLookDuration;
+        noiseLookRemaining = Mathf.Max(noiseLookDuration, minLookDuration);
         lastLocalEvidence = Time.time;
         SetState(GuardState.Suspicious);
     }
@@ -114,6 +115,8 @@ public class GuardFSM : MonoBehaviour
                     else if (patrol.MoveToward(investigationPosition, searchSpeed))
                     {
                         // The search time starts on arrival, not while walking there.
+                        // Keep pushing the travel timeout back so it cannot cut the search short.
+                        investigationUntil = Time.time + investigationTravelTimeout;
                         transform.Rotate(0f, lookAroundSpeed * Time.deltaTime, 0f);
                         noiseLookRemaining -= Time.deltaTime;
                         if (noiseLookRemaining <= 0f)

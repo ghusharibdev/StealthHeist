@@ -10,6 +10,8 @@ public class CoinDistraction : MonoBehaviour
     [Tooltip("Hadia's Audio Mixer SFX group. Leave empty until the mixer exists.")]
     [SerializeField] private AudioMixerGroup sfxGroup;
     [SerializeField, Min(0.1f)] private float hearRadius = 10f;
+    [Tooltip("Seconds a guard searches the impact area after reaching it.")]
+    [SerializeField, Min(0f)] private float inspectDuration = 10f;
     [SerializeField] private float flightTime = 0.5f;
     [SerializeField] private float lifetime = 4f;
 
@@ -41,7 +43,7 @@ public class CoinDistraction : MonoBehaviour
         foreach (var guard in FindObjectsByType<GuardFSM>())
         {
             if ((guard.transform.position - point).sqrMagnitude <= hearRadius * hearRadius)
-                guard.InvestigateNoise(point);
+                guard.InvestigateNoise(point, inspectDuration);
         }
 
         if (impact == null)
