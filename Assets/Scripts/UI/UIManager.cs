@@ -20,6 +20,9 @@ public class UIManager : MonoBehaviour
     private int displayedMaxHealth = -1;
     private int displayedScore = -1;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Instance = null;
+
     private void Awake()
     {
         Instance = this;

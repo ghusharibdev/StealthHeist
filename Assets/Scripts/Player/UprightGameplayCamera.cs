@@ -16,6 +16,13 @@ public sealed class UprightGameplayCamera : CinemachineExtension
     private float armLength;
     private float recoveryDelay;
     private Vector3 smoothedFocus;
+    private bool initialized;
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        initialized = false;
+    }
 
     protected override void PostPipelineStageCallback(CinemachineVirtualCameraBase camera, CinemachineCore.Stage stage,
         ref CameraState state, float deltaTime)
@@ -28,13 +35,17 @@ public sealed class UprightGameplayCamera : CinemachineExtension
         var target = camera.Follow;
         var rotation = Quaternion.Euler(downwardPitch, target.eulerAngles.y, 0f);
         var desiredFocus = target.position + Vector3.up * focusHeight;
-        bool reset = !camera.PreviousStateIsValid || deltaTime < 0f ||
+        bool reset = !initialized || !camera.PreviousStateIsValid || deltaTime < 0f ||
             (desiredFocus - smoothedFocus).sqrMagnitude > 25f;
+        float dt = deltaTime > 0f ? Mathf.Min(deltaTime, 0.05f) : 0f;
         if (reset || followSmoothTime <= 0f)
+        {
             smoothedFocus = desiredFocus;
-        else if (deltaTime > 0f)
+            initialized = true;
+        }
+        else if (dt > 0f)
             smoothedFocus = Vector3.Lerp(smoothedFocus, desiredFocus,
-                1f - Mathf.Exp(-deltaTime / followSmoothTime));
+                1f - Mathf.Exp(-dt / followSmoothTime));
 
         var focus = smoothedFocus;
         var offset = rotation * new Vector3(shoulder, 0f, -distance);
@@ -57,9 +68,9 @@ public sealed class UprightGameplayCamera : CinemachineExtension
             recoveryDelay = 0.09f;
         }
         else if (recoveryDelay > 0f)
-            recoveryDelay -= deltaTime;
-        else
-            armLength = Mathf.Lerp(armLength, clearance, 1f - Mathf.Exp(-deltaTime / recoveryTime));
+            recoveryDelay -= dt;
+        else if (dt > 0f)
+            armLength = Mathf.Lerp(armLength, clearance, 1f - Mathf.Exp(-dt / recoveryTime));
 
         state.RawPosition = focus + direction * armLength;
         state.RawOrientation = rotation;

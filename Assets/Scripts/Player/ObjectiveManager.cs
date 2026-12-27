@@ -21,6 +21,9 @@ public class ObjectiveManager : MonoBehaviour
 
     public bool HasCollected(string id) => collected.Contains(id);
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Instance = null;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)

@@ -24,6 +24,9 @@ public class GameManager : MonoBehaviour
 
     private bool appInBackground;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Instance = null;
+
     public static bool IsGameplayLevel(string sceneName) => sceneName == "Main" || sceneName == "Level2";
 
     private void Awake()

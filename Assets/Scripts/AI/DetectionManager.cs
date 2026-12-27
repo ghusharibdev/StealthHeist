@@ -38,6 +38,9 @@ public class DetectionManager : MonoBehaviour
         }
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Instance = null;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -49,6 +52,12 @@ public class DetectionManager : MonoBehaviour
         suspicion = 0f;
         caught = false;
         lastSeenTime = -999f;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     public void ReportDetection(float amount, DetectionCue cue)
